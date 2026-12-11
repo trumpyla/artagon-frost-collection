@@ -135,7 +135,7 @@ follows [CRATES.md](../../../CRATES.md) and
 | --- | --- | --- |
 | Add a Tier 1.5 `frost-algebra` crate | Place view algebras in a new intermediate crate | Either drags `frost-stored` and `frost-buf` into isolated `int-set`/`interval` builds or introduces a new dependency tier with zero functional benefit over `frost-core` |
 | Require `Entries + LookupRef` on all `MapView` leaves | Enforce uniform reference-yielding entry bounds across every map engine | Unattainable on `FrozenIntMap` and `FrozenIntervalMap`, which decode keys by value |
-| Defer `PreparedSetExpr` and consuming set algebra out of Wave W2 | Stage runtime arenas and move-based set operations into a later wave | Superseded on 2026-12-11 once `!Clone` drop-tracked contract tests, iterative non-recursive arena evaluation, builder-bound `NodeId` validation, and `set_views.rs` benchmarks (`14.9x`–`24.5x` consuming ops vs `BTreeSet`) were verified in Wave W2 |
+| Defer `PreparedSetExpr` and consuming set algebra out of Wave W2 | Stage runtime arenas and move-based set operations into a later wave | Superseded on 2026-12-11 once `!Clone` drop-tracked contract tests, iterative non-recursive arena evaluation, builder-bound `NodeId` validation, and `set_views.rs` benchmarks (`12.2x`–`24.5x` consuming ops vs `BTreeSet`) were verified in Wave W2 |
 
 ## Consequences and verification
 

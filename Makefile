@@ -255,7 +255,7 @@ help:
 	  'make integers     Debug/release integer tests and downstream codec crate' \
 	  'make examples     Run every example program (requires jq)' \
 	  'make package      Build/test the extracted Cargo package (requires jq)' \
-	  'make embedded     Install EMBEDDED_TARGET and EMBEDDED_NO_ATOMICS_TARGET first' \
+	  'make embedded     Install llvm-tools-preview, EMBEDDED_TARGET, and EMBEDDED_NO_ATOMICS_TARGET first' \
 	  'make miri         Ownership diagnostics with MIRI_TOOLCHAIN' \
 	  'make miri-survey  Full planner matrix in isolated 32-bit Miri processes' \
 	  'make bounded      Finite collection/retry models and native Kani helpers' \

@@ -3,15 +3,18 @@
 # invoked by `make embedded`.
 #
 # Discovers the compiler-mangled `#[panic_handler]` (`rust_begin_unwind`) entry
-# symbol from the compiled object, proves `--fatal-warnings` rejects a missing
-# entry symbol, links with `-e<entry>` and default `--gc-sections`, and checks
-# the linked ELF with bundled `llvm-readobj` and `llvm-nm` for a nonzero entry
-# address, retained probe symbols in `.text`, and zero undefined symbols.
+# symbol from the compiled object(s), proves `--fatal-warnings` rejects a
+# missing entry symbol with the expected linker diagnostic, links with
+# `-e<entry>` and default `--gc-sections`, and checks the linked ELF with
+# bundled `llvm-readobj` and `llvm-nm` for an entry address matching the exact
+# panic-handler symbol (accounting for the Thumb state bit), exact retained
+# demangled probe functions in `.text`, and zero undefined symbols.
 set -euo pipefail
 export LC_ALL=C
+export CARGO_INCREMENTAL=0
 
 usage() {
-  printf 'usage: %s <target> <feature> <expected-probe-substr>\n' "$0" >&2
+  printf 'usage: %s <target> <feature> <expected-probe-fn>\n' "$0" >&2
   exit 2
 }
 
@@ -69,8 +72,9 @@ elf_path="$TARGET_DIR/$target/debug/embedded_link"
 
 rm -f "$deps_dir"/embedded_link-*.o "$elf_path"
 
-# Step 1: compile embedded_link to an object file and discover the exact
-# compiler-mangled `#[panic_handler]` symbol (`*rust_begin_unwind`).
+# Step 1: compile embedded_link with `-C codegen-units=1` and `--emit=obj`
+# and discover the unique compiler-mangled `#[panic_handler]` symbol across
+# emitted object file(s) (rustc writes both `<hash>.o` and `<hash>.*.rcgu.o`).
 "$CARGO" rustc \
   --manifest-path "$MANIFEST" \
   --target-dir "$TARGET_DIR" \
@@ -79,7 +83,7 @@ rm -f "$deps_dir"/embedded_link-*.o "$elf_path"
   --no-default-features \
   --features "$feature" \
   --target "$target" \
-  -- --emit=obj -C panic=abort
+  -- --emit=obj -C codegen-units=1 -C panic=abort
 
 obj_files=()
 if [[ -d $deps_dir ]]; then
@@ -90,29 +94,32 @@ if [[ -d $deps_dir ]]; then
   done
 fi
 
-if ((${#obj_files[@]} != 1)); then
-  printf 'error: expected 1 embedded_link object in %s, found %d\n' "$deps_dir" "${#obj_files[@]}" >&2
+if ((${#obj_files[@]} < 1)); then
+  printf 'error: expected at least 1 embedded_link object in %s, found 0\n' "$deps_dir" >&2
   exit 1
 fi
-obj_file=${obj_files[0]}
 
 entry_syms=()
 while IFS= read -r sym; do
   if [[ -n $sym ]]; then
     entry_syms+=("$sym")
   fi
-done < <("$LLVM_NM" --defined-only "$obj_file" | awk '$2 ~ /^[Tt]$/ && $3 ~ /rust_begin_unwind$/ { print $3 }')
+done < <("$LLVM_NM" --defined-only "${obj_files[@]}" | awk '$2 ~ /^[Tt]$/ && $3 ~ /rust_begin_unwind$/ { print $3 }' | sort -u)
 
 if ((${#entry_syms[@]} != 1)); then
-  printf 'error: expected 1 defined rust_begin_unwind text symbol in %s, found %d\n' "$obj_file" "${#entry_syms[@]}" >&2
+  printf 'error: expected 1 unique defined rust_begin_unwind text symbol across %d object(s) in %s, found %d\n' \
+    "${#obj_files[@]}" "$deps_dir" "${#entry_syms[@]}" >&2
   exit 1
 fi
 entry_sym=${entry_syms[0]}
 
 # Step 2: fail-closed negative control — a deliberately absent entry symbol
-# must fail the link under `--fatal-warnings`.
+# must fail specifically with rust-lld's missing-entry diagnostic under
+# `--fatal-warnings` (unrelated Cargo/manifest errors must fail the gate).
+decoy_sym="__frost_nonexistent_entry_decoy"
 rm -f "$elf_path"
-if "$CARGO" rustc \
+set +e
+decoy_out=$("$CARGO" rustc \
   --manifest-path "$MANIFEST" \
   --target-dir "$TARGET_DIR" \
   --bin embedded_link \
@@ -120,8 +127,16 @@ if "$CARGO" rustc \
   --no-default-features \
   --features "$feature" \
   --target "$target" \
-  -- -C panic=abort -C link-arg=--fatal-warnings -C link-arg=-e__frost_nonexistent_entry_decoy >/dev/null 2>&1; then
+  -- -C codegen-units=1 -C panic=abort -C link-arg=--fatal-warnings -C link-arg="-e${decoy_sym}" 2>&1)
+decoy_rc=$?
+set -e
+
+if ((decoy_rc == 0)); then
   printf 'error: missing-entry negative control unexpectedly linked for target=%s feature=%s\n' "$target" "$feature" >&2
+  exit 1
+fi
+if [[ $decoy_out != *"cannot find entry symbol"* || $decoy_out != *"$decoy_sym"* ]]; then
+  printf 'error: missing-entry negative control failed for unexpected reason (exit %d):\n%s\n' "$decoy_rc" "$decoy_out" >&2
   exit 1
 fi
 
@@ -136,57 +151,76 @@ rm -f "$elf_path"
   --no-default-features \
   --features "$feature" \
   --target "$target" \
-  -- -C panic=abort -C link-arg=--fatal-warnings -C link-arg="-e${entry_sym}"
+  -- -C codegen-units=1 -C panic=abort -C link-arg=--fatal-warnings -C link-arg="-e${entry_sym}"
 
 if [[ ! -f $elf_path ]]; then
   printf 'error: expected linked ELF binary missing at %s\n' "$elf_path" >&2
   exit 1
 fi
 
-# Step 4: verify nonzero ELF entry address.
+# Step 4: verify ELF entry address is nonzero and matches the exact linked
+# address of `${entry_sym}` (accounting for ARM Thumb state bit 0).
 entry_addr=$("$LLVM_READOBJ" --file-headers "$elf_path" | awk '/^[[:space:]]*Entry:[[:space:]]*/ { print $2; exit }')
 if [[ ! $entry_addr =~ ^0x[0-9a-fA-F]+$ || $entry_addr =~ ^0x0+$ ]]; then
   printf 'error: linked ELF %s has invalid or zero entry address (%s)\n' "$elf_path" "${entry_addr:-missing}" >&2
   exit 1
 fi
 
-# Step 5: verify GC retained entry, core probe, and backend probe in `.text`.
-defined_text=$("$LLVM_NM" --defined-only "$elf_path" | awk '$2 ~ /^[Tt]$/ { print $3 }')
+defined_mangled=$("$LLVM_NM" --defined-only "$elf_path")
+entry_sym_addrs=()
+while IFS= read -r addr; do
+  if [[ -n $addr ]]; then
+    entry_sym_addrs+=("$addr")
+  fi
+done < <(awk -v target_sym="$entry_sym" '$2 ~ /^[Tt]$/ && $3 == target_sym { print $1 }' <<<"$defined_mangled")
 
-has_exact_symbol() {
-  local needle=$1
-  local line
-  while IFS= read -r line; do
-    if [[ $line == "$needle" ]]; then
-      return 0
-    fi
-  done <<<"$defined_text"
-  return 1
-}
-
-has_substr_symbol() {
-  local needle=$1
-  local line
-  while IFS= read -r line; do
-    if [[ $line == *"$needle"* ]]; then
-      return 0
-    fi
-  done <<<"$defined_text"
-  return 1
-}
-
-if ! has_exact_symbol "$entry_sym"; then
-  printf 'error: linked ELF %s does not define entry symbol %s in .text\n' "$elf_path" "$entry_sym" >&2
+if ((${#entry_sym_addrs[@]} != 1)); then
+  printf 'error: linked ELF %s expected 1 .text definition of entry symbol %s, found %d\n' \
+    "$elf_path" "$entry_sym" "${#entry_sym_addrs[@]}" >&2
+  exit 1
+fi
+sym_hex=${entry_sym_addrs[0]}
+if [[ ! $sym_hex =~ ^[0-9a-fA-F]+$ ]]; then
+  printf 'error: linked ELF %s has non-hex address %s for %s\n' "$elf_path" "$sym_hex" "$entry_sym" >&2
   exit 1
 fi
 
-if ! has_substr_symbol "probe_core_w2_views"; then
-  printf 'error: linked ELF %s discarded probe_core_w2_views from .text\n' "$elf_path" >&2
+entry_val=$((16#${entry_addr#0x}))
+sym_val=$((16#${sym_hex}))
+if ((entry_val != sym_val && entry_val != sym_val + 1)); then
+  printf 'error: linked ELF %s entry address mismatch: header Entry=%s does not match %s at 0x%s (or Thumb +1)\n' \
+    "$elf_path" "$entry_addr" "$entry_sym" "$sym_hex" >&2
   exit 1
 fi
 
-if ! has_substr_symbol "$expected_probe"; then
-  printf 'error: linked ELF %s discarded %s from .text\n' "$elf_path" "$expected_probe" >&2
+# Step 5: verify GC retained the exact fully qualified demangled core and
+# backend probe functions in `.text` (rejecting lookalike names).
+defined_demangled=$("$LLVM_NM" --defined-only --demangle "$elf_path")
+
+has_exact_demangled_fn() {
+  local fq_fn=$1
+  awk -v fq="$fq_fn" '
+    $2 ~ /^[Tt]$/ {
+      sym = $3
+      for (i = 4; i <= NF; i++) sym = sym " " $i
+      sub(/::h[0-9a-fA-F]+$/, "", sym)
+      sub(/\[[0-9a-fA-F]+\]$/, "", sym)
+      if (sym == fq) {
+        found = 1
+        exit 0
+      }
+    }
+    END { exit(found ? 0 : 1) }
+  ' <<<"$defined_demangled"
+}
+
+if ! has_exact_demangled_fn "frost_profile_downstream::probe_core_w2_views"; then
+  printf 'error: linked ELF %s missing exact .text symbol frost_profile_downstream::probe_core_w2_views\n' "$elf_path" >&2
+  exit 1
+fi
+
+if ! has_exact_demangled_fn "frost_profile_downstream::${expected_probe}"; then
+  printf 'error: linked ELF %s missing exact .text symbol frost_profile_downstream::%s\n' "$elf_path" "$expected_probe" >&2
   exit 1
 fi
 
@@ -197,5 +231,5 @@ if [[ -n $undef_syms ]]; then
   exit 1
 fi
 
-printf 'verified embedded link: target=%s feature=%s entry=%s addr=%s retained=%s undefined=0\n' \
+printf 'verified embedded link: target=%s feature=%s entry=%s addr=%s retained=frost_profile_downstream::%s undefined=0\n' \
   "$target" "$feature" "$entry_sym" "$entry_addr" "$expected_probe"
