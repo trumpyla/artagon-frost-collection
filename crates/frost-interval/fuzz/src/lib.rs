@@ -559,16 +559,15 @@ pub fn run_disjoint_interval_case(case: &DisjointIntervalCase) {
         assert_eq!(recovered.last().map(|(_, v)| v.0.tag), Some(0xDEAD));
     }
 
-    // Binary merge_with against right map.
+    // Binary align_with against right map.
     let right_map_oracle = oracle_point_map(&case.right);
     let right_map =
         FrozenIntervalMap::from_entries(case.right.iter().map(|s| (s.to_interval(), s.rep_val())));
     assert_map_matches_oracle(&right_map, &right_map_oracle, true);
-    let merged = left_map.merge_with(&right_map, |a, b| match (a, b) {
-        (Some(l), Some(r)) => Some(l.bucket ^ r.bucket),
-        (Some(l), None) => Some(l.bucket),
-        (None, Some(r)) => Some(r.bucket),
-        (None, None) => None,
+    let merged = left_map.align_with(&right_map, |slot| match slot {
+        frost::interval::map::Aligned::Both(l, r) => Some(l.bucket ^ r.bucket),
+        frost::interval::map::Aligned::Left(l) => Some(l.bucket),
+        frost::interval::map::Aligned::Right(r) => Some(r.bucket),
     });
     for pt in i8::MIN..=i8::MAX {
         let exp = match (left_map_oracle.get(&pt), right_map_oracle.get(&pt)) {

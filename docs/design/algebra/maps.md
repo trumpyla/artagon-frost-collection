@@ -1,30 +1,30 @@
 ---
 id: FROST-ALG-MAPS
 kind: spec
-status: proposed
+status: active
 owner_crate: workspace
 superseded_by: null
-updated: 2026-12-08
+updated: 2026-12-11
 ---
 
 # Map algebra
 
-Status: **proposed algebra contract; not an implemented API** (per
-[ADR-0017](../adr/0017-pre-e2-proposal-scope-and-gat-map-join.md), `2026-12-07`,
-broader concrete stored-map algebra in this chapter — `merge_*`, `align_with`,
+Status: **active algebra contract** (authorized in Wave W2 under
+[ADR-0022](../adr/0022-borrowed-views-and-frost-6am-workspace-placement.md) and
+[ADR-0027](../adr/0027-stored-map-algebra-and-interval-align-with-rename.md),
+amending the `algebra/maps.md` deferral row of
+[ADR-0017](../adr/0017-pre-e2-proposal-scope-and-gat-map-join.md)). Core-only
+borrowed views (`MapView`, `MapSource`, `Aligned`) live in
+`crates/frost-core/src/map_view.rs`; concrete stored-map combinators
+(`merge_left`, `merge_right`, `union_with`, `union_with_partial`,
+`try_union_with`, `try_union_with_partial`, `align_with`, `try_align_with`,
 `inner_join`, `left_join`, `full_join`, `intersection_by_key`,
-`difference_by_key`, partial resolver algebra, and `MapView` — is deferred to
-post-`E4` backlog epic `frost-6am`, leaving existing public
-`FrozenIntervalMap::{merge_with, overlay, intersection_with}` in
-`crates/frost-interval/src/map.rs` and `IMAP-*` interval laws unchanged; the
-separate normative GAT heterogeneous map `join` scenario in
-[profile-type-system/spec.md](../../../openspec/changes/unify-profiles-domains-intervals/specs/profile-type-system/spec.md#requirement-profile-honest-mutation-and-gat-map-combinators)
-is owned across `T21` (`frost-4br.1`), `T23` (`frost-4br.3`), and `T31`
-(`frost-cm5.1`)).
-
-The front-matter status stays `proposed` as ADR-0017 requires, because
-sections 1 to 4 are proposals. Section 5 lists the map capabilities that are
-source-backed after Phase `E2`. The interval-map laws ([IMAP-POINT],
+`difference_by_key`, and consuming zero-`Clone` `into_*` variants with
+zero-drop recovery on fallible methods) live in
+`crates/frost-stored/src/map_algebra.rs`; and `FrozenIntervalMap::align_with`
+(renamed from `merge_with` under `ADR-0008` / `ADR-0027`, keeping crate-private
+`lift_with` for `ProductSet::complement`) lives in
+`crates/frost-interval/src/map.rs`. The interval-map laws ([IMAP-POINT],
 [IMAP-COALESCE], [IMAP-RECOVER], [IMAP-OWN]) are stated in
 [intervals](intervals.md#3-interval-maps), not here.
 
@@ -35,15 +35,15 @@ If V itself contains Option, ⊥ and Some(None) are different states.
 
 ## 1. Merge, alignment and joins are different operations
 
-| Proposed name | Domain and equation |
+| Name | Domain and equation |
 | --- | --- |
 | merge_left(A,B) | Same V; A(k) if present, otherwise B(k) |
-| merge_right(A,B) | Same V; B(k) if present, otherwise A(k) |
-| merge_with(A,B,r) | Same V; call r only at collisions, carry unique-side values unchanged |
-| align_with(A,B,g) | g on tagged Left(v), Right(w), Both(v,w), once per union key; output W may differ |
+| merge_right(A,B) | Same V; B(k) if present, otherwise A(k) (left key representative on overlap) |
+| union_with(A,B,r) | Same V; call r only at collisions, carry unique-side values unchanged |
+| align_with(A,B,g) | g on tagged `Aligned::{Left(v), Right(w), Both(v,w)}`, once per union key; output W may differ |
 | inner_join(A,B) | k↦(A(k),B(k)) for common keys; Map(K,V×W) |
 | left_join(A,B) | k↦(A(k), optional-presence(B(k))) for keys of A |
-| full_join(A,B) | Map(K, Left(V) + Right(W) + Both(V×W)) |
+| full_join(A,B) | Map(K, `Aligned<V, W>`) |
 | intersection_by_key(A,B) | Restrict A to dom(A)∩dom(B), ignoring B's payload |
 | difference_by_key(A,B) | Restrict A to dom(A)\dom(B), ignoring B's payload |
 
@@ -145,11 +145,19 @@ Source-backed after Phase `E2`:
   [sets](sets.md#batch-reads).
 - **Ordered ranges.** Ordered maps accept `OrderedBounds` and obey
   [ORD-RANGE-PARITY] in [sets](sets.md#ordered-ranges).
-- **Interval maps.** `FrozenIntervalMap` implements `merge_with`, `overlay`,
-  `union_with`, `intersection_with`, `restrict`, `remove` and `map_values`
-  over an ordered domain. `merge_with` is the lifting of [MAP-LIFT] with a
-  resolver that sees absent sides. The same algebra for the stored ordered
-  and hash maps stays deferred by ADR-0017.
+- **Interval maps.** `FrozenIntervalMap` implements `align_with`, `try_align_with`,
+  `overlay`, `union_with`, `intersection_with`, `restrict`, `remove` and
+  `map_values` over an ordered domain. Public `align_with` receives
+  `Aligned<&T, &U>` and never sees both-absent gaps (`ADR-0027`); crate-private
+  `lift_with` retains gap synthesis for `ProductSet::complement`.
+- **Stored map algebra and `MapView`.** `crates/frost-core/src/map_view.rs`
+  provides `#![no_std]` `Aligned`, `MapSource`, `MapView`, and lazy joins;
+  `crates/frost-stored/src/map_algebra.rs` provides `merge_left`,
+  `merge_right`, `union_with`, `union_with_partial`, `try_union_with`,
+  `try_union_with_partial`, `align_with`, `try_align_with`, `inner_join`,
+  `left_join`, `full_join`, `intersection_by_key`, `difference_by_key`, and
+  consuming zero-`Clone` `into_*` methods on `FrozenOrderedMap` (`alloc`) and
+  `FrozenHashMap` (`std`).
 
 Tests: presence versus present-None; first-key/last-construction-value versus
 merge resolution; resolver call counts and effect order; key-dependent payload

@@ -1,5 +1,37 @@
 # Changelog
 
+## Unreleased — Wave W2 map algebra, `MapView`, and `FrozenIntervalMap::align_with` rename (`ADR-0022`, `ADR-0027`)
+
+### Breaking changes
+
+- **Renamed `FrozenIntervalMap::merge_with` to `FrozenIntervalMap::align_with` (`ADR-0008`, `ADR-0027`, Maintainer Decision `M2`):**
+  Replaced `FrozenIntervalMap::merge_with(&self, other, FnMut(Option<&T>, Option<&U>) -> Option<W>)`
+  with `FrozenIntervalMap::align_with(&self, other, FnMut(Aligned<&T, &U>) -> Option<W>)`
+  (plus fallible `try_align_with`) over shared `frost_core::map_view::Aligned<&T, &U>`.
+  Callbacks are no longer invoked on `(None, None)` gaps, and input payloads no
+  longer require `Clone` or `Eq`. Crate-private `lift_with` preserves gap
+  synthesis for `ProductSet::complement`. Zero `fn merge_with` declarations
+  remain under `crates/`.
+
+### Added
+
+- **Core borrowed map views (`crates/frost-core/src/map_view.rs`, `#![no_std]` zero-`alloc`):**
+  Added `Aligned<L, R>`, open semantic opt-in `MapSource: MapTypes`, `map_view`,
+  `MapView`, and fused lazy iterators `MapEntries`, `InnerJoin`, `LeftJoin`,
+  `FullJoin`, `KeyIntersection`, `KeyDifference`, `AlignWith`, and `TryAlignWith`
+  with independent probe lifetimes (`ValueRef` probe-side bounds supporting
+  `FrozenIntervalMap` and `BTreeMap`/`HashMap`) and `[MAP-REP]` left-key
+  representative retention.
+- **Stored map algebra (`crates/frost-stored/src/map_algebra.rs`):**
+  Added `merge_left`, `merge_right`, `union_with`, `union_with_partial`,
+  `try_union_with`, `try_union_with_partial`, `align_with`, `try_align_with`,
+  `inner_join`, `left_join`, `full_join`, `intersection_by_key`,
+  `difference_by_key`, `view`, and zero-`Clone` consuming `into_*` variants
+  (with zero-drop `Rejected<(Self, Other), E>` ownership recovery on fallible
+  consuming merges/alignments) across `FrozenOrderedMap` (`alloc`) and
+  `FrozenHashMap` (`std`), verified by `contracts_map_algebra` and benchmarked
+  in `crates/frost-stored/benches/map_algebra.rs`.
+
 ## Unreleased — Performance optimization wave (`frost-9fn`)
 
 - **Benchmark tagging, scaling sweeps, profiler filtering, BAAB lock, and offline visualization (`frost-9fn.9`):**

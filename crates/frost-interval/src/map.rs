@@ -7,14 +7,16 @@
 //! coalesced and each map has one stored form.
 //!
 //! - `get(x)` is one search for the segment of `x`.
-//! - Every binary operation is one linear pass of [`FrozenIntervalMap::merge_with`]
-//!   with a caller-chosen combine function.
+//! - Every binary operation is one linear pass over both maps (publicly via
+//!   [`FrozenIntervalMap::align_with`], [`FrozenIntervalMap::union_with`],
+//!   [`FrozenIntervalMap::overlay`], and [`FrozenIntervalMap::intersection_with`]).
 
 use crate::kernel::{
     Boundaries, BoundariesOf, RawCut, RawMap, boundary_to_cut, cut_to_boundary, value_segment_of,
 };
 use crate::set::FrozenIntervalSet;
 use alloc::vec::Vec;
+pub use frost_core::map_view::Aligned;
 use frost_core::plan::Rejected;
 use frost_domain::{Cut, ExtensionalDomain, Interval, IntervalKey, IntoInterval};
 
@@ -367,6 +369,8 @@ impl<V: IntervalKey, T> frost_core::read::MapTypes for FrozenIntervalMap<V, T> {
     type Value = T;
 }
 
+impl<V: IntervalKey, T> frost_core::map_view::MapSource for FrozenIntervalMap<V, T> {}
+
 impl<V: IntervalKey, T> frost_core::read::ValueRef<V> for FrozenIntervalMap<V, T> {
     type Value = T;
 
@@ -520,6 +524,53 @@ impl<V: IntervalKey, T> FrozenIntervalMap<V, T> {
     pub fn gaps(&self) -> FrozenIntervalSet<V> {
         self.key_set().complement()
     }
+
+    /// Crate-private binary lift over all refinement segments, including
+    /// `(None, None)` gaps (used by `ProductSet::complement` under `ADR-0027`).
+    pub(crate) fn lift_with<U, W: Eq>(
+        &self,
+        o: &FrozenIntervalMap<V, U>,
+        f: impl FnMut(Option<&T>, Option<&U>) -> Option<W>,
+    ) -> FrozenIntervalMap<V, W> {
+        FrozenIntervalMap::from_raw(self.raw.lift_with(&o.raw, f))
+    }
+
+    /// Three-way alignment over both maps: one linear pass over mapped
+    /// refinement segments in ascending domain order (`ADR-0027`).
+    ///
+    /// `f` receives [`Aligned::Left`], [`Aligned::Right`], or [`Aligned::Both`]
+    /// for each segment where at least one input map is defined, and is never
+    /// invoked on segments where both inputs are absent. Returning `None` omits
+    /// the segment from the result; adjacent segments with equal output values
+    /// coalesce retaining the left representative (`[IMAP-COALESCE]`).
+    ///
+    /// Neither `T` nor `U` is required to implement `Clone` or `Eq`.
+    pub fn align_with<U, W: Eq>(
+        &self,
+        o: &FrozenIntervalMap<V, U>,
+        f: impl FnMut(Aligned<&T, &U>) -> Option<W>,
+    ) -> FrozenIntervalMap<V, W> {
+        FrozenIntervalMap::from_raw(self.raw.align_with(&o.raw, f))
+    }
+
+    /// Fallible three-way alignment over both maps in ascending domain order.
+    ///
+    /// `f` receives [`Aligned::Left`], [`Aligned::Right`], or [`Aligned::Both`]
+    /// and is never invoked on segments where both inputs are absent. Stops
+    /// immediately on the first `Err`, dropping staged outputs and leaving
+    /// both borrowed inputs unchanged.
+    ///
+    /// # Errors
+    /// Returns the first error yielded by `f`.
+    pub fn try_align_with<U, W: Eq, E>(
+        &self,
+        o: &FrozenIntervalMap<V, U>,
+        f: impl FnMut(Aligned<&T, &U>) -> Result<Option<W>, E>,
+    ) -> Result<FrozenIntervalMap<V, W>, E> {
+        self.raw
+            .try_align_with(&o.raw, f)
+            .map(FrozenIntervalMap::from_raw)
+    }
 }
 
 impl<V: IntervalKey, T: Clone + Eq> FrozenIntervalMap<V, T> {
@@ -540,17 +591,6 @@ impl<V: IntervalKey, T: Clone + Eq> FrozenIntervalMap<V, T> {
     )]
     pub fn from_set(set: &FrozenIntervalSet<V>, value: T) -> Self {
         Self::from_raw(RawMap::from_set(&set.raw, &value))
-    }
-
-    /// The general binary operation: one linear pass over both maps. `f` gets
-    /// the two values of each segment and returns the value of the result.
-    /// `f(None, None)` should be `None`, or the result maps the whole domain.
-    pub fn merge_with<U, W: Eq>(
-        &self,
-        o: &FrozenIntervalMap<V, U>,
-        f: impl FnMut(Option<&T>, Option<&U>) -> Option<W>,
-    ) -> FrozenIntervalMap<V, W> {
-        FrozenIntervalMap::from_raw(self.raw.merge_with(&o.raw, f))
     }
 
     /// `o` on top of `self`: where both map a value, `o` wins.

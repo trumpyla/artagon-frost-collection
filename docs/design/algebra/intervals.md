@@ -240,10 +240,10 @@ T are observable through `get` and `entries`.
 - `from_entries` and `FromIterator` apply entries in input order, and a later
   entry wins on overlap (last writer wins).
 - `overlay(a, b)(x)` is b(x) when present, otherwise a(x).
-- `merge_with(a, b, f)(x) = f(a(x), b(x))` for every x, which is the lifting
-  of [MAP-LIFT](maps.md) with a resolver that also sees absent pairs. The
-  function f should return `None` for (`None`, `None`); otherwise the result
-  maps every value that both inputs leave absent.
+- `align_with(a, b, f)(x)` invokes `f` on `Aligned::{Left, Right, Both}` for
+  every mapped point `x`, never receiving both-absent gaps (`ADR-0027`);
+  crate-private `lift_with` retains `(None, None)` lifting for
+  `ProductSet::complement`.
 - `union_with`, `intersection_with`, `restrict`, `remove`, `overlapping` and
   `map_values` are the corresponding pointwise restrictions and images.
 - `key_set` is the domain of definition and `gaps` is its complement in V.
@@ -282,9 +282,10 @@ for one entry and returns `Ok(false)` for an empty interval.
 - `from_entries` clones a payload only for a run that survives in more than
   one place; an entry that is fully overwritten is not cloned.
 
-The research catalog also requires `Clone`-free read-only combinators. That
-clause is proposed: the landed `merge_with` family is in an
-`impl<T: Clone + Eq>` block.
+`align_with` and `try_align_with` require neither `Clone` nor `Eq` on input
+payloads (`T`, `U`); only output coalescing requires `W: Eq`. `overlay`,
+`union_with`, `restrict`, and `remove` remain in the `impl<T: Clone + Eq>`
+block because they clone surviving input payloads.
 
 ## 4. The `Intervals` profile marker
 
@@ -304,7 +305,7 @@ All four hold for `K: IntervalKey`. The reverse maps are
 `FrozenMapEngine for FrozenIntervalMap<K, T>`, each with `Profile = Intervals`.
 Because `MapProfile::Frozen<V2>` is generic in the value type, code generic
 over a profile `P` can join a `P::Frozen<A>` with a `P::Frozen<B>` into a
-`P::Frozen<C>`; for `Intervals` such a join can be written with `merge_with`.
+`P::Frozen<C>`; for `Intervals` such a join can be written with `align_with`.
 
 `Intervals` implements no `BagProfile`, `MultimapProfile` or
 `BimapSideProfile` (`E0277`). Under the `int-set` feature,

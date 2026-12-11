@@ -210,7 +210,9 @@ sequence `B`. They do not know `V`.
 - Union, intersection, difference, and symmetric difference are one linear
   merge. `is_subset` and `is_disjoint` are one pass with no allocation.
 - A map has `n` boundaries and `n + 1` segment values; adjacent segments
-  differ. `merge_with(other, f)` is one linear pass, and `overlay`,
+  differ. Crate-private `lift_with(other, f)` (exposed publicly for mapped
+  segments as `align_with(other, f)` over `Aligned<&T, &U>` per `ADR-0027`) is
+  one linear pass, and `overlay`,
   `union_with`, `intersection_with`, `restrict`, and `remove` are instances.
 - The operation closures are defined in the kernel. If they were defined in
   the typed wrapper, each value type would get its own copy of the merge.

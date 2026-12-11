@@ -11,7 +11,7 @@ use core::ops::{Index, RangeBounds};
 use crate::__private::sealed;
 use crate::read::{
     ElementType, Elements, Entries, Len, LookupRef, MapTypes, OrderedElements, OrderedEntries,
-    RangeElements, RangeEntries, SetContains, SetGet,
+    RangeElements, RangeEntries, SetContains, SetGet, ValueRef,
 };
 use crate::{Eligible, FreezeWith, Frozen, Retain};
 
@@ -44,6 +44,18 @@ where
         BTreeMap::get_key_value(self, query)
     }
     fn get(&self, query: &Q) -> Option<&V> {
+        BTreeMap::get(self, query)
+    }
+}
+
+impl<K, V, Q> ValueRef<Q> for BTreeMap<K, V>
+where
+    K: Borrow<Q> + Ord,
+    Q: Ord + ?Sized,
+{
+    type Value = V;
+
+    fn get_ref(&self, query: &Q) -> Option<&V> {
         BTreeMap::get(self, query)
     }
 }

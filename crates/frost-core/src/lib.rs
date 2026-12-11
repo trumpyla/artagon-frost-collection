@@ -25,6 +25,7 @@ mod domain_impls;
 mod frozen;
 mod hash_primitives;
 pub mod iter;
+pub mod map_view;
 pub mod plan;
 pub mod policy;
 pub mod profile;

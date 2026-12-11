@@ -12508,6 +12508,872 @@
           "pow2_scaling"
         ]
       }
+    ],
+    "benches/map_algebra.rs": [
+      {
+        "name": "normal.ordered_map_algebra.n64.frost.union_with",
+        "family": "ordered_map_algebra",
+        "crate": "frost-stored",
+        "op": "union_with",
+        "size": 64,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "normal",
+          "ordered",
+          "ordered_map_algebra",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "normal.ordered_map_algebra.n64.std.union_with",
+        "family": "ordered_map_algebra",
+        "crate": "frost-stored",
+        "op": "union_with",
+        "size": 64,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "normal",
+          "ordered",
+          "ordered_map_algebra",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "normal.ordered_map_algebra.n64.frost.align_with",
+        "family": "ordered_map_algebra",
+        "crate": "frost-stored",
+        "op": "align_with",
+        "size": 64,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "normal",
+          "ordered",
+          "ordered_map_algebra",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "normal.ordered_map_algebra.n64.std.align_with",
+        "family": "ordered_map_algebra",
+        "crate": "frost-stored",
+        "op": "align_with",
+        "size": 64,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "normal",
+          "ordered",
+          "ordered_map_algebra",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "normal.ordered_map_algebra.n64.frost.inner_join",
+        "family": "ordered_map_algebra",
+        "crate": "frost-stored",
+        "op": "inner_join",
+        "size": 64,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "normal",
+          "ordered",
+          "ordered_map_algebra",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "normal.ordered_map_algebra.n64.std.inner_join",
+        "family": "ordered_map_algebra",
+        "crate": "frost-stored",
+        "op": "inner_join",
+        "size": 64,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "normal",
+          "ordered",
+          "ordered_map_algebra",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "normal.ordered_map_algebra.n64.frost.left_join",
+        "family": "ordered_map_algebra",
+        "crate": "frost-stored",
+        "op": "left_join",
+        "size": 64,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "normal",
+          "ordered",
+          "ordered_map_algebra",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "normal.ordered_map_algebra.n64.std.left_join",
+        "family": "ordered_map_algebra",
+        "crate": "frost-stored",
+        "op": "left_join",
+        "size": 64,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "normal",
+          "ordered",
+          "ordered_map_algebra",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "normal.ordered_map_algebra.n64.frost.full_join",
+        "family": "ordered_map_algebra",
+        "crate": "frost-stored",
+        "op": "full_join",
+        "size": 64,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "normal",
+          "ordered",
+          "ordered_map_algebra",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "normal.ordered_map_algebra.n64.std.full_join",
+        "family": "ordered_map_algebra",
+        "crate": "frost-stored",
+        "op": "full_join",
+        "size": 64,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "normal",
+          "ordered",
+          "ordered_map_algebra",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "normal.ordered_map_algebra.n64.frost.view_inner_join",
+        "family": "ordered_map_algebra",
+        "crate": "frost-stored",
+        "op": "view_inner_join",
+        "size": 64,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "normal",
+          "ordered",
+          "ordered_map_algebra",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "normal.ordered_map_algebra.n64.std.view_inner_join",
+        "family": "ordered_map_algebra",
+        "crate": "frost-stored",
+        "op": "view_inner_join",
+        "size": 64,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "normal",
+          "ordered",
+          "ordered_map_algebra",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "normal.ordered_map_algebra.n64.frost.view_full_join",
+        "family": "ordered_map_algebra",
+        "crate": "frost-stored",
+        "op": "view_full_join",
+        "size": 64,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "normal",
+          "ordered",
+          "ordered_map_algebra",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "normal.ordered_map_algebra.n64.std.view_full_join",
+        "family": "ordered_map_algebra",
+        "crate": "frost-stored",
+        "op": "view_full_join",
+        "size": 64,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "normal",
+          "ordered",
+          "ordered_map_algebra",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "normal.ordered_map_algebra.n4096.frost.union_with",
+        "family": "ordered_map_algebra",
+        "crate": "frost-stored",
+        "op": "union_with",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "normal",
+          "ordered",
+          "ordered_map_algebra",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "normal.ordered_map_algebra.n4096.std.union_with",
+        "family": "ordered_map_algebra",
+        "crate": "frost-stored",
+        "op": "union_with",
+        "size": 4096,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "normal",
+          "ordered",
+          "ordered_map_algebra",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "normal.ordered_map_algebra.n4096.frost.align_with",
+        "family": "ordered_map_algebra",
+        "crate": "frost-stored",
+        "op": "align_with",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "normal",
+          "ordered",
+          "ordered_map_algebra",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "normal.ordered_map_algebra.n4096.std.align_with",
+        "family": "ordered_map_algebra",
+        "crate": "frost-stored",
+        "op": "align_with",
+        "size": 4096,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "normal",
+          "ordered",
+          "ordered_map_algebra",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "normal.ordered_map_algebra.n4096.frost.inner_join",
+        "family": "ordered_map_algebra",
+        "crate": "frost-stored",
+        "op": "inner_join",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "normal",
+          "ordered",
+          "ordered_map_algebra",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "normal.ordered_map_algebra.n4096.std.inner_join",
+        "family": "ordered_map_algebra",
+        "crate": "frost-stored",
+        "op": "inner_join",
+        "size": 4096,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "normal",
+          "ordered",
+          "ordered_map_algebra",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "normal.ordered_map_algebra.n4096.frost.left_join",
+        "family": "ordered_map_algebra",
+        "crate": "frost-stored",
+        "op": "left_join",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "normal",
+          "ordered",
+          "ordered_map_algebra",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "normal.ordered_map_algebra.n4096.std.left_join",
+        "family": "ordered_map_algebra",
+        "crate": "frost-stored",
+        "op": "left_join",
+        "size": 4096,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "normal",
+          "ordered",
+          "ordered_map_algebra",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "normal.ordered_map_algebra.n4096.frost.full_join",
+        "family": "ordered_map_algebra",
+        "crate": "frost-stored",
+        "op": "full_join",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "normal",
+          "ordered",
+          "ordered_map_algebra",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "normal.ordered_map_algebra.n4096.std.full_join",
+        "family": "ordered_map_algebra",
+        "crate": "frost-stored",
+        "op": "full_join",
+        "size": 4096,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "normal",
+          "ordered",
+          "ordered_map_algebra",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "normal.ordered_map_algebra.n4096.frost.view_inner_join",
+        "family": "ordered_map_algebra",
+        "crate": "frost-stored",
+        "op": "view_inner_join",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "normal",
+          "ordered",
+          "ordered_map_algebra",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "normal.ordered_map_algebra.n4096.std.view_inner_join",
+        "family": "ordered_map_algebra",
+        "crate": "frost-stored",
+        "op": "view_inner_join",
+        "size": 4096,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "normal",
+          "ordered",
+          "ordered_map_algebra",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "normal.ordered_map_algebra.n4096.frost.view_full_join",
+        "family": "ordered_map_algebra",
+        "crate": "frost-stored",
+        "op": "view_full_join",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "normal",
+          "ordered",
+          "ordered_map_algebra",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "normal.ordered_map_algebra.n4096.std.view_full_join",
+        "family": "ordered_map_algebra",
+        "crate": "frost-stored",
+        "op": "view_full_join",
+        "size": 4096,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "normal",
+          "ordered",
+          "ordered_map_algebra",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "normal.hash_map_algebra.n64.frost.union_with",
+        "family": "hash_map_algebra",
+        "crate": "frost-stored",
+        "op": "union_with",
+        "size": 64,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "hash",
+          "hash_map_algebra",
+          "normal",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "normal.hash_map_algebra.n64.std.union_with",
+        "family": "hash_map_algebra",
+        "crate": "frost-stored",
+        "op": "union_with",
+        "size": 64,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "hash",
+          "hash_map_algebra",
+          "normal",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "normal.hash_map_algebra.n64.frost.align_with",
+        "family": "hash_map_algebra",
+        "crate": "frost-stored",
+        "op": "align_with",
+        "size": 64,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "hash",
+          "hash_map_algebra",
+          "normal",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "normal.hash_map_algebra.n64.std.align_with",
+        "family": "hash_map_algebra",
+        "crate": "frost-stored",
+        "op": "align_with",
+        "size": 64,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "hash",
+          "hash_map_algebra",
+          "normal",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "normal.hash_map_algebra.n64.frost.inner_join",
+        "family": "hash_map_algebra",
+        "crate": "frost-stored",
+        "op": "inner_join",
+        "size": 64,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "hash",
+          "hash_map_algebra",
+          "normal",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "normal.hash_map_algebra.n64.std.inner_join",
+        "family": "hash_map_algebra",
+        "crate": "frost-stored",
+        "op": "inner_join",
+        "size": 64,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "hash",
+          "hash_map_algebra",
+          "normal",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "normal.hash_map_algebra.n64.frost.left_join",
+        "family": "hash_map_algebra",
+        "crate": "frost-stored",
+        "op": "left_join",
+        "size": 64,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "hash",
+          "hash_map_algebra",
+          "normal",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "normal.hash_map_algebra.n64.std.left_join",
+        "family": "hash_map_algebra",
+        "crate": "frost-stored",
+        "op": "left_join",
+        "size": 64,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "hash",
+          "hash_map_algebra",
+          "normal",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "normal.hash_map_algebra.n64.frost.full_join",
+        "family": "hash_map_algebra",
+        "crate": "frost-stored",
+        "op": "full_join",
+        "size": 64,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "hash",
+          "hash_map_algebra",
+          "normal",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "normal.hash_map_algebra.n64.std.full_join",
+        "family": "hash_map_algebra",
+        "crate": "frost-stored",
+        "op": "full_join",
+        "size": 64,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "hash",
+          "hash_map_algebra",
+          "normal",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "normal.hash_map_algebra.n4096.frost.union_with",
+        "family": "hash_map_algebra",
+        "crate": "frost-stored",
+        "op": "union_with",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "hash",
+          "hash_map_algebra",
+          "normal",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "normal.hash_map_algebra.n4096.std.union_with",
+        "family": "hash_map_algebra",
+        "crate": "frost-stored",
+        "op": "union_with",
+        "size": 4096,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "hash",
+          "hash_map_algebra",
+          "normal",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "normal.hash_map_algebra.n4096.frost.align_with",
+        "family": "hash_map_algebra",
+        "crate": "frost-stored",
+        "op": "align_with",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "hash",
+          "hash_map_algebra",
+          "normal",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "normal.hash_map_algebra.n4096.std.align_with",
+        "family": "hash_map_algebra",
+        "crate": "frost-stored",
+        "op": "align_with",
+        "size": 4096,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "hash",
+          "hash_map_algebra",
+          "normal",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "normal.hash_map_algebra.n4096.frost.inner_join",
+        "family": "hash_map_algebra",
+        "crate": "frost-stored",
+        "op": "inner_join",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "hash",
+          "hash_map_algebra",
+          "normal",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "normal.hash_map_algebra.n4096.std.inner_join",
+        "family": "hash_map_algebra",
+        "crate": "frost-stored",
+        "op": "inner_join",
+        "size": 4096,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "hash",
+          "hash_map_algebra",
+          "normal",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "normal.hash_map_algebra.n4096.frost.left_join",
+        "family": "hash_map_algebra",
+        "crate": "frost-stored",
+        "op": "left_join",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "hash",
+          "hash_map_algebra",
+          "normal",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "normal.hash_map_algebra.n4096.std.left_join",
+        "family": "hash_map_algebra",
+        "crate": "frost-stored",
+        "op": "left_join",
+        "size": 4096,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "hash",
+          "hash_map_algebra",
+          "normal",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "normal.hash_map_algebra.n4096.frost.full_join",
+        "family": "hash_map_algebra",
+        "crate": "frost-stored",
+        "op": "full_join",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "hash",
+          "hash_map_algebra",
+          "normal",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "normal.hash_map_algebra.n4096.std.full_join",
+        "family": "hash_map_algebra",
+        "crate": "frost-stored",
+        "op": "full_join",
+        "size": 4096,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "hash",
+          "hash_map_algebra",
+          "normal",
+          "pow2_scaling"
+        ]
+      }
     ]
   }
 }
