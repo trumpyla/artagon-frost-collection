@@ -384,7 +384,8 @@ impl<T: Ord> FrozenOrderedSet<T> {
     /// representative on overlap without requiring `T: Clone`.
     ///
     /// Returns the non-empty operand directly without allocation or element
-    /// moves when either input is empty.
+    /// moves when either input is empty, and concatenates disjoint-range
+    /// operands directly without per-element merge comparisons.
     #[must_use]
     pub fn into_union(self, other: Self) -> Self {
         if self.is_empty() {
@@ -393,12 +394,27 @@ impl<T: Ord> FrozenOrderedSet<T> {
         if other.is_empty() {
             return self;
         }
-        let cap = if slices_disjoint_ranges(&self.items, &other.items) {
-            self.len() + other.len()
-        } else {
-            self.len().max(other.len())
-        };
-        let mut out = Vec::with_capacity(cap);
+        if let (Some(a_last), Some(b_first)) = (self.items.last(), other.items.first())
+            && a_last < b_first
+        {
+            let mut out = self.items.into_vec();
+            out.reserve_exact(other.items.len());
+            out.extend(other.items.into_vec());
+            return Self {
+                items: out.into_boxed_slice(),
+            };
+        }
+        if let (Some(b_last), Some(a_first)) = (other.items.last(), self.items.first())
+            && b_last < a_first
+        {
+            let mut out = other.items.into_vec();
+            out.reserve_exact(self.items.len());
+            out.extend(self.items.into_vec());
+            return Self {
+                items: out.into_boxed_slice(),
+            };
+        }
+        let mut out = Vec::with_capacity(self.len().max(other.len()));
         out.extend(self.into_union_iter(other));
         Self {
             items: out.into_boxed_slice(),

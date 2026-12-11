@@ -1710,20 +1710,62 @@ pub fn probe_foldhash_no_std(seed: u64, x: u64) -> u64 {
 #[cfg(feature = "alloc")]
 pub fn probe_alloc_w2_exports() -> usize {
     use frost::computed::{
-        BoundedSymmetricDifference, BoundedUnboundedDifference, DeltaOverlay,
-        DeltaOverlayUnorderedIter, SetEvent,
+        BoundedSymmetricDifference, BoundedUnboundedDifference, ComputedPlanBuilder,
+        ComputedSetPlan, ComputedSetPlanIter, DeltaError, DeltaOverlay, DeltaOverlayIter,
+        DeltaOverlayUnorderedIter, EmptySet, ObservationProfile, PlanNodeId, REWRITE_CONTRACTS,
+        RewriteContract, RewriteReceipt, RewriteRule, SetEvent, SimplifiedView, SimplifiedViewIter,
+        simplify_difference, simplify_intersection, simplify_symmetric_difference, simplify_union,
     };
     use frost::family::FrozenOrderedSet;
     use frost::seq::{SeqViewMaterializeExt, seq_view};
-    use frost::set::SortedSetSource;
+    use frost::set::{
+        DEFAULT_MAX_LEAVES, DEFAULT_MAX_NODES, IntoSetDifference, IntoSetIntersection,
+        IntoSetSymmetricDifference, IntoSetUnion, NodeId, PrepareNode, PreparedExprError,
+        PreparedExprLimits, PreparedSetExpr, PreparedSetExprBuilder, PreparedSetExprIter,
+        SortedSetSource,
+    };
 
+    type EmptyLeaf = frost::set::Leaf<'static, EmptySet<u32>>;
     fn assert_sorted<S: SortedSetSource>() {}
+    fn assert_prepare<'a, P: PrepareNode<'a, u32>>() {}
     assert_sorted::<FrozenOrderedSet<u32>>();
+    assert_prepare::<frost::set::Leaf<'_, FrozenOrderedSet<u32>>>();
+
     let s: FrozenOrderedSet<u32> = seq_view(&[2_u32, 1]).to_ordered_set();
+    let limits = PreparedExprLimits::new(DEFAULT_MAX_NODES, DEFAULT_MAX_LEAVES);
+    let mut pb = PreparedSetExprBuilder::<u32>::with_limits(limits);
+    let leaf: NodeId = pb.try_leaf(&s).expect("leaf");
+    let expr: PreparedSetExpr<'_, u32> = pb.try_build(&leaf).expect("build");
+    let set_iter: PreparedSetExprIter<'_, '_, u32> = expr.iter();
+
     let overlay = DeltaOverlay::try_new(&s, 0, [(1, SetEvent::Insert(3))]).unwrap();
     let iter: DeltaOverlayUnorderedIter<'_, FrozenOrderedSet<u32>, u32> = overlay.iter_unordered();
-    type EmptyLeaf = frost::set::Leaf<'static, frost::computed::EmptySet<u32>>;
+
+    let _: Option<PreparedExprError> = None;
+    let _: Option<IntoSetUnion<u32>> = None;
+    let _: Option<IntoSetIntersection<u32>> = None;
+    let _: Option<IntoSetDifference<u32>> = None;
+    let _: Option<IntoSetSymmetricDifference<u32>> = None;
+    let _: Option<ComputedPlanBuilder<'_, u32>> = None;
+    let _: Option<ComputedSetPlan<'_, u32>> = None;
+    let _: Option<ComputedSetPlanIter<'_, '_, u32>> = None;
+    let _: Option<DeltaError> = None;
+    let _: Option<DeltaOverlayIter<'_, FrozenOrderedSet<u32>, u32>> = None;
+    let _: Option<ObservationProfile> = None;
+    let _: Option<PlanNodeId> = None;
+    let _: Option<RewriteContract> = None;
+    let _: Option<RewriteReceipt> = None;
+    let _: Option<RewriteRule> = None;
+    let _: Option<SimplifiedView<EmptyLeaf, EmptyLeaf, EmptyLeaf>> = None;
+    let _: Option<SimplifiedViewIter<'_, EmptyLeaf, EmptyLeaf, EmptyLeaf>> = None;
     let _: Option<BoundedSymmetricDifference<EmptyLeaf, EmptyLeaf, EmptyLeaf, EmptyLeaf>> = None;
     let _: Option<BoundedUnboundedDifference<EmptyLeaf, EmptyLeaf, EmptyLeaf>> = None;
-    iter.count()
+    let _ = (
+        REWRITE_CONTRACTS.len(),
+        simplify_union::<EmptyLeaf, EmptyLeaf>,
+        simplify_intersection::<EmptyLeaf, EmptyLeaf>,
+        simplify_difference::<EmptyLeaf, EmptyLeaf>,
+        simplify_symmetric_difference::<EmptyLeaf, EmptyLeaf>,
+    );
+    set_iter.count() + iter.count()
 }

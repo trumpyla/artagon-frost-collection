@@ -133,21 +133,30 @@ fn bench_hash_map(n: usize) {
         expected_len,
         || entries.clone(),
         |owned| FrozenHashMap::from_iter_with_hasher(owned, std_hasher.clone()),
-        |built| support::as_u64(built.len()),
+        |built| {
+            assert_eq!(to_btree_frozen(built), oracle);
+            support::as_u64(built.len())
+        },
     );
     support::measure_with_setup_output(
         &format!("{prefix}.rapidhash.build"),
         expected_len,
         || entries.clone(),
         |owned| FrozenHashMap::from_iter_with_hasher(owned, rapid_hasher),
-        |built| support::as_u64(built.len()),
+        |built| {
+            assert_eq!(to_btree_frozen(built), oracle);
+            support::as_u64(built.len())
+        },
     );
     support::measure_with_setup_output(
         &format!("{prefix}.foldhash.build"),
         expected_len,
         || entries.clone(),
         |owned| FrozenHashMap::from_iter_with_hasher(owned, fold_hasher),
-        |built| support::as_u64(built.len()),
+        |built| {
+            assert_eq!(to_btree_frozen(built), oracle);
+            support::as_u64(built.len())
+        },
     );
     support::measure_with_setup_output(
         &format!("{prefix}.hashbrown_rapid.build"),
@@ -158,7 +167,11 @@ fn bench_hash_map(n: usize) {
             raw.extend(owned);
             HashbrownMap::new(raw).freeze_with(Retain)
         },
-        |built| support::as_u64(frost_adapters::read::Len::len(built)),
+        |built| {
+            let got: BTreeMap<u64, u64> = Entries::entries(built).map(|(&k, &v)| (k, v)).collect();
+            assert_eq!(got, oracle);
+            support::as_u64(frost_adapters::read::Len::len(built))
+        },
     );
     support::measure_with_setup_output(
         &format!("{prefix}.hashbrown_fold.build"),
@@ -169,7 +182,11 @@ fn bench_hash_map(n: usize) {
             raw.extend(owned);
             HashbrownMap::new(raw).freeze_with(Retain)
         },
-        |built| support::as_u64(frost_adapters::read::Len::len(built)),
+        |built| {
+            let got: BTreeMap<u64, u64> = Entries::entries(built).map(|(&k, &v)| (k, v)).collect();
+            assert_eq!(got, oracle);
+            support::as_u64(frost_adapters::read::Len::len(built))
+        },
     );
 
     for hit_pct in [50_usize, 100] {
@@ -417,7 +434,9 @@ fn bench_persistent_maps(n: usize) {
         .fold(0_u64, u64::wrapping_add);
     let new_key = sorted_keys.last().copied().unwrap_or(0).wrapping_add(1);
     let new_val = map_value(new_key);
-    let expected_after_insert = support::as_u64(n + usize::from(!btree.contains_key(&new_key)));
+    let mut oracle_after_insert = btree.clone();
+    oracle_after_insert.insert(new_key, new_val);
+    let expected_after_insert = support::as_u64(oracle_after_insert.len());
 
     if run_ord {
         let mut rpds_ord = RpdsOrdMap::new(rpds::RedBlackTreeMapSync::new_sync());
@@ -495,7 +514,12 @@ fn bench_persistent_maps(n: usize) {
                     .insert_mut(black_box(new_key), black_box(new_val));
                 next
             },
-            |built| support::as_u64(frost_adapters::read::Len::len(built)),
+            |built| {
+                let got: BTreeMap<u64, u64> =
+                    Entries::entries(built).map(|(&k, &v)| (k, v)).collect();
+                assert_eq!(got, oracle_after_insert);
+                support::as_u64(frost_adapters::read::Len::len(built))
+            },
         );
         support::measure_with_setup_output(
             &format!("{ord_prefix}.imbl_ord.snapshot_insert"),
@@ -506,7 +530,12 @@ fn bench_persistent_maps(n: usize) {
                 let _ = MapInsert::insert(&mut next, black_box(new_key), black_box(new_val));
                 next
             },
-            |built| support::as_u64(frost_adapters::read::Len::len(built)),
+            |built| {
+                let got: BTreeMap<u64, u64> =
+                    Entries::entries(built).map(|(&k, &v)| (k, v)).collect();
+                assert_eq!(got, oracle_after_insert);
+                support::as_u64(frost_adapters::read::Len::len(built))
+            },
         );
         support::measure_with_setup_output(
             &format!("{ord_prefix}.std_btree.snapshot_insert"),
@@ -517,7 +546,10 @@ fn bench_persistent_maps(n: usize) {
                 let _ = next.insert(black_box(new_key), black_box(new_val));
                 next
             },
-            |built| support::as_u64(built.len()),
+            |built| {
+                assert_eq!(built, &oracle_after_insert);
+                support::as_u64(built.len())
+            },
         );
     }
 
@@ -647,7 +679,12 @@ fn bench_persistent_maps(n: usize) {
                     .insert_mut(black_box(new_key), black_box(new_val));
                 next
             },
-            |built| support::as_u64(frost_adapters::read::Len::len(built)),
+            |built| {
+                let got: BTreeMap<u64, u64> =
+                    Entries::entries(built).map(|(&k, &v)| (k, v)).collect();
+                assert_eq!(got, oracle_after_insert);
+                support::as_u64(frost_adapters::read::Len::len(built))
+            },
         );
         support::measure_with_setup_output(
             &format!("{hash_prefix}.imbl_hash_rapid.snapshot_insert"),
@@ -658,7 +695,11 @@ fn bench_persistent_maps(n: usize) {
                 let _ = next.insert(black_box(new_key), black_box(new_val));
                 next
             },
-            |built| support::as_u64(built.len()),
+            |built| {
+                let got: BTreeMap<u64, u64> = built.iter().map(|(&k, &v)| (k, v)).collect();
+                assert_eq!(got, oracle_after_insert);
+                support::as_u64(built.len())
+            },
         );
         support::measure_with_setup_output(
             &format!("{hash_prefix}.rpds_hash_std.snapshot_insert"),
@@ -670,7 +711,12 @@ fn bench_persistent_maps(n: usize) {
                     .insert_mut(black_box(new_key), black_box(new_val));
                 next
             },
-            |built| support::as_u64(frost_adapters::read::Len::len(built)),
+            |built| {
+                let got: BTreeMap<u64, u64> =
+                    Entries::entries(built).map(|(&k, &v)| (k, v)).collect();
+                assert_eq!(got, oracle_after_insert);
+                support::as_u64(frost_adapters::read::Len::len(built))
+            },
         );
         support::measure_with_setup_output(
             &format!("{hash_prefix}.imbl_hash.snapshot_insert"),
@@ -681,7 +727,12 @@ fn bench_persistent_maps(n: usize) {
                 let _ = MapInsert::insert(&mut next, black_box(new_key), black_box(new_val));
                 next
             },
-            |built| support::as_u64(frost_adapters::read::Len::len(built)),
+            |built| {
+                let got: BTreeMap<u64, u64> =
+                    Entries::entries(built).map(|(&k, &v)| (k, v)).collect();
+                assert_eq!(got, oracle_after_insert);
+                support::as_u64(frost_adapters::read::Len::len(built))
+            },
         );
     }
 }

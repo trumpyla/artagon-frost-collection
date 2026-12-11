@@ -152,9 +152,9 @@ fn build_chain<'a>(
     let nd1 = pb.try_ordered_leaf(disjoint).expect("leaf d1");
     let nc = pb.try_ordered_leaf(mid).expect("leaf c");
     let nd2 = pb.try_ordered_leaf(high).expect("leaf d2");
-    let inter = pb.try_intersection(na, nd1).expect("inter");
-    let uni = pb.try_union(inter, nc).expect("union");
-    pb.try_difference(uni, nd2).expect("diff")
+    let inter = pb.try_intersection(&na, &nd1).expect("inter");
+    let uni = pb.try_union(&inter, &nc).expect("union");
+    pb.try_difference(&uni, &nd2).expect("diff")
 }
 
 #[allow(
@@ -433,7 +433,7 @@ fn bench_size(n: usize) {
         &high_frost,
     );
     let plan_opt = pb_opt
-        .try_optimize(r_opt, ObservationProfile::RepresentativePreserving)
+        .try_optimize(&r_opt, ObservationProfile::RepresentativePreserving)
         .expect("optimize chain");
     assert_eq!(plan_opt.receipt().simplified_nodes(), 1);
 
@@ -446,7 +446,7 @@ fn bench_size(n: usize) {
         &high_frost,
     );
     let plan_unopt = pb_unopt
-        .try_build_unoptimized(r_unopt)
+        .try_build_unoptimized(&r_unopt)
         .expect("unoptimized chain");
 
     let chain_queries =

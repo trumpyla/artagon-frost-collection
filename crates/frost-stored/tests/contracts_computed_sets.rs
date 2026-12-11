@@ -152,11 +152,11 @@ fn check_rewrite_rule<'a, F>(
 {
     let mut b_unopt = ComputedPlanBuilder::new();
     let r_unopt = build(&mut b_unopt);
-    let unopt = b_unopt.try_build_unoptimized(r_unopt).expect("unopt");
+    let unopt = b_unopt.try_build_unoptimized(&r_unopt).expect("unopt");
 
     let mut b_opt = ComputedPlanBuilder::new();
     let r_opt = build(&mut b_opt);
-    let opt = b_opt.try_optimize(r_opt, profile).expect("opt");
+    let opt = b_opt.try_optimize(&r_opt, profile).expect("opt");
 
     assert!(
         opt.receipt().contains_rule(expected_rule),
@@ -1376,29 +1376,9 @@ fn rewrite_contracts_catalog_and_simplified_view_contracts() {
             rule.preserves_representatives()
         );
     }
-    // Cross-check all 20 REWRITE-SET-* records against docs/design/algebra/catalog.json.
-    let catalog_json = include_str!("../../../docs/design/algebra/catalog.json");
-    for c in REWRITE_CONTRACTS {
-        let id_needle = format!("\"id\": \"{}\"", c.id);
-        let pos = catalog_json
-            .find(&id_needle)
-            .unwrap_or_else(|| panic!("catalog.json missing rewrite entry {}", c.id));
-        let entry_slice = &catalog_json[pos..catalog_json.len().min(pos + 900)];
-        let prof_needle = format!("\"observation_profile\": \"{}\"", c.observation_profile);
-        assert!(
-            entry_slice.contains(&prof_needle),
-            "catalog.json entry {} profile mismatch (expected {})",
-            c.id,
-            c.observation_profile
-        );
-        let pre_escaped = c.preconditions.replace('\\', "\\\\");
-        let pre_needle = format!("\"preconditions\": \"{pre_escaped}\"");
-        assert!(
-            entry_slice.contains(&pre_needle),
-            "catalog.json entry {} preconditions mismatch",
-            c.id
-        );
-    }
+    // Note: full 1-to-1 cross-workspace JSON parity against
+    // `docs/design/algebra/catalog.json` is enforced by `verification/catalog`
+    // (`make catalog`) so packaged `frost-stored` tests remain self-contained.
     assert_eq!(
         format!("{}", ObservationProfile::default()),
         "RepresentativePreserving"
@@ -1638,31 +1618,31 @@ fn computed_plan_every_rewrite_rule_oracle_contracts() {
     check_rewrite_rule(RewriteRule::EmptyUnionLeft, rep, &[1, 2, 3], |pb| {
         let e = pb.try_empty().unwrap();
         let na = pb.try_ordered_leaf(&a).unwrap();
-        pb.try_union(e, na).unwrap()
+        pb.try_union(&e, &na).unwrap()
     });
     // 2. EmptyUnionRight (also via empty ordered leaf!)
     check_rewrite_rule(RewriteRule::EmptyUnionRight, rep, &[1, 2, 3], |pb| {
         let na = pb.try_ordered_leaf(&a).unwrap();
         let e = pb.try_ordered_leaf(&empty).unwrap();
-        pb.try_union(na, e).unwrap()
+        pb.try_union(&na, &e).unwrap()
     });
     // 3. EmptyIntersection
     check_rewrite_rule(RewriteRule::EmptyIntersection, rep, &[], |pb| {
         let e = pb.try_empty().unwrap();
         let na = pb.try_ordered_leaf(&a).unwrap();
-        pb.try_intersection(e, na).unwrap()
+        pb.try_intersection(&e, &na).unwrap()
     });
     // 4. EmptyDifferenceLeft
     check_rewrite_rule(RewriteRule::EmptyDifferenceLeft, rep, &[], |pb| {
         let e = pb.try_empty().unwrap();
         let na = pb.try_ordered_leaf(&a).unwrap();
-        pb.try_difference(e, na).unwrap()
+        pb.try_difference(&e, &na).unwrap()
     });
     // 5. EmptyDifferenceRight
     check_rewrite_rule(RewriteRule::EmptyDifferenceRight, rep, &[1, 2, 3], |pb| {
         let na = pb.try_ordered_leaf(&a).unwrap();
         let e = pb.try_empty().unwrap();
-        pb.try_difference(na, e).unwrap()
+        pb.try_difference(&na, &e).unwrap()
     });
     // 6. EmptySymmetricDifference (both orientations)
     check_rewrite_rule(
@@ -1672,7 +1652,7 @@ fn computed_plan_every_rewrite_rule_oracle_contracts() {
         |pb| {
             let e = pb.try_empty().unwrap();
             let na = pb.try_ordered_leaf(&a).unwrap();
-            pb.try_symmetric_difference(e, na).unwrap()
+            pb.try_symmetric_difference(&e, &na).unwrap()
         },
     );
     check_rewrite_rule(
@@ -1682,92 +1662,101 @@ fn computed_plan_every_rewrite_rule_oracle_contracts() {
         |pb| {
             let na = pb.try_ordered_leaf(&a).unwrap();
             let e = pb.try_empty().unwrap();
-            pb.try_symmetric_difference(na, e).unwrap()
+            pb.try_symmetric_difference(&na, &e).unwrap()
         },
     );
     // 7. IdempotentUnion
     check_rewrite_rule(RewriteRule::IdempotentUnion, rep, &[1, 2, 3], |pb| {
         let na = pb.try_ordered_leaf(&a).unwrap();
-        pb.try_union(na, na).unwrap()
+        pb.try_union(&na, &na).unwrap()
     });
     // 8. IdempotentIntersection
     check_rewrite_rule(RewriteRule::IdempotentIntersection, rep, &[1, 2, 3], |pb| {
         let na = pb.try_ordered_leaf(&a).unwrap();
-        pb.try_intersection(na, na).unwrap()
+        pb.try_intersection(&na, &na).unwrap()
     });
     // 9. SelfDifference
     check_rewrite_rule(RewriteRule::SelfDifference, rep, &[], |pb| {
         let na = pb.try_ordered_leaf(&a).unwrap();
-        pb.try_difference(na, na).unwrap()
+        pb.try_difference(&na, &na).unwrap()
     });
     // 10. SelfSymmetricDifference (both same node and distinct equal leaves!)
     check_rewrite_rule(RewriteRule::SelfSymmetricDifference, rep, &[], |pb| {
         let na = pb.try_ordered_leaf(&a).unwrap();
-        pb.try_symmetric_difference(na, na).unwrap()
+        pb.try_symmetric_difference(&na, &na).unwrap()
     });
     check_rewrite_rule(RewriteRule::SelfSymmetricDifference, rep, &[], |pb| {
         let n1 = pb.try_ordered_leaf(&a).unwrap();
         let n2 = pb.try_ordered_leaf(&a).unwrap();
-        assert_eq!(pb.try_prove_relation(n1, n2).unwrap(), PairRelation::Equal);
-        pb.try_symmetric_difference(n1, n2).unwrap()
+        assert_eq!(
+            pb.try_prove_relation(&n1, &n2).unwrap(),
+            PairRelation::Equal
+        );
+        pb.try_symmetric_difference(&n1, &n2).unwrap()
     });
     // 11. DisjointIntersection (automatic O(1) ordered endpoints!)
     check_rewrite_rule(RewriteRule::DisjointIntersection, rep, &[], |pb| {
         let na = pb.try_ordered_leaf(&a).unwrap();
         let nd = pb.try_ordered_leaf(&dis).unwrap();
-        pb.try_intersection(na, nd).unwrap()
+        pb.try_intersection(&na, &nd).unwrap()
     });
     // 12. DisjointDifference (automatic O(1) ordered endpoints!)
     check_rewrite_rule(RewriteRule::DisjointDifference, rep, &[1, 2, 3], |pb| {
         let na = pb.try_ordered_leaf(&a).unwrap();
         let nd = pb.try_ordered_leaf(&dis).unwrap();
-        pb.try_difference(na, nd).unwrap()
+        pb.try_difference(&na, &nd).unwrap()
     });
     // 13. SubsetIntersection
     check_rewrite_rule(RewriteRule::SubsetIntersection, rep, &[1, 2], |pb| {
         let ns = pb.try_ordered_leaf(&sub).unwrap();
         let na = pb.try_ordered_leaf(&a).unwrap();
-        assert_eq!(pb.try_prove_relation(ns, na).unwrap(), PairRelation::Subset);
-        pb.try_intersection(ns, na).unwrap()
+        assert_eq!(
+            pb.try_prove_relation(&ns, &na).unwrap(),
+            PairRelation::Subset
+        );
+        pb.try_intersection(&ns, &na).unwrap()
     });
     // 14. SubsetDifference
     check_rewrite_rule(RewriteRule::SubsetDifference, rep, &[], |pb| {
         let ns = pb.try_ordered_leaf(&sub).unwrap();
         let na = pb.try_ordered_leaf(&a).unwrap();
-        assert_eq!(pb.try_prove_relation(ns, na).unwrap(), PairRelation::Subset);
-        pb.try_difference(ns, na).unwrap()
+        assert_eq!(
+            pb.try_prove_relation(&ns, &na).unwrap(),
+            PairRelation::Subset
+        );
+        pb.try_difference(&ns, &na).unwrap()
     });
     // 15. SupersetUnion
     check_rewrite_rule(RewriteRule::SupersetUnion, rep, &[1, 2, 3], |pb| {
         let na = pb.try_ordered_leaf(&a).unwrap();
         let ns = pb.try_ordered_leaf(&sub).unwrap();
         assert_eq!(
-            pb.try_prove_relation(na, ns).unwrap(),
+            pb.try_prove_relation(&na, &ns).unwrap(),
             PairRelation::Superset
         );
-        pb.try_union(na, ns).unwrap()
+        pb.try_union(&na, &ns).unwrap()
     });
     // 16. LeftAbsorbUnion: A ∪ (A ∩ B) -> A
     check_rewrite_rule(RewriteRule::LeftAbsorbUnion, rep, &[1, 2, 3], |pb| {
         let na = pb.try_ordered_leaf(&a).unwrap();
         let nb = pb.try_ordered_leaf(&b).unwrap();
-        let ab = pb.try_intersection(na, nb).unwrap();
-        pb.try_union(na, ab).unwrap()
+        let ab = pb.try_intersection(&na, &nb).unwrap();
+        pb.try_union(&na, &ab).unwrap()
     });
     // 17. LeftAbsorbIntersection: A ∩ (A ∪ B) -> A
     check_rewrite_rule(RewriteRule::LeftAbsorbIntersection, rep, &[1, 2, 3], |pb| {
         let na = pb.try_ordered_leaf(&a).unwrap();
         let nb = pb.try_ordered_leaf(&b).unwrap();
-        let ab = pb.try_union(na, nb).unwrap();
-        pb.try_intersection(na, ab).unwrap()
+        let ab = pb.try_union(&na, &nb).unwrap();
+        pb.try_intersection(&na, &ab).unwrap()
     });
     // 18. DifferenceFusion: (A \ B) \ C -> A \ (B ∪ C) AND cascading (A \ B) \ B -> A \ B
     check_rewrite_rule(RewriteRule::DifferenceFusion, rep, &[1], |pb| {
         let na = pb.try_ordered_leaf(&a).unwrap();
         let nb = pb.try_ordered_leaf(&b).unwrap();
         let nc = pb.try_ordered_leaf(&c).unwrap();
-        let d1 = pb.try_difference(na, nb).unwrap();
-        pb.try_difference(d1, nc).unwrap()
+        let d1 = pb.try_difference(&na, &nb).unwrap();
+        pb.try_difference(&d1, &nc).unwrap()
     });
     // Verify negative counterexample: (A \ B) \ C != A \ (B \ C) when A ∩ B ∩ C != empty!
     // Here A = {1,2,3}, B = {2,3,4}, C = {3,4,5}: (A\B)\C = {1}, whereas A\(B\C) = {1,3}!
@@ -1780,9 +1769,9 @@ fn computed_plan_every_rewrite_rule_oracle_contracts() {
     check_rewrite_rule(RewriteRule::SubsetUnionMembership, mem, &[1, 2, 3], |pb| {
         let ns = pb.try_ordered_leaf(&sub).unwrap();
         let na = pb.try_ordered_leaf(&a).unwrap();
-        pb.try_assert_relation(ns, na, PairRelation::Subset)
+        pb.try_assert_relation(&ns, &na, PairRelation::Subset)
             .unwrap();
-        pb.try_union(ns, na).unwrap()
+        pb.try_union(&ns, &na).unwrap()
     });
     // 20. SupersetIntersectionMembership (MembershipOnly)
     check_rewrite_rule(
@@ -1792,9 +1781,9 @@ fn computed_plan_every_rewrite_rule_oracle_contracts() {
         |pb| {
             let na = pb.try_ordered_leaf(&a).unwrap();
             let ns = pb.try_ordered_leaf(&sub).unwrap();
-            pb.try_assert_relation(na, ns, PairRelation::Superset)
+            pb.try_assert_relation(&na, &ns, PairRelation::Superset)
                 .unwrap();
-            pb.try_intersection(na, ns).unwrap()
+            pb.try_intersection(&na, &ns).unwrap()
         },
     );
 
@@ -1805,10 +1794,10 @@ fn computed_plan_every_rewrite_rule_oracle_contracts() {
     let nd1 = pb.try_ordered_leaf(&dis).unwrap();
     let nc = pb.try_ordered_leaf(&c).unwrap();
     let nd2 = pb.try_ordered_leaf(&dis2).unwrap();
-    let inter = pb.try_intersection(na, nd1).unwrap();
-    let uni = pb.try_union(inter, nc).unwrap();
-    let root = pb.try_difference(uni, nd2).unwrap();
-    let plan = pb.try_optimize(root, rep).expect("cascade");
+    let inter = pb.try_intersection(&na, &nd1).unwrap();
+    let uni = pb.try_union(&inter, &nc).unwrap();
+    let root = pb.try_difference(&uni, &nd2).unwrap();
+    let plan = pb.try_optimize(&root, rep).expect("cascade");
     assert_eq!(plan.receipt().original_nodes(), 7);
     assert_eq!(plan.receipt().simplified_nodes(), 1);
     assert_eq!(sorted_u64(plan.iter()), vec![3, 4, 5]);
@@ -1822,13 +1811,13 @@ fn computed_plan_every_rewrite_rule_oracle_contracts() {
         let la = pb2.try_ordered_leaf(&a).unwrap();
         let lb = pb2.try_ordered_leaf(&b).unwrap();
         let ld = pb2.try_ordered_leaf(&dis2).unwrap();
-        let u = pb2.try_union(la, lb).unwrap();
+        let u = pb2.try_union(&la, &lb).unwrap();
         let r = if swap {
-            pb2.try_intersection(ld, u).unwrap()
+            pb2.try_intersection(&ld, &u).unwrap()
         } else {
-            pb2.try_intersection(u, ld).unwrap()
+            pb2.try_intersection(&u, &ld).unwrap()
         };
-        let p = pb2.try_optimize(r, rep).unwrap();
+        let p = pb2.try_optimize(&r, rep).unwrap();
         assert!(p.is_empty());
         assert!(p.receipt().contains_rule(RewriteRule::DisjointIntersection));
     }
@@ -1842,31 +1831,31 @@ fn computed_plan_every_rewrite_rule_oracle_contracts() {
         let ld = pb3.try_ordered_leaf(&dis2).unwrap();
         let root = match case {
             0 => {
-                let d = pb3.try_difference(la, lb).unwrap();
-                pb3.try_intersection(d, lb).unwrap()
+                let d = pb3.try_difference(&la, &lb).unwrap();
+                pb3.try_intersection(&d, &lb).unwrap()
             }
             1 => {
-                let d = pb3.try_difference(la, lb).unwrap();
-                pb3.try_intersection(lb, d).unwrap()
+                let d = pb3.try_difference(&la, &lb).unwrap();
+                pb3.try_intersection(&lb, &d).unwrap()
             }
             2 => {
-                let d = pb3.try_difference(la, lb).unwrap();
-                pb3.try_difference(d, la).unwrap()
+                let d = pb3.try_difference(&la, &lb).unwrap();
+                pb3.try_difference(&d, &la).unwrap()
             }
             3 => {
-                let i = pb3.try_intersection(la, lb).unwrap();
-                pb3.try_difference(i, lb).unwrap()
+                let i = pb3.try_intersection(&la, &lb).unwrap();
+                pb3.try_difference(&i, &lb).unwrap()
             }
             4 => {
-                let i = pb3.try_intersection(la, lb).unwrap();
-                pb3.try_intersection(ld, i).unwrap()
+                let i = pb3.try_intersection(&la, &lb).unwrap();
+                pb3.try_intersection(&ld, &i).unwrap()
             }
             _ => {
-                let u = pb3.try_union(la, lb).unwrap();
-                pb3.try_union(u, lb).unwrap()
+                let u = pb3.try_union(&la, &lb).unwrap();
+                pb3.try_union(&u, &lb).unwrap()
             }
         };
-        let p = pb3.try_optimize(root, rep).unwrap();
+        let p = pb3.try_optimize(&root, rep).unwrap();
         assert!(p.receipt().was_simplified(), "case {case} must simplify");
         if case < 5 {
             assert!(p.is_empty(), "case {case} must collapse to empty");
@@ -1910,16 +1899,16 @@ fn computed_plan_representative_retention_and_counterexamples_contracts() {
     let mut pb_u = ComputedPlanBuilder::new();
     let na_u = pb_u.try_ordered_leaf(&set_a).unwrap();
     let nb_u = pb_u.try_ordered_leaf(&set_b).unwrap();
-    let ba_u = pb_u.try_intersection(nb_u, na_u).unwrap();
-    let root_u = pb_u.try_union(ba_u, na_u).unwrap();
-    let unopt_1 = pb_u.try_build_unoptimized(root_u).unwrap();
+    let ba_u = pb_u.try_intersection(&nb_u, &na_u).unwrap();
+    let root_u = pb_u.try_union(&ba_u, &na_u).unwrap();
+    let unopt_1 = pb_u.try_build_unoptimized(&root_u).unwrap();
 
     let mut pb_r = ComputedPlanBuilder::new();
     let na_r = pb_r.try_ordered_leaf(&set_a).unwrap();
     let nb_r = pb_r.try_ordered_leaf(&set_b).unwrap();
-    let ba_r = pb_r.try_intersection(nb_r, na_r).unwrap();
-    let root_r = pb_r.try_union(ba_r, na_r).unwrap();
-    let opt_rep_1 = pb_r.try_optimize(root_r, rep).unwrap();
+    let ba_r = pb_r.try_intersection(&nb_r, &na_r).unwrap();
+    let root_r = pb_r.try_union(&ba_r, &na_r).unwrap();
+    let opt_rep_1 = pb_r.try_optimize(&root_r, rep).unwrap();
 
     assert_eq!(
         sorted_tags(unopt_1.iter()),
@@ -1936,9 +1925,9 @@ fn computed_plan_representative_retention_and_counterexamples_contracts() {
     let mut pb_m = ComputedPlanBuilder::new();
     let na_m = pb_m.try_ordered_leaf(&set_a).unwrap();
     let nb_m = pb_m.try_ordered_leaf(&set_b).unwrap();
-    let ba_m = pb_m.try_intersection(nb_m, na_m).unwrap();
-    let root_m = pb_m.try_union(ba_m, na_m).unwrap();
-    let opt_mem_1 = pb_m.try_optimize(root_m, mem).unwrap();
+    let ba_m = pb_m.try_intersection(&nb_m, &na_m).unwrap();
+    let root_m = pb_m.try_union(&ba_m, &na_m).unwrap();
+    let opt_mem_1 = pb_m.try_optimize(&root_m, mem).unwrap();
     assert!(
         opt_mem_1
             .receipt()
@@ -1953,9 +1942,9 @@ fn computed_plan_representative_retention_and_counterexamples_contracts() {
     let mut pb_r2 = ComputedPlanBuilder::new();
     let na_r2 = pb_r2.try_ordered_leaf(&set_a).unwrap();
     let nb_r2 = pb_r2.try_ordered_leaf(&set_b).unwrap();
-    let u_r2 = pb_r2.try_union(nb_r2, na_r2).unwrap();
-    let root_r2 = pb_r2.try_intersection(u_r2, na_r2).unwrap();
-    let opt_rep_2 = pb_r2.try_optimize(root_r2, rep).unwrap();
+    let u_r2 = pb_r2.try_union(&nb_r2, &na_r2).unwrap();
+    let root_r2 = pb_r2.try_intersection(&u_r2, &na_r2).unwrap();
+    let opt_rep_2 = pb_r2.try_optimize(&root_r2, rep).unwrap();
     assert_eq!(
         sorted_tags(opt_rep_2.iter()),
         vec![(1, "A"), (2, "B"), (3, "B")]
@@ -1965,9 +1954,9 @@ fn computed_plan_representative_retention_and_counterexamples_contracts() {
     let mut pb_m2 = ComputedPlanBuilder::new();
     let na_m2 = pb_m2.try_ordered_leaf(&set_a).unwrap();
     let nb_m2 = pb_m2.try_ordered_leaf(&set_b).unwrap();
-    let u_m2 = pb_m2.try_union(nb_m2, na_m2).unwrap();
-    let root_m2 = pb_m2.try_intersection(u_m2, na_m2).unwrap();
-    let opt_mem_2 = pb_m2.try_optimize(root_m2, mem).unwrap();
+    let u_m2 = pb_m2.try_union(&nb_m2, &na_m2).unwrap();
+    let root_m2 = pb_m2.try_intersection(&u_m2, &na_m2).unwrap();
+    let opt_mem_2 = pb_m2.try_optimize(&root_m2, mem).unwrap();
     assert!(
         opt_mem_2
             .receipt()
@@ -1982,9 +1971,9 @@ fn computed_plan_representative_retention_and_counterexamples_contracts() {
     let xa = pb_xl.try_ordered_leaf(&set_a).unwrap();
     let xb = pb_xl.try_ordered_leaf(&set_b).unwrap();
     let xc = pb_xl.try_ordered_leaf(&set_c).unwrap();
-    let xab = pb_xl.try_symmetric_difference(xa, xb).unwrap();
-    let x_left_root = pb_xl.try_symmetric_difference(xab, xc).unwrap();
-    let plan_xl = pb_xl.try_optimize(x_left_root, rep).unwrap();
+    let xab = pb_xl.try_symmetric_difference(&xa, &xb).unwrap();
+    let x_left_root = pb_xl.try_symmetric_difference(&xab, &xc).unwrap();
+    let plan_xl = pb_xl.try_optimize(&x_left_root, rep).unwrap();
     assert_eq!(
         sorted_tags(plan_xl.iter()),
         vec![(1, "A"), (2, "C"), (3, "C"), (4, "B"), (5, "C")]
@@ -1994,9 +1983,9 @@ fn computed_plan_representative_retention_and_counterexamples_contracts() {
     let xa2 = pb_xr.try_ordered_leaf(&set_a).unwrap();
     let xb2 = pb_xr.try_ordered_leaf(&set_b).unwrap();
     let xc2 = pb_xr.try_ordered_leaf(&set_c).unwrap();
-    let xbc = pb_xr.try_symmetric_difference(xb2, xc2).unwrap();
-    let x_right_root = pb_xr.try_symmetric_difference(xa2, xbc).unwrap();
-    let plan_xr = pb_xr.try_optimize(x_right_root, rep).unwrap();
+    let xbc = pb_xr.try_symmetric_difference(&xb2, &xc2).unwrap();
+    let x_right_root = pb_xr.try_symmetric_difference(&xa2, &xbc).unwrap();
+    let plan_xr = pb_xr.try_optimize(&x_right_root, rep).unwrap();
     assert_eq!(
         sorted_tags(plan_xr.iter()),
         vec![(1, "A"), (2, "A"), (3, "A"), (4, "B"), (5, "C")]
@@ -2008,22 +1997,22 @@ fn computed_plan_representative_retention_and_counterexamples_contracts() {
     let n1 = pb_eq.try_ordered_leaf(&set_a).unwrap();
     let n2 = pb_eq.try_ordered_leaf(&set_a_dup).unwrap();
     assert_eq!(
-        pb_eq.try_prove_relation(n1, n2).unwrap(),
+        pb_eq.try_prove_relation(&n1, &n2).unwrap(),
         PairRelation::Equal
     );
-    let r_eq = pb_eq.try_union(n1, n2).unwrap();
-    let p_eq = pb_eq.try_optimize(r_eq, rep).unwrap();
+    let r_eq = pb_eq.try_union(&n1, &n2).unwrap();
+    let p_eq = pb_eq.try_optimize(&r_eq, rep).unwrap();
     assert_eq!(sorted_tags(p_eq.iter()), vec![(1, "A"), (2, "A"), (3, "A")]);
 
     let mut pb_sub = ComputedPlanBuilder::new();
     let ns = pb_sub.try_ordered_leaf(&set_sub).unwrap();
     let na = pb_sub.try_ordered_leaf(&set_a).unwrap();
     assert_eq!(
-        pb_sub.try_prove_relation(ns, na).unwrap(),
+        pb_sub.try_prove_relation(&ns, &na).unwrap(),
         PairRelation::Subset
     );
-    let r_sub = pb_sub.try_union(ns, na).unwrap();
-    let p_sub = pb_sub.try_optimize(r_sub, rep).unwrap();
+    let r_sub = pb_sub.try_union(&ns, &na).unwrap();
+    let p_sub = pb_sub.try_optimize(&r_sub, rep).unwrap();
     assert!(!p_sub.receipt().was_simplified());
     assert_eq!(
         sorted_tags(p_sub.iter()),
@@ -2059,13 +2048,13 @@ fn computed_plan_boundaries_deep_stack_and_errors_contracts() {
         let na = pb.try_ordered_leaf(&a).unwrap();
         let nb = pb.try_ordered_leaf(&b).unwrap();
         let nc = pb.try_ordered_leaf(&c).unwrap();
-        let _ = pb.try_prove_relation(na, nb).unwrap();
-        let u = pb.try_union(na, nb).unwrap();
-        let x = pb.try_symmetric_difference(u, nc).unwrap();
-        let i = pb.try_intersection(na, nb).unwrap();
-        let root = pb.try_difference(x, i).unwrap();
+        let _ = pb.try_prove_relation(&na, &nb).unwrap();
+        let u = pb.try_union(&na, &nb).unwrap();
+        let x = pb.try_symmetric_difference(&u, &nc).unwrap();
+        let i = pb.try_intersection(&na, &nb).unwrap();
+        let root = pb.try_difference(&x, &i).unwrap();
         let plan = pb
-            .try_optimize(root, ObservationProfile::RepresentativePreserving)
+            .try_optimize(&root, ObservationProfile::RepresentativePreserving)
             .unwrap();
 
         assert_eq!(sorted_u64(plan.iter()), oracle);
@@ -2104,17 +2093,17 @@ fn computed_plan_boundaries_deep_stack_and_errors_contracts() {
     for step in 0..40 {
         let leaf = match step % 3 {
             0 => deep_pb.try_leaf(&s_even).unwrap(),
-            1 => n_odd,
-            _ => n_mid,
+            1 => n_odd.clone(),
+            _ => n_mid.clone(),
         };
         cur = match step % 4 {
-            0 => deep_pb.try_union(cur, leaf).unwrap(),
-            1 => deep_pb.try_difference(cur, leaf).unwrap(),
-            2 => deep_pb.try_symmetric_difference(cur, leaf).unwrap(),
-            _ => deep_pb.try_intersection(cur, leaf).unwrap(),
+            0 => deep_pb.try_union(&cur, &leaf).unwrap(),
+            1 => deep_pb.try_difference(&cur, &leaf).unwrap(),
+            2 => deep_pb.try_symmetric_difference(&cur, &leaf).unwrap(),
+            _ => deep_pb.try_intersection(&cur, &leaf).unwrap(),
         };
     }
-    let deep_unopt = deep_pb.try_build_unoptimized(cur).unwrap();
+    let deep_unopt = deep_pb.try_build_unoptimized(&cur).unwrap();
     for probe in 0..10_u64 {
         let _ = deep_unopt.contains(&probe);
     }
@@ -2129,9 +2118,9 @@ fn computed_plan_boundaries_deep_stack_and_errors_contracts() {
     let mut xcur = deep_xor.try_leaf(&s_even).unwrap();
     for _ in 0..38 {
         let fresh = deep_xor.try_leaf(&s_mid).unwrap();
-        xcur = deep_xor.try_symmetric_difference(xcur, fresh).unwrap();
+        xcur = deep_xor.try_symmetric_difference(&xcur, &fresh).unwrap();
     }
-    let deep_xor_plan = deep_xor.try_build_unoptimized(xcur).unwrap();
+    let deep_xor_plan = deep_xor.try_build_unoptimized(&xcur).unwrap();
     // 38 (even!) XORs with s_mid cancel s_mid completely -> leaves s_even = [2, 4, 6, 8]!
     assert_eq!(sorted_u64(deep_xor_plan.iter()), vec![2, 4, 6, 8]);
     for probe in 0..10_u64 {
@@ -2169,55 +2158,146 @@ fn computed_plan_boundaries_deep_stack_and_errors_contracts() {
     let mut foreign_same_idx = ComputedPlanBuilder::<u64>::new();
     let foreign_0 = foreign_same_idx.try_leaf(&s_odd).unwrap();
     assert_eq!(foreign_0.index(), 0);
+    assert_ne!(n0, foreign_0);
+    assert_ne!(n0.cmp(&foreign_0), core::cmp::Ordering::Equal);
+    assert_eq!(n0.partial_cmp(&foreign_0), Some(n0.cmp(&foreign_0)));
+    assert!(format!("{n0:?}").contains("PlanNodeId(0)"));
+    {
+        use core::hash::{Hash, Hasher};
+        let mut h1 = std::collections::hash_map::DefaultHasher::new();
+        let mut h2 = std::collections::hash_map::DefaultHasher::new();
+        n0.hash(&mut h1);
+        n0.clone().hash(&mut h2);
+        assert_eq!(h1.finish(), h2.finish());
+    }
     assert!(matches!(
-        limited.try_assert_relation(n0, foreign_0, PairRelation::Disjoint),
+        limited.try_assert_relation(&n0, &foreign_0, PairRelation::Disjoint),
         Err(PreparedExprError::InvalidNode {
             index: 0,
             node_count: 2
         })
     ));
     assert!(matches!(
-        limited.try_prove_relation(n0, foreign_0),
+        limited.try_prove_relation(&n0, &foreign_0),
         Err(PreparedExprError::InvalidNode {
             index: 0,
             node_count: 2
         })
     ));
     assert!(matches!(
-        limited.try_union(n0, foreign_0),
+        limited.try_union(&n0, &foreign_0),
         Err(PreparedExprError::InvalidNode {
             index: 0,
             node_count: 2
         })
     ));
     assert!(matches!(
-        limited.try_intersection(n0, foreign_0),
+        limited.try_intersection(&n0, &foreign_0),
         Err(PreparedExprError::InvalidNode {
             index: 0,
             node_count: 2
         })
     ));
     assert!(matches!(
-        limited.try_difference(n0, foreign_0),
+        limited.try_difference(&n0, &foreign_0),
         Err(PreparedExprError::InvalidNode {
             index: 0,
             node_count: 2
         })
     ));
     assert!(matches!(
-        limited.try_symmetric_difference(n0, foreign_0),
+        limited.try_symmetric_difference(&n0, &foreign_0),
         Err(PreparedExprError::InvalidNode {
             index: 0,
             node_count: 2
         })
     ));
     assert!(matches!(
-        foreign_same_idx.try_build_unoptimized(n0),
+        foreign_same_idx.try_build_unoptimized(&n0),
         Err(PreparedExprError::InvalidNode {
             index: 0,
             node_count: 1
         })
     ));
+
+    // Moving a builder keeps its own PlanNodeId valid; dropping/finalizing a
+    // builder still prevents stale handles from matching later builders even
+    // when repeated allocations recycle heap slots.
+    let stale_plan_id = {
+        let mut moved_pb = ComputedPlanBuilder::<u64>::new();
+        let h0 = moved_pb.try_ordered_leaf(&s_even).unwrap();
+        let moved_again = moved_pb;
+        let built = moved_again
+            .try_optimize(&h0, ObservationProfile::RepresentativePreserving)
+            .unwrap();
+        assert_eq!(sorted_u64(built.iter()), vec![2, 4, 6, 8]);
+        h0
+    };
+    for i in 0..64 {
+        let mut fresh_pb = ComputedPlanBuilder::<u64>::new();
+        let f0 = fresh_pb.try_ordered_leaf(&s_odd).unwrap();
+        assert_eq!(f0.index(), stale_plan_id.index());
+        assert_ne!(f0, stale_plan_id);
+        assert!(matches!(
+            fresh_pb.try_assert_relation(&f0, &stale_plan_id, PairRelation::Disjoint),
+            Err(PreparedExprError::InvalidNode {
+                index: 0,
+                node_count: 1
+            })
+        ));
+        assert!(matches!(
+            fresh_pb.try_prove_relation(&f0, &stale_plan_id),
+            Err(PreparedExprError::InvalidNode {
+                index: 0,
+                node_count: 1
+            })
+        ));
+        assert!(matches!(
+            fresh_pb.try_union(&f0, &stale_plan_id),
+            Err(PreparedExprError::InvalidNode {
+                index: 0,
+                node_count: 1
+            })
+        ));
+        assert!(matches!(
+            fresh_pb.try_intersection(&f0, &stale_plan_id),
+            Err(PreparedExprError::InvalidNode {
+                index: 0,
+                node_count: 1
+            })
+        ));
+        assert!(matches!(
+            fresh_pb.try_difference(&f0, &stale_plan_id),
+            Err(PreparedExprError::InvalidNode {
+                index: 0,
+                node_count: 1
+            })
+        ));
+        assert!(matches!(
+            fresh_pb.try_symmetric_difference(&f0, &stale_plan_id),
+            Err(PreparedExprError::InvalidNode {
+                index: 0,
+                node_count: 1
+            })
+        ));
+        if i % 2 == 0 {
+            assert!(matches!(
+                fresh_pb.try_build_unoptimized(&stale_plan_id),
+                Err(PreparedExprError::InvalidNode {
+                    index: 0,
+                    node_count: 1
+                })
+            ));
+        } else {
+            assert!(matches!(
+                fresh_pb.try_optimize(&stale_plan_id, ObservationProfile::MembershipOnly),
+                Err(PreparedExprError::InvalidNode {
+                    index: 0,
+                    node_count: 1
+                })
+            ));
+        }
+    }
 
     // Descending-traversal source that implements OrderedElements (endpoints 1 & 2)
     // but NOT SortedSetSource: generic DeltaOverlay paths must match BTreeSet exactly.
@@ -2279,28 +2359,28 @@ fn computed_plan_boundaries_deep_stack_and_errors_contracts() {
     let _ = other_pb.try_empty().unwrap();
     let foreign_id = other_pb.try_empty().unwrap(); // index 2, out of range for `limited` (len 2)
     assert!(matches!(
-        limited.try_assert_relation(n0, foreign_id, PairRelation::Disjoint),
+        limited.try_assert_relation(&n0, &foreign_id, PairRelation::Disjoint),
         Err(PreparedExprError::InvalidNode {
             index: 2,
             node_count: 2
         })
     ));
     assert!(matches!(
-        limited.try_prove_relation(n0, foreign_id),
+        limited.try_prove_relation(&n0, &foreign_id),
         Err(PreparedExprError::InvalidNode {
             index: 2,
             node_count: 2
         })
     ));
     assert!(matches!(
-        limited.try_union(n0, foreign_id),
+        limited.try_union(&n0, &foreign_id),
         Err(PreparedExprError::InvalidNode {
             index: 2,
             node_count: 2
         })
     ));
     assert!(matches!(
-        limited.try_build_unoptimized(foreign_id),
+        limited.try_build_unoptimized(&foreign_id),
         Err(PreparedExprError::InvalidNode {
             index: 2,
             node_count: 2
@@ -2328,9 +2408,9 @@ fn computed_plan_boundaries_deep_stack_and_errors_contracts() {
     let lo = str_pb.try_ordered_leaf(&overlay_words).unwrap();
     let le = str_pb.try_ordered_leaf(&extra_words).unwrap();
     // Disjoint endpoints ("ant".."dog" < "elk".."fox")!
-    let diff = str_pb.try_difference(lo, le).unwrap();
+    let diff = str_pb.try_difference(&lo, &le).unwrap();
     let str_plan = str_pb
-        .try_optimize(diff, ObservationProfile::RepresentativePreserving)
+        .try_optimize(&diff, ObservationProfile::RepresentativePreserving)
         .unwrap();
     assert!(
         str_plan

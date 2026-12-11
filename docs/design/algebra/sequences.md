@@ -10,7 +10,7 @@ updated: 2026-12-11
 # Sequence algebra (logical lists)
 
 Core borrowed sequence views (`SeqSource`, `SeqView`, `seq_view`, `empty_seq`,
-`concat`, `try_slice`, `reverse`, `zip`, `try_zip_exact`,
+`concat`, `try_slice`, `rev`, `zip`, `try_zip_exact`,
 `stable_merge_by_key`) landed in Wave W2 (`crates/frost-core/src/seq_view.rs`,
 with stored materialization `SeqViewMaterializeExt` in
 `crates/frost-stored/src/seq_view.rs`, re-exported at `frost::seq` under

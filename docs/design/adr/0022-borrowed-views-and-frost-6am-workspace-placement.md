@@ -101,9 +101,9 @@ follows [CRATES.md](../../../CRATES.md) and
      `frost_core::__private::sealed` (`ADR-0015`, `ADR-0020 D5-5`) remains
      unchanged at `22`.
    - Crate-local private supertrait seals for expression node protocols inside
-     `frost-core` (`set_view::private::Sealed`, `seq_view::private::Sealed`,
-     `map_view::private::Sealed`) are explicitly approved by name; they are
-     unreachable outside `frost-core` and require no cross-crate grant.
+     `frost-core` (`set_view::private::Sealed`, `seq_view::private::Sealed`)
+     are explicitly approved by name; they are unreachable outside `frost-core`
+     and require no cross-crate grant.
    - Open safe semantic marker `SortedSetSource: SetSource + OrderedElements`
      distinguishes strictly ascending unique traversal from endpoint-only
      `OrderedElements` without adding any workspace seal.

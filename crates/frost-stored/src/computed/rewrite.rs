@@ -836,36 +836,73 @@ pub fn simplify_symmetric_difference<L, R>(
 // Arbitrary-tree audited set-expression optimizer (`ComputedPlanBuilder` / `ComputedSetPlan`)
 // ---------------------------------------------------------------------------
 
+#[cfg(target_has_atomic = "ptr")]
+type PlanArenaToken = alloc::sync::Arc<u8>;
+#[cfg(not(target_has_atomic = "ptr"))]
+type PlanArenaToken = alloc::rc::Rc<u8>;
+
 /// Opaque node handle bound to a specific [`ComputedPlanBuilder`].
 ///
-/// Passing a handle created by one builder into another builder (even when the
-/// numeric index matches an allocated slot) fails with
-/// [`PreparedExprError::InvalidNode`].
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
-pub struct PlanNodeId(usize, usize);
+/// Each handle retains a reference-counted arena identity token (`Arc<u8>` on
+/// pointer-atomic targets, `Rc<u8>` on targets without pointer atomics),
+/// keeping its originating arena's allocation live and address-distinct for as
+/// long as the handle exists. Passing a handle from another builder —
+/// including a stale handle retained after its originating builder was dropped
+/// or finalized — always fails with [`PreparedExprError::InvalidNode`].
+#[derive(Clone)]
+pub struct PlanNodeId {
+    index: usize,
+    arena: PlanArenaToken,
+}
 
 impl PlanNodeId {
     /// Zero-based topological index of this node in its builder.
     #[inline]
-    pub const fn index(self) -> usize {
-        self.0
+    pub const fn index(&self) -> usize {
+        self.index
+    }
+
+    #[inline]
+    fn arena_addr(&self) -> usize {
+        PlanArenaToken::as_ptr(&self.arena).addr()
     }
 }
 
-#[cfg(target_has_atomic = "ptr")]
-fn next_plan_arena_tag(sentinel: &u8) -> usize {
-    use core::sync::atomic::{AtomicUsize, Ordering};
-    static NEXT_TAG: AtomicUsize = AtomicUsize::new(1);
-    let seq = NEXT_TAG.fetch_add(1, Ordering::Relaxed);
-    let addr = core::ptr::from_ref(sentinel) as usize;
-    let mixed = seq.wrapping_mul(0x9E37_79B9_usize) ^ addr;
-    if mixed == 0 { 1 } else { mixed }
+impl fmt::Debug for PlanNodeId {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_tuple("PlanNodeId").field(&self.index).finish()
+    }
 }
 
-#[cfg(not(target_has_atomic = "ptr"))]
-fn next_plan_arena_tag(sentinel: &u8) -> usize {
-    let addr = core::ptr::from_ref(sentinel) as usize;
-    if addr == 0 { 1 } else { addr }
+impl PartialEq for PlanNodeId {
+    #[inline]
+    fn eq(&self, other: &Self) -> bool {
+        self.index == other.index && PlanArenaToken::ptr_eq(&self.arena, &other.arena)
+    }
+}
+
+impl Eq for PlanNodeId {}
+
+impl PartialOrd for PlanNodeId {
+    #[inline]
+    fn partial_cmp(&self, other: &Self) -> Option<core::cmp::Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
+impl Ord for PlanNodeId {
+    #[inline]
+    fn cmp(&self, other: &Self) -> core::cmp::Ordering {
+        (self.index, self.arena_addr()).cmp(&(other.index, other.arena_addr()))
+    }
+}
+
+impl core::hash::Hash for PlanNodeId {
+    #[inline]
+    fn hash<H: core::hash::Hasher>(&self, state: &mut H) {
+        self.index.hash(state);
+        self.arena_addr().hash(state);
+    }
 }
 
 /// Verification receipt explaining the simplification applied when lowering a
@@ -963,8 +1000,7 @@ pub struct ComputedPlanBuilder<'a, T, Q: ?Sized = T> {
     ordered_endpoints: Vec<(usize, Option<(&'a T, &'a T)>)>,
     relations: BTreeMap<(usize, usize), PairRelation>,
     limits: PreparedExprLimits,
-    arena_tag: usize,
-    _sentinel: Box<u8>,
+    arena: PlanArenaToken,
 }
 
 impl<T, Q: ?Sized> fmt::Debug for ComputedPlanBuilder<'_, T, Q> {
@@ -992,8 +1028,6 @@ impl<'a, T, Q: ?Sized> ComputedPlanBuilder<'a, T, Q> {
 
     /// Create an empty builder enforcing explicit node and leaf limits.
     pub fn with_limits(limits: PreparedExprLimits) -> Self {
-        let sentinel = Box::new(0_u8);
-        let arena_tag = next_plan_arena_tag(&sentinel);
         Self {
             nodes: Vec::new(),
             facts: Vec::new(),
@@ -1001,8 +1035,7 @@ impl<'a, T, Q: ?Sized> ComputedPlanBuilder<'a, T, Q> {
             ordered_endpoints: Vec::new(),
             relations: BTreeMap::new(),
             limits,
-            arena_tag,
-            _sentinel: sentinel,
+            arena: PlanArenaToken::new(0),
         }
     }
 
@@ -1035,14 +1068,21 @@ impl<'a, T, Q: ?Sized> ComputedPlanBuilder<'a, T, Q> {
         Ok(())
     }
 
-    fn validate_node(&self, id: PlanNodeId) -> Result<usize, PreparedExprError> {
-        if id.1 != self.arena_tag || id.0 >= self.nodes.len() {
+    fn validate_node(&self, id: &PlanNodeId) -> Result<usize, PreparedExprError> {
+        if !PlanArenaToken::ptr_eq(&id.arena, &self.arena) || id.index >= self.nodes.len() {
             return Err(PreparedExprError::InvalidNode {
-                index: id.0,
+                index: id.index,
                 node_count: self.nodes.len(),
             });
         }
-        Ok(id.0)
+        Ok(id.index)
+    }
+
+    fn make_id(&self, index: usize) -> PlanNodeId {
+        PlanNodeId {
+            index,
+            arena: PlanArenaToken::clone(&self.arena),
+        }
     }
 
     fn push_node(
@@ -1054,7 +1094,7 @@ impl<'a, T, Q: ?Sized> ComputedPlanBuilder<'a, T, Q> {
         let idx = self.nodes.len();
         self.nodes.push(node);
         self.facts.push(facts);
-        Ok(PlanNodeId(idx, self.arena_tag))
+        Ok(self.make_id(idx))
     }
 
     fn record_relation(&mut self, a: usize, b: usize, rel: PairRelation) {
@@ -1120,7 +1160,7 @@ impl<'a, T, Q: ?Sized> ComputedPlanBuilder<'a, T, Q> {
         let node_idx = self.nodes.len();
         self.nodes.push(PlanNode::Leaf(leaf_idx));
         self.facts.push(facts);
-        Ok(PlanNodeId(node_idx, self.arena_tag))
+        Ok(self.make_id(node_idx))
     }
 
     /// Register an ascending sorted leaf ([`SortedSetSource`], such as
@@ -1144,13 +1184,13 @@ impl<'a, T, Q: ?Sized> ComputedPlanBuilder<'a, T, Q> {
         for &(other_idx, other_endpoints) in &self.ordered_endpoints {
             let rel = PairRelation::from_ordered_endpoints(other_endpoints, endpoints);
             if rel != PairRelation::Unknown {
-                new_rels.push((other_idx, id.0, rel));
+                new_rels.push((other_idx, id.index, rel));
             }
         }
         for (a, b, rel) in new_rels {
             self.record_relation(a, b, rel);
         }
-        self.ordered_endpoints.push((id.0, endpoints));
+        self.ordered_endpoints.push((id.index, endpoints));
         Ok(id)
     }
 
@@ -1162,8 +1202,8 @@ impl<'a, T, Q: ?Sized> ComputedPlanBuilder<'a, T, Q> {
     /// range.
     pub fn try_assert_relation(
         &mut self,
-        left: PlanNodeId,
-        right: PlanNodeId,
+        left: &PlanNodeId,
+        right: &PlanNodeId,
         relation: PairRelation,
     ) -> Result<(), PreparedExprError> {
         let l = self.validate_node(left)?;
@@ -1180,8 +1220,8 @@ impl<'a, T, Q: ?Sized> ComputedPlanBuilder<'a, T, Q> {
     /// range.
     pub fn try_prove_relation(
         &mut self,
-        left: PlanNodeId,
-        right: PlanNodeId,
+        left: &PlanNodeId,
+        right: &PlanNodeId,
     ) -> Result<PairRelation, PreparedExprError>
     where
         T: Borrow<Q>,
@@ -1216,8 +1256,8 @@ impl<'a, T, Q: ?Sized> ComputedPlanBuilder<'a, T, Q> {
     /// [`PreparedExprError::NodeLimitExceeded`].
     pub fn try_union(
         &mut self,
-        left: PlanNodeId,
-        right: PlanNodeId,
+        left: &PlanNodeId,
+        right: &PlanNodeId,
     ) -> Result<PlanNodeId, PreparedExprError> {
         let l = self.validate_node(left)?;
         let r = self.validate_node(right)?;
@@ -1232,8 +1272,8 @@ impl<'a, T, Q: ?Sized> ComputedPlanBuilder<'a, T, Q> {
     /// [`PreparedExprError::NodeLimitExceeded`].
     pub fn try_intersection(
         &mut self,
-        left: PlanNodeId,
-        right: PlanNodeId,
+        left: &PlanNodeId,
+        right: &PlanNodeId,
     ) -> Result<PlanNodeId, PreparedExprError> {
         let l = self.validate_node(left)?;
         let r = self.validate_node(right)?;
@@ -1248,8 +1288,8 @@ impl<'a, T, Q: ?Sized> ComputedPlanBuilder<'a, T, Q> {
     /// [`PreparedExprError::NodeLimitExceeded`].
     pub fn try_difference(
         &mut self,
-        left: PlanNodeId,
-        right: PlanNodeId,
+        left: &PlanNodeId,
+        right: &PlanNodeId,
     ) -> Result<PlanNodeId, PreparedExprError> {
         let l = self.validate_node(left)?;
         let r = self.validate_node(right)?;
@@ -1264,8 +1304,8 @@ impl<'a, T, Q: ?Sized> ComputedPlanBuilder<'a, T, Q> {
     /// [`PreparedExprError::NodeLimitExceeded`].
     pub fn try_symmetric_difference(
         &mut self,
-        left: PlanNodeId,
-        right: PlanNodeId,
+        left: &PlanNodeId,
+        right: &PlanNodeId,
     ) -> Result<PlanNodeId, PreparedExprError> {
         let l = self.validate_node(left)?;
         let r = self.validate_node(right)?;
@@ -1282,7 +1322,7 @@ impl<'a, T, Q: ?Sized> ComputedPlanBuilder<'a, T, Q> {
     /// Returns [`PreparedExprError::InvalidNode`] if `root` is out of range.
     pub fn try_build_unoptimized(
         self,
-        root: PlanNodeId,
+        root: &PlanNodeId,
     ) -> Result<ComputedSetPlan<'a, T, Q>, PreparedExprError> {
         let root_idx = self.validate_node(root)?;
         let original_nodes = self.nodes.len();
@@ -1313,7 +1353,7 @@ impl<'a, T, Q: ?Sized> ComputedPlanBuilder<'a, T, Q> {
     /// Returns [`PreparedExprError::InvalidNode`] if `root` is out of range.
     pub fn try_optimize(
         self,
-        root: PlanNodeId,
+        root: &PlanNodeId,
         profile: ObservationProfile,
     ) -> Result<ComputedSetPlan<'a, T, Q>, PreparedExprError> {
         let root_idx = self.validate_node(root)?;

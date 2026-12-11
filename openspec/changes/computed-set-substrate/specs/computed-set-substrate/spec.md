@@ -1,6 +1,6 @@
 ## Purpose
 
-Define the pure, domain-neutral computed-set knowledge primitives (`Knowledge`, `SetFacts`, `PairRelation`, `KnownSetView`, `EmptySet`, `ExactUpper`, `Unbounded`, `Completeness`, `ContextBound`) in `crates/frost-stored/src/computed/knowledge.rs` under [ADR-0014](../../../../../docs/design/adr/0014-interval-package-and-project-direction.md), [ADR-0022](../../../../../docs/design/adr/0022-borrowed-views-and-frost-6am-workspace-placement.md), and [ADR-0026](../../../../../docs/design/adr/0026-computed-set-substrate-and-non-authz-boundary.md).
+Define the pure, domain-neutral computed-set knowledge primitives (`Knowledge`, `SetFacts`, `PairRelation`, `KnownSetView`, `EmptySet`, `ExactUpper`, `Unbounded`, `Completeness`, `ContextBound`) in `crates/frost-core/src/computed.rs` (re-exported via `frost_stored::computed` and unconditionally at `frost::computed`) under [ADR-0014](../../../../../docs/design/adr/0014-interval-package-and-project-direction.md), [ADR-0022](../../../../../docs/design/adr/0022-borrowed-views-and-frost-6am-workspace-placement.md), and [ADR-0026](../../../../../docs/design/adr/0026-computed-set-substrate-and-non-authz-boundary.md).
 
 ## ADDED Requirements
 

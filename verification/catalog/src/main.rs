@@ -864,7 +864,281 @@ fn check_with_options(root: &Path, require_obligations: bool) -> Report {
         require_obligations,
         &mut report.errors,
     );
+    validate_rewrite_catalog(root, &mut report.errors);
     report
+}
+
+const ALGEBRA_CATALOG_PATH: &str = "docs/design/algebra/catalog.json";
+const REWRITE_SOURCE_PATH: &str = "crates/frost-stored/src/computed/rewrite.rs";
+
+#[derive(Debug, PartialEq, Eq)]
+struct RewriteRecord {
+    id: String,
+    equation: String,
+    observation_profile: String,
+    preconditions: String,
+    proof_summary: String,
+    counterexample: String,
+    fallback: String,
+}
+
+fn extract_str_lit(expr: &Expr) -> Option<String> {
+    match expr {
+        Expr::Lit(expr_lit) => match &expr_lit.lit {
+            syn::Lit::Str(s) => Some(s.value()),
+            _ => None,
+        },
+        Expr::Group(g) => extract_str_lit(&g.expr),
+        _ => None,
+    }
+}
+
+fn extract_profile_variant(expr: &Expr) -> Option<String> {
+    match expr {
+        Expr::Path(p) => p.path.segments.last().map(|seg| seg.ident.to_string()),
+        Expr::Group(g) => extract_profile_variant(&g.expr),
+        _ => None,
+    }
+}
+
+fn parse_rust_rewrite_contracts(source: &str) -> Result<Vec<RewriteRecord>, String> {
+    let file = syn::parse_file(source)
+        .map_err(|e| format!("{REWRITE_SOURCE_PATH}: failed to parse Rust AST: {e}"))?;
+    let mut found_const = false;
+    let mut out = Vec::new();
+    for item in &file.items {
+        let Item::Const(c) = item else { continue };
+        if c.ident != "REWRITE_CONTRACTS" {
+            continue;
+        }
+        found_const = true;
+        let array_expr = match c.expr.as_ref() {
+            Expr::Reference(r) => r.expr.as_ref(),
+            other => other,
+        };
+        let Expr::Array(arr) = array_expr else {
+            return Err(format!(
+                "{REWRITE_SOURCE_PATH}: REWRITE_CONTRACTS must be a slice array literal"
+            ));
+        };
+        for (idx, elem) in arr.elems.iter().enumerate() {
+            let Expr::Struct(st) = elem else {
+                return Err(format!(
+                    "{REWRITE_SOURCE_PATH}: REWRITE_CONTRACTS[{idx}] must be a struct literal"
+                ));
+            };
+            let mut id = None;
+            let mut equation = None;
+            let mut observation_profile = None;
+            let mut preconditions = None;
+            let mut proof_summary = None;
+            let mut counterexample = None;
+            let mut fallback = None;
+            for field in &st.fields {
+                let syn::Member::Named(name) = &field.member else {
+                    continue;
+                };
+                match name.to_string().as_str() {
+                    "id" => id = extract_str_lit(&field.expr),
+                    "equation" => equation = extract_str_lit(&field.expr),
+                    "observation_profile" => {
+                        observation_profile = extract_profile_variant(&field.expr);
+                    }
+                    "preconditions" => preconditions = extract_str_lit(&field.expr),
+                    "proof_summary" => proof_summary = extract_str_lit(&field.expr),
+                    "counterexample" => counterexample = extract_str_lit(&field.expr),
+                    "fallback" => fallback = extract_str_lit(&field.expr),
+                    _ => {}
+                }
+            }
+            let req = |opt: Option<String>, field_name: &str| -> Result<String, String> {
+                opt.ok_or_else(|| {
+                    format!(
+                        "{REWRITE_SOURCE_PATH}: REWRITE_CONTRACTS[{idx}] missing or non-literal field {field_name:?}"
+                    )
+                })
+            };
+            out.push(RewriteRecord {
+                id: req(id, "id")?,
+                equation: req(equation, "equation")?,
+                observation_profile: req(observation_profile, "observation_profile")?,
+                preconditions: req(preconditions, "preconditions")?,
+                proof_summary: req(proof_summary, "proof_summary")?,
+                counterexample: req(counterexample, "counterexample")?,
+                fallback: req(fallback, "fallback")?,
+            });
+        }
+    }
+    if !found_const {
+        return Err(format!(
+            "{REWRITE_SOURCE_PATH}: missing pub const REWRITE_CONTRACTS"
+        ));
+    }
+    Ok(out)
+}
+
+fn validate_rewrite_catalog_contents(
+    catalog_text: &str,
+    rust_source: &str,
+    errors: &mut Vec<String>,
+) {
+    let rust_records = match parse_rust_rewrite_contracts(rust_source) {
+        Ok(records) => records,
+        Err(e) => {
+            errors.push(e);
+            return;
+        }
+    };
+    let catalog_json = match Json::parse(catalog_text) {
+        Ok(parsed) => parsed,
+        Err(e) => {
+            errors.push(format!("{ALGEBRA_CATALOG_PATH}: {e}"));
+            return;
+        }
+    };
+    let Some(rewrites_arr) = catalog_json.get("rewrites").and_then(Json::as_array) else {
+        errors.push(format!(
+            "{ALGEBRA_CATALOG_PATH}: missing or non-array \"rewrites\" field"
+        ));
+        return;
+    };
+
+    let mut rust_by_id: BTreeMap<String, &RewriteRecord> = BTreeMap::new();
+    for rec in &rust_records {
+        if rust_by_id.insert(rec.id.clone(), rec).is_some() {
+            errors.push(format!(
+                "{REWRITE_SOURCE_PATH}: duplicate rewrite contract id {:?}",
+                rec.id
+            ));
+        }
+    }
+
+    let mut json_by_id: BTreeMap<String, RewriteRecord> = BTreeMap::new();
+    for (idx, item) in rewrites_arr.iter().enumerate() {
+        let str_field = |key: &str| -> Option<String> {
+            item.get(key).and_then(Json::as_str).map(str::to_string)
+        };
+        let Some(id) = str_field("id") else {
+            errors.push(format!(
+                "{ALGEBRA_CATALOG_PATH}: rewrites[{idx}] missing string \"id\""
+            ));
+            continue;
+        };
+        let fields = [
+            ("equation", str_field("equation")),
+            ("observation_profile", str_field("observation_profile")),
+            ("preconditions", str_field("preconditions")),
+            ("proof_summary", str_field("proof_summary")),
+            ("counterexample", str_field("counterexample")),
+            ("fallback", str_field("fallback")),
+        ];
+        let mut missing = false;
+        for (name, val) in &fields {
+            if val.is_none() {
+                errors.push(format!(
+                    "{ALGEBRA_CATALOG_PATH}: rewrite {id:?} missing string field {name:?}"
+                ));
+                missing = true;
+            }
+        }
+        if missing {
+            continue;
+        }
+        let rec = RewriteRecord {
+            id: id.clone(),
+            equation: fields[0].1.clone().unwrap(),
+            observation_profile: fields[1].1.clone().unwrap(),
+            preconditions: fields[2].1.clone().unwrap(),
+            proof_summary: fields[3].1.clone().unwrap(),
+            counterexample: fields[4].1.clone().unwrap(),
+            fallback: fields[5].1.clone().unwrap(),
+        };
+        if json_by_id.insert(id.clone(), rec).is_some() {
+            errors.push(format!(
+                "{ALGEBRA_CATALOG_PATH}: duplicate rewrite id {id:?}"
+            ));
+        }
+    }
+
+    for (id, rust_rec) in &rust_by_id {
+        let Some(json_rec) = json_by_id.get(id) else {
+            errors.push(format!(
+                "{ALGEBRA_CATALOG_PATH}: missing rewrite entry for Rust REWRITE_CONTRACTS id {id:?}"
+            ));
+            continue;
+        };
+        for (field_name, rust_val, json_val) in [
+            ("equation", &rust_rec.equation, &json_rec.equation),
+            (
+                "observation_profile",
+                &rust_rec.observation_profile,
+                &json_rec.observation_profile,
+            ),
+            (
+                "preconditions",
+                &rust_rec.preconditions,
+                &json_rec.preconditions,
+            ),
+            (
+                "proof_summary",
+                &rust_rec.proof_summary,
+                &json_rec.proof_summary,
+            ),
+            (
+                "counterexample",
+                &rust_rec.counterexample,
+                &json_rec.counterexample,
+            ),
+            ("fallback", &rust_rec.fallback, &json_rec.fallback),
+        ] {
+            if rust_val != json_val {
+                errors.push(format!(
+                    "{ALGEBRA_CATALOG_PATH}: rewrite {id:?} field {field_name:?} disagrees with {REWRITE_SOURCE_PATH} (catalog={json_val:?}, rust={rust_val:?})"
+                ));
+            }
+        }
+    }
+    for id in json_by_id.keys() {
+        if !rust_by_id.contains_key(id) {
+            errors.push(format!(
+                "{ALGEBRA_CATALOG_PATH}: extra rewrite id {id:?} not present in {REWRITE_SOURCE_PATH} REWRITE_CONTRACTS"
+            ));
+        }
+    }
+}
+
+fn validate_rewrite_catalog(root: &Path, errors: &mut Vec<String>) {
+    let catalog_path = root.join(ALGEBRA_CATALOG_PATH);
+    let source_path = root.join(REWRITE_SOURCE_PATH);
+    let has_catalog = catalog_path.is_file();
+    let has_source = source_path.is_file();
+    if !has_catalog && !has_source {
+        return;
+    }
+    if has_source && !has_catalog {
+        errors.push(format!(
+            "rewrite catalog missing: {ALGEBRA_CATALOG_PATH} required alongside {REWRITE_SOURCE_PATH}"
+        ));
+        return;
+    }
+    if !has_source {
+        return;
+    }
+    let catalog_text = match fs::read_to_string(&catalog_path) {
+        Ok(t) => t,
+        Err(e) => {
+            errors.push(format!("{ALGEBRA_CATALOG_PATH}: {e}"));
+            return;
+        }
+    };
+    let rust_source = match fs::read_to_string(&source_path) {
+        Ok(t) => t,
+        Err(e) => {
+            errors.push(format!("{REWRITE_SOURCE_PATH}: {e}"));
+            return;
+        }
+    };
+    validate_rewrite_catalog_contents(&catalog_text, &rust_source, errors);
 }
 
 const API_OBLIGATIONS_DIR: &str = "verification/crate-standards-validation/api-obligations";
@@ -4800,5 +5074,117 @@ mod tests {
             run_cli_capture(&["scaffold", "--root", root_str, "--require-obligations"]);
         assert_eq!(code, ExitCode::from(2));
         assert!(stderr.contains("--require-obligations"), "{stderr}");
+    }
+
+    #[test]
+    fn rewrite_catalog_parity_validates_fields_and_rejects_adjacent_mutations() {
+        let rust_source = r#"
+pub const REWRITE_CONTRACTS: &[RewriteContract] = &[
+    RewriteContract {
+        id: "REWRITE-SET-IDEM-UNION",
+        rule: RewriteRule::IdempotentUnion,
+        equation: "A ∪ A -> A",
+        observation_profile: ObservationProfile::RepresentativePreserving,
+        preconditions: "Both operands refer to the identical pinned immutable node A",
+        proof_summary: "Left operand is A",
+        counterexample: "Distinct metadata tags",
+        fallback: "Keep Union(L, R)",
+    },
+    RewriteContract {
+        id: "REWRITE-SET-IDEM-INTER",
+        rule: RewriteRule::IdempotentIntersection,
+        equation: "A ∩ A -> A",
+        observation_profile: ObservationProfile::RepresentativePreserving,
+        preconditions: "Both operands refer to the identical pinned immutable node A",
+        proof_summary: "Every element of A matches A",
+        counterexample: "Distinct metadata tags keep left",
+        fallback: "Keep Intersection(L, R)",
+    },
+];
+"#;
+        let valid_catalog = r#"{
+  "rewrites": [
+    {
+      "id": "REWRITE-SET-IDEM-UNION",
+      "equation": "A ∪ A -> A",
+      "observation_profile": "RepresentativePreserving",
+      "preconditions": "Both operands refer to the identical pinned immutable node A",
+      "proof_summary": "Left operand is A",
+      "counterexample": "Distinct metadata tags",
+      "fallback": "Keep Union(L, R)"
+    },
+    {
+      "id": "REWRITE-SET-IDEM-INTER",
+      "equation": "A ∩ A -> A",
+      "observation_profile": "RepresentativePreserving",
+      "preconditions": "Both operands refer to the identical pinned immutable node A",
+      "proof_summary": "Every element of A matches A",
+      "counterexample": "Distinct metadata tags keep left",
+      "fallback": "Keep Intersection(L, R)"
+    }
+  ]
+}"#;
+        let mut errs = Vec::new();
+        validate_rewrite_catalog_contents(valid_catalog, rust_source, &mut errs);
+        assert!(errs.is_empty(), "valid parity fixture failed: {errs:?}");
+
+        // Negative control 1: corrupt ONLY IDEM-UNION precondition while adjacent
+        // IDEM-INTER still holds the identical string. Must fail!
+        let corrupted_first = valid_catalog.replacen(
+            "Both operands refer to the identical pinned immutable node A",
+            "CORRUPTED precondition of the exact same byte length 1234567",
+            1,
+        );
+        let mut errs = Vec::new();
+        validate_rewrite_catalog_contents(&corrupted_first, rust_source, &mut errs);
+        assert!(
+            errs.iter()
+                .any(|e| e.contains("REWRITE-SET-IDEM-UNION") && e.contains("preconditions")),
+            "adjacent-record mutation must be rejected: {errs:?}"
+        );
+
+        // Negative control 2: duplicate ID in catalog must fail.
+        let dup_catalog = valid_catalog.replacen(
+            "\"id\": \"REWRITE-SET-IDEM-INTER\"",
+            "\"id\": \"REWRITE-SET-IDEM-UNION\"",
+            1,
+        );
+        let mut errs = Vec::new();
+        validate_rewrite_catalog_contents(&dup_catalog, rust_source, &mut errs);
+        assert!(
+            errs.iter().any(|e| e.contains("duplicate rewrite id")),
+            "duplicate id must be rejected: {errs:?}"
+        );
+
+        // Negative control 3: extra ID in catalog must fail.
+        let extra_catalog = valid_catalog.replace(
+            "  ]\n}",
+            ",{\"id\":\"REWRITE-SET-EXTRA\",\"equation\":\"x\",\"observation_profile\":\"MembershipOnly\",\"preconditions\":\"p\",\"proof_summary\":\"s\",\"counterexample\":\"c\",\"fallback\":\"f\"}]}",
+        );
+        let mut errs = Vec::new();
+        validate_rewrite_catalog_contents(&extra_catalog, rust_source, &mut errs);
+        assert!(
+            errs.iter()
+                .any(|e| e.contains("extra rewrite id") && e.contains("REWRITE-SET-EXTRA")),
+            "extra id must be rejected: {errs:?}"
+        );
+
+        // Negative control 4: field mismatch on equation/profile/proof/counterexample/fallback.
+        for (old, new, field) in [
+            ("A ∪ A -> A", "A ∪ A -> B", "equation"),
+            ("RepresentativePreserving", "MembershipOnly", "observation_profile"),
+            ("Left operand is A", "Wrong proof", "proof_summary"),
+            ("Distinct metadata tags", "Wrong counterexample", "counterexample"),
+            ("Keep Union(L, R)", "Drop", "fallback"),
+        ] {
+            let mutated = valid_catalog.replacen(old, new, 1);
+            let mut errs = Vec::new();
+            validate_rewrite_catalog_contents(&mutated, rust_source, &mut errs);
+            assert!(
+                errs.iter()
+                    .any(|e| e.contains("REWRITE-SET-IDEM-UNION") && e.contains(field)),
+                "mutated {field} must be rejected: {errs:?}"
+            );
+        }
     }
 }

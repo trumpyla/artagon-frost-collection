@@ -4,7 +4,7 @@
 **Owner Crate:** `crates/frost-stored` (`#![no_std]` + `alloc`, `#![forbid(unsafe_code)]`, `thumbv6m`-safe)
 **Governing ADRs:** [ADR-0014](../../../docs/design/adr/0014-interval-package-and-project-direction.md), [ADR-0022](../../../docs/design/adr/0022-borrowed-views-and-frost-6am-workspace-placement.md), [ADR-0026](../../../docs/design/adr/0026-computed-set-substrate-and-non-authz-boundary.md)
 
-## 1. Three-Valued Membership, Structural Facts, and Context Keys (`src/computed/knowledge.rs`)
+## 1. Three-Valued Membership, Structural Facts, and Context Keys (`crates/frost-core/src/computed.rs`)
 
 - **Strong Kleene `Knowledge`:** `Member` (rank 2), `Possible` (rank 1), `NonMember` (rank 0) implement `not`, `or`, `and`, `and_not`, and `xor` matching `[KNOW-BOUNDS]` pointwise. `Member.and_not(Possible)` returns `Possible` (never `Member`), enforcing that an incomplete negative source never certifies absence.
 - **Unary `SetFacts` and binary `PairRelation`:** `SetFacts` bundles sound `CountBounds` (capturing emptiness, non-emptiness, and exact cardinality) with proven ascending traversal order. `PairRelation::{Unknown, Disjoint, Subset, Superset, Equal}` provides O(1) ordered-endpoint proving (`from_ordered_endpoints`) and machine-verified exhaustive proving (`prove_from_ordered_sets`, `prove_from_views`).

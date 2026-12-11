@@ -635,7 +635,7 @@
       "id": "BAGREL-COMP",
       "document": "docs/design/algebra/multimaps.md",
       "name": "Weighted composition",
-      "statement": "Sum of products counts derivations; implemented in FrozenOrderedBagMultimap::try_compose and FrozenHashBagMultimap::try_compose with checked u64 saturation/overflow and admitted closure forms",
+      "statement": "Sum of products counts derivations; implemented in FrozenOrderedBagMultimap::try_compose and FrozenHashBagMultimap::try_compose with checked u64 multiplication and addition, plus admitted closure forms",
       "evidence": "finite double-sum argument; 2×2 matrices with weights 0..2 cross-checked against Boolean composition; production contract conformance suite in crates/frost-stored/tests/contracts_seq_bag_multimap.rs",
       "cases": [
         "T-FORMAL_MODELS-031",

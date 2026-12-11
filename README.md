@@ -53,8 +53,8 @@ Nothing is published to a registry.
 | `frost-collections` | [`crates/frost-collections`](crates/frost-collections/README.md) | The library and the only supported entry point: explicit re-exports of the packages below, feature forwarding, crate documentation, cross-crate tests/benches, examples |
 | `frost-domain` | [`crates/frost-domain`](crates/frost-domain/README.md) | Internal Tier 0 `#![no_std]` zero-`alloc` `#![forbid(unsafe_code)]` leaf. Unified value domains, order-preserving `WordCodec`, canonical cuts, intervals, Allen algebra, and temporal domains (re-exported as `frost::domain` under feature `domain`) |
 | `frost-buf` | [`crates/frost-buf`](crates/frost-buf/README.md) | Internal Tier 0 `#![no_std]` + `alloc` leaf. Sole workspace crate permitted to contain `unsafe` (`src/buf.rs`) |
-| `frost-core` | [`crates/frost-core`](crates/frost-core/README.md) | Internal Tier 1 `#![no_std]` zero-`alloc` `#![forbid(unsafe_code)]`. Capability traits, policy/algebra traits, borrowed `SetView`/`MapView`, freeze plans (`Retain`, `Shrink`, `ExactLen`), `Frozen<B>`, workspace seals, stdlib backends, formal models |
-| `frost-stored` | [`crates/frost-stored`](crates/frost-stored/README.md) | Internal Tier 2 `#![no_std]` + `alloc` `#![forbid(unsafe_code)]`. Mutable/frozen collection families (including bag-fiber multimaps), stored set/map algebra, `SeqView`, computed-set substrate (`Knowledge`, `DeltaOverlay`, `REWRITE-*`), adaptive profiles, `Compact`/`Sorted` |
+| `frost-core` | [`crates/frost-core`](crates/frost-core/README.md) | Internal Tier 1 `#![no_std]` zero-`alloc` `#![forbid(unsafe_code)]`. Capability traits, policy/algebra traits, borrowed `SetView`/`SeqView`/`MapView`, core computed-set primitives (`Knowledge`, `SetFacts`, `PairRelation`, `KnownSetView`, `ContextBound`), freeze plans (`Retain`, `Shrink`, `ExactLen`), `Frozen<B>`, workspace seals, stdlib backends, formal models |
+| `frost-stored` | [`crates/frost-stored`](crates/frost-stored/README.md) | Internal Tier 2 `#![no_std]` + `alloc` `#![forbid(unsafe_code)]`. Mutable/frozen collection families (including bag-fiber multimaps), stored set/map algebra, `SeqViewMaterializeExt`, computed-set overlays and audited plans (`DeltaOverlay`, `REWRITE-*`), adaptive profiles, `Compact`/`Sorted` |
 | `frost-adapters` | [`crates/frost-adapters`](crates/frost-adapters/README.md) | Internal Tier 2 `#![no_std]` zero-`alloc` `#![forbid(unsafe_code)]`. Safe `#[repr(transparent)]` `Adapter<T>`/`AdapterRef<'a, T: ?Sized>` wrappers for non-concurrent third-party backends (`imbl-7`, `rpds-1`, `hashbrown-0_17`, `indexmap-2`, etc.) and opt-in `rapidhash-4`/`foldhash-0_2` hashers |
 | `frost-integer` | [`crates/frost-integer`](crates/frost-integer/README.md) | Internal Tier 2. Typed integer sets, fused `IntSetExpr` plans, ranked frozen maps, bags, multimaps, and bimap sides (`int-set`), succinct rank/select and Elias-Fano (`succinct`), and structural-sharing `PersistentIntSet` (`persistent-int-set`) |
 | `frost-concurrent` | [`crates/frost-concurrent`](crates/frost-concurrent/README.md) | Internal Tier 2. Live guarded access and pointer-identity snapshot publication (`arc-swap-1`) |
@@ -113,7 +113,7 @@ structural-sharing `PersistentIntSet` (`frost::persistent`), fused lazy
 `IntSetExpr` integer plans (`frost::integer`), the `M2` breaking rename
 `FrozenIntervalMap::merge_with -> align_with`, and opt-in `ADR-0033` stored
 backends (`rapidhash-4`, `foldhash-0_2`, `rpds-1`, `hashbrown 0.17.2`) —
-bringing the curated catalog to `1,431` cases across `67` contracts, `155`
+bringing the curated catalog to `1,433` cases across `67` contracts, `155`
 public API obligations (`149` public-library obligations, `0` uncovered), and
 `29` benchmark targets (`6,261` cases).
 The performance optimization wave (`frost-9fn`) adds structured benchmark

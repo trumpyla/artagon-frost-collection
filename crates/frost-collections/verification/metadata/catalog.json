@@ -247,6 +247,11 @@
       "features": []
     },
     {
+      "path": "verification/profile-downstream/bin/embedded_link.rs",
+      "kind": "bin",
+      "features": []
+    },
+    {
       "path": "tests/encoded_gat_join.rs",
       "kind": "test",
       "features": [
@@ -3775,6 +3780,30 @@
       "seed": "fixed",
       "target": "tests/exotic_alloc_accounting.rs",
       "cfg": "cfg (all (feature = \"std\" , feature = \"mphf\" , feature = \"filter\" , feature = \"succinct\" , feature = \"int-set\"))",
+      "cost": "fast"
+    },
+    {
+      "id": "T-EMBEDDED_LINK-001",
+      "file": "verification/profile-downstream/bin/embedded_link.rs",
+      "selector": "target",
+      "status": "curated",
+      "kind": "contract",
+      "tags": [
+        "profile",
+        "hash",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "adapters",
+      "provenance": "docs/design/adr/0033-high-performance-external-crate-backends.md",
+      "contracts": [
+        "C-FACADE-API-SURFACE"
+      ],
+      "oracle": "Bare-metal #![no_std] #![forbid(unsafe_code)] executable resolves all monomorphized rapidhash-4 and foldhash-0_2 symbols through rust-lld on thumbv6m and thumbv7em targets",
+      "scenario": "Link embedded_link binary against frost-collections under make embedded on thumbv6m-none-eabi (rapidhash-4) and thumbv7em-none-eabihf (rapidhash-4, foldhash-0_2)",
+      "seed": "none",
+      "target": "verification/profile-downstream/bin/embedded_link.rs",
+      "cfg": "cfg_attr (target_os = \"none\" , no_std); cfg_attr (target_os = \"none\" , no_main)",
       "cost": "fast"
     }
   ],

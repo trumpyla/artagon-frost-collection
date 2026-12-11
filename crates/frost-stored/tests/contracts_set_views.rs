@@ -758,10 +758,12 @@ fn prepared_set_expr_laws_limits_deep_trees_and_errors() {
     let n0 = builder.try_leaf(&s0).unwrap();
     let n1 = builder.try_leaf(&s1).unwrap();
     let n2 = builder.try_leaf(&s2).unwrap();
-    let all_u = builder.try_union_all(&[n0, n1, n2]).unwrap();
+    let all_u = builder
+        .try_union_all(&[n0.clone(), n1.clone(), n2.clone()])
+        .unwrap();
     let all_i = builder.try_intersection_all(&[n0, n1, n2]).unwrap();
-    let root = builder.try_difference(all_u, all_i).unwrap();
-    let expr = builder.try_build(root).unwrap();
+    let root = builder.try_difference(&all_u, &all_i).unwrap();
+    let expr = builder.try_build(&root).unwrap();
 
     // Union={1..=7}, Intersection={4}, Difference={1,2,3,5,6,7}
     assert_eq!(sorted_vec(expr.iter()), vec![1, 2, 3, 5, 6, 7]);
@@ -813,17 +815,17 @@ fn prepared_set_expr_laws_limits_deep_trees_and_errors() {
     let da = deep.try_leaf(&s0).unwrap();
     let db = deep.try_leaf(&s1).unwrap();
     let emp = deep.try_empty().unwrap();
-    let mut cur = da;
+    let mut cur = da.clone();
     for step in 0..96_usize {
         cur = match step % 4 {
-            0 => deep.try_union(cur, emp).unwrap(),
-            1 => deep.try_intersection(cur, da).unwrap(),
-            2 => deep.try_difference(cur, emp).unwrap(),
-            _ => deep.try_symmetric_difference(cur, emp).unwrap(),
+            0 => deep.try_union(&cur, &emp).unwrap(),
+            1 => deep.try_intersection(&cur, &da).unwrap(),
+            2 => deep.try_difference(&cur, &emp).unwrap(),
+            _ => deep.try_symmetric_difference(&cur, &emp).unwrap(),
         };
     }
-    let deep_root = deep.try_symmetric_difference(cur, db).unwrap();
-    let deep_expr = deep.try_build(deep_root).unwrap();
+    let deep_root = deep.try_symmetric_difference(&cur, &db).unwrap();
+    let deep_expr = deep.try_build(&deep_root).unwrap();
     // {1,2,3,4} △ {3,4,5,6} = {1,2,5,6}
     assert_eq!(sorted_vec(deep_expr.iter()), vec![1, 2, 5, 6]);
     for k in 0..=8_u64 {
@@ -841,7 +843,7 @@ fn prepared_set_expr_laws_limits_deep_trees_and_errors() {
     let c0 = capped.try_leaf(&s0).unwrap();
     let c1 = capped.try_leaf(&s1).unwrap();
     assert!(matches!(
-        capped.try_union_all(&[c0, c1, c0]),
+        capped.try_union_all(&[c0.clone(), c1.clone(), c0.clone()]),
         Err(PreparedExprError::NodeLimitExceeded { .. })
     ));
     assert_eq!(
@@ -850,11 +852,11 @@ fn prepared_set_expr_laws_limits_deep_trees_and_errors() {
         "failed try_union_all must not partially mutate"
     );
     assert!(matches!(
-        capped.try_intersection_all(&[c0, c1, c0]),
+        capped.try_intersection_all(&[c0.clone(), c1.clone(), c0.clone()]),
         Err(PreparedExprError::NodeLimitExceeded { .. })
     ));
     assert!(matches!(
-        capped.try_symmetric_difference_all(&[c0, c1, c0]),
+        capped.try_symmetric_difference_all(&[c0.clone(), c1, c0]),
         Err(PreparedExprError::NodeLimitExceeded { .. })
     ));
     assert_eq!(capped.node_count(), 2);

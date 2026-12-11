@@ -2318,8 +2318,8 @@ fn facade_w2_alloc_views_computed_and_bag_multimap() {
     let mut pb = PreparedSetExprBuilder::new();
     let n1 = pb.try_leaf(&s1).unwrap();
     let n2 = pb.try_leaf(&s2).unwrap();
-    let root = pb.try_intersection(n1, n2).unwrap();
-    let prepared = pb.try_build(root).unwrap();
+    let root = pb.try_intersection(&n1, &n2).unwrap();
+    let prepared = pb.try_build(&root).unwrap();
     assert_eq!(prepared.iter().copied().collect::<Vec<_>>(), vec![2, 3]);
 
     let v1: frost::family::FrozenVec<u32> = [10, 20].into_iter().collect();
@@ -2422,9 +2422,9 @@ fn facade_w2_alloc_views_computed_and_bag_multimap() {
     let mut cb = ComputedPlanBuilder::new();
     let c1 = cb.try_leaf(&s1).unwrap();
     let c2 = cb.try_leaf(&s2).unwrap();
-    let cu = cb.try_union(c1, c2).unwrap();
+    let cu = cb.try_union(&c1, &c2).unwrap();
     let plan = cb
-        .try_optimize(cu, ObservationProfile::RepresentativePreserving)
+        .try_optimize(&cu, ObservationProfile::RepresentativePreserving)
         .unwrap();
     assert_eq!(plan.iter().copied().collect::<Vec<_>>(), vec![1, 2, 3, 4]);
     assert_eq!(plan.receipt().applied_rules(), []);
@@ -2622,14 +2622,28 @@ fn facade_w2_alloc_complete_export_surface_probe() {
     use frost::family::FrozenOrderedSet;
     use frost::seq::{SeqViewMaterializeExt, seq_view};
     use frost::set::{
-        IntoSetDifference, IntoSetIntersection, IntoSetSymmetricDifference, IntoSetUnion,
+        DEFAULT_MAX_LEAVES, DEFAULT_MAX_NODES, IntoSetDifference, IntoSetIntersection,
+        IntoSetSymmetricDifference, IntoSetUnion, NodeId, PrepareNode, PreparedExprError,
+        PreparedExprLimits, PreparedSetExpr, PreparedSetExprBuilder, PreparedSetExprIter,
         SortedSetSource,
     };
 
     type EmptyLeaf = frost::set::Leaf<'static, frost::computed::EmptySet<u32>>;
 
     fn assert_sorted<S: SortedSetSource>() {}
+    fn assert_prepare_node<'a, P: PrepareNode<'a, u32>>() {}
     assert_sorted::<FrozenOrderedSet<u32>>();
+    assert_prepare_node::<frost::set::Leaf<'_, FrozenOrderedSet<u32>>>();
+    const {
+        assert!(DEFAULT_MAX_LEAVES > 0);
+        assert!(DEFAULT_MAX_NODES > 0);
+    }
+    let _limits = PreparedExprLimits::new(DEFAULT_MAX_NODES, DEFAULT_MAX_LEAVES);
+    let _: Option<PreparedExprError> = None;
+    let _: Option<NodeId> = None;
+    let _: Option<PreparedSetExpr<'_, u32>> = None;
+    let _: Option<PreparedSetExprBuilder<'_, u32>> = None;
+    let _: Option<PreparedSetExprIter<'_, '_, u32>> = None;
     let s: FrozenOrderedSet<u32> = seq_view(&[3_u32, 1, 2]).to_ordered_set();
     let overlay = DeltaOverlay::try_new(&s, 0, [(1, SetEvent::Delete(2))]).unwrap();
     let mut unord: DeltaOverlayUnorderedIter<'_, FrozenOrderedSet<u32>, u32> =

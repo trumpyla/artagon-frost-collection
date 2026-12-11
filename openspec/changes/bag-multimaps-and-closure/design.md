@@ -4,7 +4,7 @@
 **Owner Crate:** `crates/frost-stored` (`#![no_std]` + `alloc`, `#![forbid(unsafe_code)]`, optional `std` for hashed families)
 **Governing ADRs:** [ADR-0022](../../../docs/design/adr/0022-borrowed-views-and-frost-6am-workspace-placement.md), [ADR-0025](../../../docs/design/adr/0025-bag-fiber-multimaps-and-weighted-closure.md)
 
-## 1. Borrowed Sequence Views (`crates/frost-stored/src/seq_view.rs`)
+## 1. Borrowed Sequence Views (`crates/frost-core/src/seq_view.rs` + `crates/frost-stored/src/seq_view.rs`)
 
 - **Open marker and private node seal:** `SeqSource: Elements` is a safe open marker implemented for `[T]`, `[T; N]`, `Vec<T>`, `Box<[T]>`, `VecDeque<T>`, `Frozen<B>`, `FrozenVec<T>`, `MutableVec<T>`, `InlineFrozenVec<T, N>`, and `InlineVec<T, N>` (excluding `LinkedList` and non-positional `BinaryHeap`). Expression node protocols (`SeqNode<'a>`, `SeqNodeLen`) use a module-local private supertrait, leaving the `22`-trait `frost_core::__private::sealed` inventory untouched.
 - **Algebraic nodes:** `Empty<T>` (`ε`), `Leaf<'a, S>`, `Concat<L, R>`, `Slice<N>`, and `Reverse<N>` preserve positional order and duplicates with zero allocation. `try_slice` validates `start <= end && (end as u128) <= len_wide()` and computes `back_skip = len_wide - end` so `SliceIter` supports double-ended, exact-size, fused traversal.
@@ -35,6 +35,6 @@ Only the terminating closure forms authorized by [ADR-0025](../../../docs/design
 
 ## 4. Verification Plan
 
-- Parameterized contract & differential oracle tests (`crates/frost-stored/tests/contracts_seq_bag_multimap.rs`) passing under `--no-default-features` and `--all-features`, achieving `>= 92%` lines/regions and `>= 88%` functions on both `src/seq_view.rs` and `src/family/bag_multimap.rs`.
+- Parameterized contract & differential oracle tests (`crates/frost-stored/tests/contracts_seq_bag_multimap.rs`) passing under `--no-default-features` and `--all-features`, achieving `>= 92%` lines/regions and `>= 88%` functions on `crates/frost-core/src/seq_view.rs`, `crates/frost-stored/src/seq_view.rs`, and `crates/frost-stored/src/family/bag_multimap.rs`.
 - Normal benchmark suite (`crates/frost-stored/benches/bag_multimaps.rs`, `96` curated cases) validated against `std` controls and synced to `bench-inventory.json` and `bench-tags.json`.
 - Gates: `cargo clippy -p frost-stored --all-targets --all-features -- -D warnings`, `gmake fmt-check`, `gmake catalog`, runtime `frost-catalog inventory --require-runtime-tags`, and `openspec validate bag-multimaps-and-closure --strict --json`.

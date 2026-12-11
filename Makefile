@@ -1025,7 +1025,7 @@ embedded:
 	  "$(CARGO)" build -p "$(FACADE)" --lib --locked --no-default-features --features mphf --target "$$target"; \
 	  "$(CARGO)" build -p "$(FACADE)" --lib --locked --no-default-features --features filter --target "$$target"; \
 	  "$(CARGO)" build -p "$(FACADE)" --lib --locked --no-default-features --features rapidhash-4 --target "$$target"; \
-	  "$(CARGO)" build --manifest-path crates/frost-collections/verification/profile-downstream/Cargo.toml --locked --no-default-features --features rapidhash-4 --target "$$target"; \
+	  "$(CARGO)" rustc --manifest-path crates/frost-collections/verification/profile-downstream/Cargo.toml --bin embedded_link --locked --no-default-features --features rapidhash-4 --target "$$target" -- -C panic=abort -C link-arg=-erust_begin_unwind; \
 	  if [[ $$target == "$(EMBEDDED_NO_ATOMICS_TARGET)" ]]; then \
 	    RUSTFLAGS="$${RUSTFLAGS:+$${RUSTFLAGS} }--cfg portable_atomic_unsafe_assume_single_core" \
 	      "$(CARGO)" build -p "$(FACADE)" --lib --locked --no-default-features --features jiff-0_2 --target "$$target"; \
@@ -1034,7 +1034,7 @@ embedded:
 	  fi; \
 	  "$(CARGO)" build -p "$(FACADE)" --lib --locked --no-default-features --features time-0_3 --target "$$target"; \
 	done; \
-	"$(CARGO)" build --manifest-path crates/frost-collections/verification/profile-downstream/Cargo.toml --locked --no-default-features --features foldhash-0_2 --target "$(EMBEDDED_TARGET)"; \
+	"$(CARGO)" rustc --manifest-path crates/frost-collections/verification/profile-downstream/Cargo.toml --bin embedded_link --locked --no-default-features --features foldhash-0_2 --target "$(EMBEDDED_TARGET)" -- -C panic=abort -C link-arg=-erust_begin_unwind; \
 	"$(CARGO)" build -p "$(FACADE)" --lib --locked --no-default-features \
 	  --features domain,alloc,hashbrown-0_17,indexmap-2,smallvec-1,arrayvec-0_7,fixedbitset-0_5,slotmap-1,phf-0_14,rapidhash-4,foldhash-0_2,serde-1,borsh-1,schemars-1,int-set,succinct,persistent-int-set,interval,lpm,ipnet-2,cidr-0_3,prefix,mphf,filter,jiff-0_2,time-0_3 \
 	  --target "$(EMBEDDED_TARGET)"

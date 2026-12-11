@@ -1,6 +1,6 @@
 ## Purpose
 
-Define borrowed positional sequence views (`SeqView`, `SeqSource`) and positional sequence algebra (`[SEQ-MONOID]`, `[SEQ-EFFECT]`) in `crates/frost-stored/src/seq_view.rs` under [ADR-0022](../../../../../docs/design/adr/0022-borrowed-views-and-frost-6am-workspace-placement.md).
+Define borrowed positional sequence views (`SeqView`, `SeqSource`) and positional sequence algebra (`[SEQ-MONOID]`, `[SEQ-EFFECT]`) in `crates/frost-core/src/seq_view.rs` (with `SeqViewMaterializeExt` and stored-family `SeqSource` impls in `crates/frost-stored/src/seq_view.rs`) under [ADR-0022](../../../../../docs/design/adr/0022-borrowed-views-and-frost-6am-workspace-placement.md).
 
 ## ADDED Requirements
 

@@ -29,10 +29,12 @@
   `PreparedSetExprBuilder`, plus zero-`Clone` consuming `into_union`,
   `into_intersection`, `into_difference`, and `into_symmetric_difference` across
   `FrozenOrderedSet` and `FrozenHashSet` (benchmarked in `set_views`).
-- **Borrowed sequence views, bag-fiber multimaps, and terminating closures (`frost::seq`, `crates/frost-stored/src/{seq_view.rs,family/bag_multimap.rs}`):**
-  Added `SeqSource`, `seq_view`, `empty_seq`, `SeqView` (`Concat`, `Slice`,
-  `Reverse`, `Zip`, `ZipExact`, `StableMerge`); ordered and hashed bag-fiber
-  multimaps (`FrozenOrderedBagMultimap`, `MutableOrderedBagMultimap`,
+- **Borrowed sequence views, bag-fiber multimaps, and terminating closures (`frost::seq`, `crates/frost-core/src/seq_view.rs`, `crates/frost-stored/src/{seq_view.rs,family/bag_multimap.rs}`):**
+  Added `#![no_std]` zero-`alloc` `SeqSource`, `seq_view`, `empty_seq`, `SeqView`
+  (`Concat`, `Slice`, `Reverse`, `Zip`, `ZipExact`, `StableMerge`) in
+  `frost-core`, stored-family `SeqSource` impls and `SeqViewMaterializeExt` in
+  `frost-stored`, and ordered/hashed bag-fiber multimaps
+  (`FrozenOrderedBagMultimap`, `MutableOrderedBagMultimap`,
   `FrozenHashBagMultimap`, `MutableHashBagMultimap`) with checked `u64`
   multiplicities, `u128` wide totals, weighted composition, and admitted
   terminating closures (benchmarked in `bag_multimaps`).
@@ -78,7 +80,7 @@
   `w2_backends`, with matched-hasher `rpds` vs `imbl` comparisons).
 - **Verification metadata and documentation:**
   Added `7` curated Wave W2 benchmark targets (`445` cases -> `29` targets /
-  `6,261` cases total), expanded curated catalog coverage to `1,431` cases
+  `6,261` cases total), expanded curated catalog coverage to `1,433` cases
   across `67` contracts (`0` scaffolds), added explicit owner obligations across
   `verification/crate-standards-validation/api-obligations/` (`155` obligations
   total / `149` public-library obligations, `0` uncovered), and recorded Wave

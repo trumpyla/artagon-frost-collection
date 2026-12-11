@@ -3,7 +3,7 @@
   "adr": "ADR-0033",
   "companion_adr": "ADR-0034",
   "source_sha": "4bd3d1af38a1792cb8c9cb9b9954c96a119171ed",
-  "policy_note": "Rows with state == \"admitted\" reflect active workspace external compatibility lines verified across required hosts at source_sha. Rows with state == \"evaluation\" and workspace_opt_in_feature == true have passed single-host embedded, license, contract, and benchmark gates and are wired as explicit opt-in workspace features pending two-host paired BAAB receipts before promotion to \"admitted\". Rows with state == \"evaluation\" without workspace_opt_in_feature == true are spike-gated ADR-0033 candidates and grant zero root Cargo.toml/Cargo.lock permission until their isolated A/B, embedded, license, and contract gates pass.",
+  "policy_note": "Rows with state == \"admitted\" reflect active workspace external compatibility lines verified across required hosts at source_sha. Rows with state == \"evaluation\" and workspace_opt_in_feature == true are explicit opt-in workspace features whose verified host gates (check, deny, feature-isolation, no_std docs, and single-host serial benchmarks) pass locally while bare-metal embedded links (make embedded in CI) and two-host 12-round paired BAAB receipts remain pending before promotion to \"admitted\". Rows with state == \"evaluation\" without workspace_opt_in_feature == true are spike-gated ADR-0033 candidates and grant zero root Cargo.toml/Cargo.lock permission until their isolated A/B, embedded, license, and contract gates pass.",
   "license_policy": {
     "auto_eligible": ["MIT", "Apache-2.0", "Unlicense"],
     "explicitly_approved": [
@@ -368,8 +368,14 @@
       "feature": "rapidhash-4",
       "state": "evaluation",
       "workspace_opt_in_feature": true,
-      "single_host_verified": "aarch64-apple-darwin",
-      "pending_two_host_evidence": ["x86_64-unknown-linux-gnu"],
+      "verified_host_gates": [
+        "aarch64-apple-darwin: check, deny, feature-isolation, no_std-docs, serial-bench"
+      ],
+      "embedded_link_status": "pending_ci (thumbv6m-none-eabi, thumbv7em-none-eabihf)",
+      "pending_paired_baab_hosts": [
+        "aarch64-apple-darwin",
+        "x86_64-unknown-linux-gnu"
+      ],
       "owner": "frost-adapters",
       "package": "rapidhash",
       "version": "=4.5.1",
@@ -390,8 +396,14 @@
       "feature": "foldhash-0_2",
       "state": "evaluation",
       "workspace_opt_in_feature": true,
-      "single_host_verified": "aarch64-apple-darwin",
-      "pending_two_host_evidence": ["x86_64-unknown-linux-gnu"],
+      "verified_host_gates": [
+        "aarch64-apple-darwin: check, deny, feature-isolation, no_std-docs, serial-bench"
+      ],
+      "embedded_link_status": "pending_ci (thumbv7em-none-eabihf)",
+      "pending_paired_baab_hosts": [
+        "aarch64-apple-darwin",
+        "x86_64-unknown-linux-gnu"
+      ],
       "owner": "frost-adapters",
       "package": "foldhash",
       "version": "=0.2.0",
@@ -613,8 +625,14 @@
       "feature": "rpds-1",
       "state": "evaluation",
       "workspace_opt_in_feature": true,
-      "single_host_verified": "aarch64-apple-darwin",
-      "pending_two_host_evidence": ["x86_64-unknown-linux-gnu"],
+      "verified_host_gates": [
+        "aarch64-apple-darwin: check, deny, feature-isolation, serial-bench"
+      ],
+      "embedded_link_status": "not_applicable_hosted_std",
+      "pending_paired_baab_hosts": [
+        "aarch64-apple-darwin",
+        "x86_64-unknown-linux-gnu"
+      ],
       "owner": "frost-adapters",
       "package": "rpds",
       "version": "=1.2.1",

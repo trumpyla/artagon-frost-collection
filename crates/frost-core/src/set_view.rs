@@ -1100,7 +1100,7 @@ impl<N> SetView<N> {
     {
         let mut builder = PreparedSetExprBuilder::with_limits(limits);
         let root = self.0.push_into(&mut builder)?;
-        builder.try_build(root)
+        builder.try_build(&root)
     }
 }
 
@@ -1246,42 +1246,69 @@ mod prepared {
 
     impl core::error::Error for PreparedExprError {}
 
+    #[cfg(target_has_atomic = "ptr")]
+    type ArenaToken = alloc::sync::Arc<u8>;
+    #[cfg(not(target_has_atomic = "ptr"))]
+    type ArenaToken = alloc::rc::Rc<u8>;
+
     /// Opaque handle to a node allocated inside a specific
     /// [`PreparedSetExprBuilder`].
     ///
-    /// Handles are bound to their originating builder arena; passing a handle
-    /// from another builder (even with an in-range index such as `0`) fails
-    /// with [`PreparedExprError::InvalidNode`].
-    #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-    pub struct NodeId(usize, usize);
+    /// Each handle retains a reference-counted arena identity token (`Arc<u8>`
+    /// on pointer-atomic targets, `Rc<u8>` on targets without pointer atomics),
+    /// keeping its originating arena's allocation live and address-distinct
+    /// for as long as the handle exists. Passing a handle from another builder
+    /// — including a stale handle retained after its originating builder was
+    /// dropped or finalized — always fails with
+    /// [`PreparedExprError::InvalidNode`].
+    #[derive(Clone)]
+    pub struct NodeId {
+        index: usize,
+        arena: ArenaToken,
+    }
 
     impl NodeId {
         /// Zero-based topological index of this node in its arena.
         #[inline]
-        pub const fn index(self) -> usize {
-            self.0
+        pub const fn index(&self) -> usize {
+            self.index
+        }
+
+        #[inline]
+        fn arena_addr(&self) -> usize {
+            ArenaToken::as_ptr(&self.arena).addr()
         }
 
         #[cfg(test)]
-        pub(super) const fn from_raw_for_test(index: usize) -> Self {
-            Self(index, 0)
+        pub(super) fn from_raw_for_test(index: usize) -> Self {
+            Self {
+                index,
+                arena: ArenaToken::new(0),
+            }
         }
     }
 
-    #[cfg(target_has_atomic = "ptr")]
-    fn next_arena_tag(sentinel: &u8) -> usize {
-        use core::sync::atomic::{AtomicUsize, Ordering};
-        static NEXT_TAG: AtomicUsize = AtomicUsize::new(1);
-        let seq = NEXT_TAG.fetch_add(1, Ordering::Relaxed);
-        let addr = core::ptr::from_ref(sentinel) as usize;
-        let mixed = seq.wrapping_mul(0x9E37_79B9_usize) ^ addr;
-        if mixed == 0 { 1 } else { mixed }
+    impl fmt::Debug for NodeId {
+        fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+            f.debug_tuple("NodeId").field(&self.index).finish()
+        }
     }
 
-    #[cfg(not(target_has_atomic = "ptr"))]
-    fn next_arena_tag(sentinel: &u8) -> usize {
-        let addr = core::ptr::from_ref(sentinel) as usize;
-        if addr == 0 { 1 } else { addr }
+    impl PartialEq for NodeId {
+        #[inline]
+        fn eq(&self, other: &Self) -> bool {
+            self.index == other.index && ArenaToken::ptr_eq(&self.arena, &other.arena)
+        }
+    }
+
+    impl Eq for NodeId {}
+
+    impl core::hash::Hash for NodeId {
+        #[inline]
+        fn hash<H: core::hash::Hasher>(&self, state: &mut H) {
+            self.index.hash(state);
+            self.arena_addr().hash(state);
+        }
     }
 
     #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -1356,7 +1383,7 @@ mod prepared {
         ) -> Result<NodeId, PreparedExprError> {
             let left = self.0.push_into(builder)?;
             let right = self.1.push_into(builder)?;
-            builder.try_union(left, right)
+            builder.try_union(&left, &right)
         }
     }
 
@@ -1372,7 +1399,7 @@ mod prepared {
         ) -> Result<NodeId, PreparedExprError> {
             let left = self.0.push_into(builder)?;
             let right = self.1.push_into(builder)?;
-            builder.try_intersection(left, right)
+            builder.try_intersection(&left, &right)
         }
     }
 
@@ -1388,7 +1415,7 @@ mod prepared {
         ) -> Result<NodeId, PreparedExprError> {
             let left = self.0.push_into(builder)?;
             let right = self.1.push_into(builder)?;
-            builder.try_difference(left, right)
+            builder.try_difference(&left, &right)
         }
     }
 
@@ -1404,7 +1431,7 @@ mod prepared {
         ) -> Result<NodeId, PreparedExprError> {
             let left = self.0.push_into(builder)?;
             let right = self.1.push_into(builder)?;
-            builder.try_symmetric_difference(left, right)
+            builder.try_symmetric_difference(&left, &right)
         }
     }
 
@@ -1417,8 +1444,7 @@ mod prepared {
         nodes: Vec<ExprNode>,
         leaves: Vec<&'a dyn PreparedLeaf<T, Q>>,
         limits: PreparedExprLimits,
-        arena_tag: usize,
-        _sentinel: Box<u8>,
+        arena: ArenaToken,
     }
 
     impl<T, Q: ?Sized> fmt::Debug for PreparedSetExprBuilder<'_, T, Q> {
@@ -1445,14 +1471,11 @@ mod prepared {
 
         /// Create an empty builder enforcing `limits`.
         pub fn with_limits(limits: PreparedExprLimits) -> Self {
-            let sentinel = Box::new(0_u8);
-            let arena_tag = next_arena_tag(&sentinel);
             Self {
                 nodes: Vec::new(),
                 leaves: Vec::new(),
                 limits,
-                arena_tag,
-                _sentinel: sentinel,
+                arena: ArenaToken::new(0),
             }
         }
 
@@ -1485,21 +1508,28 @@ mod prepared {
             Ok(())
         }
 
-        fn validate_node(&self, id: NodeId) -> Result<usize, PreparedExprError> {
-            if id.1 != self.arena_tag || id.0 >= self.nodes.len() {
+        fn validate_node(&self, id: &NodeId) -> Result<usize, PreparedExprError> {
+            if !ArenaToken::ptr_eq(&id.arena, &self.arena) || id.index >= self.nodes.len() {
                 return Err(PreparedExprError::InvalidNode {
-                    index: id.0,
+                    index: id.index,
                     node_count: self.nodes.len(),
                 });
             }
-            Ok(id.0)
+            Ok(id.index)
+        }
+
+        fn make_id(&self, index: usize) -> NodeId {
+            NodeId {
+                index,
+                arena: ArenaToken::clone(&self.arena),
+            }
         }
 
         fn push_node(&mut self, node: ExprNode) -> Result<NodeId, PreparedExprError> {
             self.check_node_capacity(1)?;
             let idx = self.nodes.len();
             self.nodes.push(node);
-            Ok(NodeId(idx, self.arena_tag))
+            Ok(self.make_id(idx))
         }
 
         /// Allocate an empty set node (`∅`).
@@ -1534,7 +1564,7 @@ mod prepared {
             self.leaves.push(source);
             let node_idx = self.nodes.len();
             self.nodes.push(ExprNode::Leaf(leaf_idx));
-            Ok(NodeId(node_idx, self.arena_tag))
+            Ok(self.make_id(node_idx))
         }
 
         /// Allocate a binary union node (`left ∪ right`).
@@ -1544,8 +1574,8 @@ mod prepared {
         /// [`PreparedExprError::NodeLimitExceeded`].
         pub fn try_union(
             &mut self,
-            left: NodeId,
-            right: NodeId,
+            left: &NodeId,
+            right: &NodeId,
         ) -> Result<NodeId, PreparedExprError> {
             let l = self.validate_node(left)?;
             let r = self.validate_node(right)?;
@@ -1559,8 +1589,8 @@ mod prepared {
         /// [`PreparedExprError::NodeLimitExceeded`].
         pub fn try_intersection(
             &mut self,
-            left: NodeId,
-            right: NodeId,
+            left: &NodeId,
+            right: &NodeId,
         ) -> Result<NodeId, PreparedExprError> {
             let l = self.validate_node(left)?;
             let r = self.validate_node(right)?;
@@ -1574,8 +1604,8 @@ mod prepared {
         /// [`PreparedExprError::NodeLimitExceeded`].
         pub fn try_difference(
             &mut self,
-            left: NodeId,
-            right: NodeId,
+            left: &NodeId,
+            right: &NodeId,
         ) -> Result<NodeId, PreparedExprError> {
             let l = self.validate_node(left)?;
             let r = self.validate_node(right)?;
@@ -1589,8 +1619,8 @@ mod prepared {
         /// [`PreparedExprError::NodeLimitExceeded`].
         pub fn try_symmetric_difference(
             &mut self,
-            left: NodeId,
-            right: NodeId,
+            left: &NodeId,
+            right: &NodeId,
         ) -> Result<NodeId, PreparedExprError> {
             let l = self.validate_node(left)?;
             let r = self.validate_node(right)?;
@@ -1606,13 +1636,13 @@ mod prepared {
             if operands.is_empty() {
                 return self.try_empty();
             }
-            for &id in operands {
+            for id in operands {
                 let _ = self.validate_node(id)?;
             }
             self.check_node_capacity(operands.len() - 1)?;
-            let mut acc = operands[0];
-            for &rhs in &operands[1..] {
-                acc = self.try_union(acc, rhs)?;
+            let mut acc = operands[0].clone();
+            for rhs in &operands[1..] {
+                acc = self.try_union(&acc, rhs)?;
             }
             Ok(acc)
         }
@@ -1631,13 +1661,13 @@ mod prepared {
             if operands.is_empty() {
                 return Err(PreparedExprError::EmptyOperandList);
             }
-            for &id in operands {
+            for id in operands {
                 let _ = self.validate_node(id)?;
             }
             self.check_node_capacity(operands.len() - 1)?;
-            let mut acc = operands[0];
-            for &rhs in &operands[1..] {
-                acc = self.try_intersection(acc, rhs)?;
+            let mut acc = operands[0].clone();
+            for rhs in &operands[1..] {
+                acc = self.try_intersection(&acc, rhs)?;
             }
             Ok(acc)
         }
@@ -1655,13 +1685,13 @@ mod prepared {
             if operands.is_empty() {
                 return self.try_empty();
             }
-            for &id in operands {
+            for id in operands {
                 let _ = self.validate_node(id)?;
             }
             self.check_node_capacity(operands.len() - 1)?;
-            let mut acc = operands[0];
-            for &rhs in &operands[1..] {
-                acc = self.try_symmetric_difference(acc, rhs)?;
+            let mut acc = operands[0].clone();
+            for rhs in &operands[1..] {
+                acc = self.try_symmetric_difference(&acc, rhs)?;
             }
             Ok(acc)
         }
@@ -1673,7 +1703,7 @@ mod prepared {
         /// Returns [`PreparedExprError::InvalidNode`] if `root` is out of range.
         pub fn try_build(
             self,
-            root: NodeId,
+            root: &NodeId,
         ) -> Result<PreparedSetExpr<'a, T, Q>, PreparedExprError> {
             let root_idx = self.validate_node(root)?;
             let mut bounds: Vec<CountBounds> = Vec::with_capacity(self.nodes.len());
@@ -2578,7 +2608,7 @@ mod tests {
         assert!(format!("{e_leaf}").contains("leaves"));
 
         let bad = super::NodeId::from_raw_for_test(99);
-        let e_inv = b.try_union(l0, bad).unwrap_err();
+        let e_inv = b.try_union(&l0, &bad).unwrap_err();
         assert_eq!(
             e_inv,
             PreparedExprError::InvalidNode {
@@ -2592,23 +2622,88 @@ mod tests {
         let mut other: PreparedSetExprBuilder<'_, String, str> = PreparedSetExprBuilder::new();
         let other_l0 = other.try_leaf(&s2).unwrap();
         assert_eq!(other_l0.index(), 0);
+        assert_ne!(l0, other_l0);
+        assert!(format!("{l0:?}").contains("NodeId(0)"));
         assert_eq!(
-            b.try_union(l0, other_l0).unwrap_err(),
+            b.try_union(&l0, &other_l0).unwrap_err(),
             PreparedExprError::InvalidNode {
                 index: 0,
                 node_count: 1
             }
         );
         assert_eq!(
-            other.try_build(l0).unwrap_err(),
+            b.try_intersection(&l0, &other_l0).unwrap_err(),
+            PreparedExprError::InvalidNode {
+                index: 0,
+                node_count: 1
+            }
+        );
+        assert_eq!(
+            b.try_difference(&l0, &other_l0).unwrap_err(),
+            PreparedExprError::InvalidNode {
+                index: 0,
+                node_count: 1
+            }
+        );
+        assert_eq!(
+            b.try_symmetric_difference(&l0, &other_l0).unwrap_err(),
+            PreparedExprError::InvalidNode {
+                index: 0,
+                node_count: 1
+            }
+        );
+        assert_eq!(
+            other.try_build(&l0).unwrap_err(),
             PreparedExprError::InvalidNode {
                 index: 0,
                 node_count: 1
             }
         );
 
+        // Moving a builder keeps its own handles valid; dropping/finalizing a builder
+        // still prevents stale handles from matching any later builder even after
+        // repeated allocations recycle heap slots.
+        let stale_handle = {
+            let mut moved_builder: PreparedSetExprBuilder<'_, String, str> =
+                PreparedSetExprBuilder::new();
+            let h0 = moved_builder.try_leaf(&s1).unwrap();
+            let moved_again = moved_builder;
+            let built = moved_again.try_build(&h0).unwrap();
+            assert!(built.contains("alpha"));
+            h0
+        };
+        for _ in 0..64 {
+            let mut fresh: PreparedSetExprBuilder<'_, String, str> = PreparedSetExprBuilder::new();
+            let f0 = fresh.try_leaf(&s2).unwrap();
+            assert_eq!(f0.index(), stale_handle.index());
+            assert_ne!(f0, stale_handle);
+            assert_eq!(
+                fresh.try_union(&f0, &stale_handle).unwrap_err(),
+                PreparedExprError::InvalidNode {
+                    index: 0,
+                    node_count: 1
+                }
+            );
+            assert_eq!(
+                fresh
+                    .try_union_all(core::slice::from_ref(&stale_handle))
+                    .unwrap_err(),
+                PreparedExprError::InvalidNode {
+                    index: 0,
+                    node_count: 1
+                }
+            );
+            assert_eq!(
+                fresh.try_build(&stale_handle).unwrap_err(),
+                PreparedExprError::InvalidNode {
+                    index: 0,
+                    node_count: 1
+                }
+            );
+        }
+
         let _empty_n = b.try_empty().unwrap();
-        let e_node = b.try_union(l0, l0).unwrap_err();
+        let e_node = b.try_union(&l0, &l0).unwrap_err();
         assert_eq!(
             e_node,
             PreparedExprError::NodeLimitExceeded {
@@ -2627,14 +2722,14 @@ mod tests {
         let empty = deep.try_empty().unwrap();
         for i in 0..48 {
             cur = match i % 4 {
-                0 => deep.try_union(cur, empty).unwrap(),
-                1 => deep.try_intersection(cur, cur).unwrap(),
-                2 => deep.try_difference(cur, empty).unwrap(),
-                _ => deep.try_symmetric_difference(cur, empty).unwrap(),
+                0 => deep.try_union(&cur, &empty).unwrap(),
+                1 => deep.try_intersection(&cur, &cur).unwrap(),
+                2 => deep.try_difference(&cur, &empty).unwrap(),
+                _ => deep.try_symmetric_difference(&cur, &empty).unwrap(),
             };
         }
-        let deep_root = deep.try_difference(cur, leaf2).unwrap();
-        let deep_expr = deep.try_build(deep_root).unwrap();
+        let deep_root = deep.try_difference(&cur, &leaf2).unwrap();
+        let deep_expr = deep.try_build(&deep_root).unwrap();
         assert!(deep_expr.contains("alpha"));
         assert!(deep_expr.contains("gamma"));
         assert!(!deep_expr.contains("beta"));
@@ -2647,17 +2742,19 @@ mod tests {
         let ex = nf.try_symmetric_difference_all(&[]).unwrap();
         let a_id = nf.try_leaf(&s1).unwrap();
         let b_id = nf.try_leaf(&s2).unwrap();
-        let ua = nf.try_union_all(&[eu, a_id, b_id]).unwrap();
-        let ia = nf.try_intersection_all(&[a_id, b_id]).unwrap();
+        let ua = nf.try_union_all(&[eu, a_id.clone(), b_id.clone()]).unwrap();
+        let ia = nf
+            .try_intersection_all(&[a_id.clone(), b_id.clone()])
+            .unwrap();
         let xa = nf.try_symmetric_difference_all(&[ex, a_id, b_id]).unwrap();
-        let final_root = nf.try_difference(ua, ia).unwrap();
-        let expr_final = nf.try_build(final_root).unwrap();
+        let final_root = nf.try_difference(&ua, &ia).unwrap();
+        let expr_final = nf.try_build(&final_root).unwrap();
 
         let mut nf2: PreparedSetExprBuilder<'_, String, str> = PreparedSetExprBuilder::new();
         let a2 = nf2.try_leaf(&s1).unwrap();
         let b2 = nf2.try_leaf(&s2).unwrap();
         let x2 = nf2.try_symmetric_difference_all(&[a2, b2]).unwrap();
-        let expr_x2 = nf2.try_build(x2).unwrap();
+        let expr_x2 = nf2.try_build(&x2).unwrap();
         assert_eq!(expr_final.try_count(), Ok(3));
         assert!(expr_final.is_subset(&expr_x2));
         assert!(expr_final.is_superset(&expr_x2));
@@ -2667,7 +2764,7 @@ mod tests {
         // Empty prepared expression O(1) shortcuts
         let mut eb: PreparedSetExprBuilder<'_, String, str> = PreparedSetExprBuilder::new();
         let er = eb.try_empty().unwrap();
-        let empty_expr = eb.try_build(er).unwrap();
+        let empty_expr = eb.try_build(&er).unwrap();
         assert!(empty_expr.is_empty());
         assert_eq!(empty_expr.try_count(), Ok(0));
         assert_eq!(empty_expr.iter().size_hint(), (0, Some(0)));
