@@ -70,6 +70,38 @@ pub mod algebra {
     };
 }
 
+/// Borrowed set algebra views (`SetView`, `SetSource`, `view`), lazy
+/// consuming stored set iterators (`alloc`), and iterative non-recursive
+/// `PreparedSetExpr` evaluation (`alloc`).
+pub mod set {
+    pub use frost_core::set_view::{
+        CountBounds, CountOverflow, Difference, DifferenceIter, Intersection, IntersectionIter,
+        Leaf, NodeBounds, NodeContains, NodeItem, SetNode, SetSource, SetView, SetViewIter,
+        SymmetricDifference, SymmetricDifferenceIter, Union, UnionIter, view,
+    };
+    #[cfg(feature = "alloc")]
+    pub use frost_core::set_view::{
+        DEFAULT_MAX_LEAVES, DEFAULT_MAX_NODES, NodeId, PrepareNode, PreparedExprError,
+        PreparedExprLimits, PreparedSetExpr, PreparedSetExprBuilder, PreparedSetExprIter,
+    };
+    #[cfg(feature = "alloc")]
+    pub use frost_stored::set_view::{
+        IntoSetDifference, IntoSetIntersection, IntoSetSymmetricDifference, IntoSetUnion,
+    };
+}
+
+/// Borrowed sequence algebra views (`SeqView`, `SeqSource`, `seq_view`,
+/// `empty_seq`) with lazy concatenation, slicing, reversal, zipping, and
+/// left-biased stable merge.
+#[cfg(feature = "alloc")]
+pub mod seq {
+    pub use frost_stored::seq_view::{
+        Concat, Empty, Leaf, Reverse, SeqNode, SeqNodeLen, SeqSource, SeqView, SeqViewIter, Slice,
+        SliceIter, SliceOutOfBounds, StableMerge, StableMergeIter, Zip, ZipExact, ZipIter,
+        empty_seq, seq_view,
+    };
+}
+
 /// Freeze plans (`Retain`, `Shrink`, `ExactLen<N>`, and under `alloc`,
 /// `Compact` and `Sorted`) and conversion traits.
 pub mod plan {
@@ -265,18 +297,21 @@ pub mod family {
     #[cfg(feature = "std")]
     pub use frost_stored::family::bimap::{HashedBimapSide, MutableHashBimap};
     pub use frost_stored::family::{
-        BagCountOverflow, DuplicateElement, DuplicateKey, FrozenOrderedBag, FrozenOrderedMap,
-        FrozenOrderedMultimap, FrozenOrderedSet, FrozenOrderedSetMultimap, FrozenVec,
-        MutableOrderedBag, MutableOrderedMap, MutableOrderedMultimap, MutableOrderedSet,
-        MutableOrderedSetMultimap, MutableVec, NotSortedUnique,
+        BagCountOverflow, BagFibers, ClosureError, ClosureStop, DuplicateElement, DuplicateKey,
+        FrozenOrderedBag, FrozenOrderedBagMultimap, FrozenOrderedMap, FrozenOrderedMultimap,
+        FrozenOrderedSet, FrozenOrderedSetMultimap, FrozenVec, MutableBagFiber, MutableOrderedBag,
+        MutableOrderedBagMultimap, MutableOrderedBagMultimapIter, MutableOrderedMap,
+        MutableOrderedMultimap, MutableOrderedSet, MutableOrderedSetMultimap, MutableVec,
+        NotSortedUnique, OrderedBagMultimapIter, RejectedCounts,
     };
     #[cfg(feature = "std")]
     pub use frost_stored::family::{
-        FrozenHashBag, FrozenHashMap, FrozenHashMultimap, FrozenHashSet, FrozenHashSetMultimap,
-        MutableHashBag, MutableHashMap, MutableHashMultimap, MutableHashSet,
+        FrozenHashBag, FrozenHashBagMultimap, FrozenHashMap, FrozenHashMultimap, FrozenHashSet,
+        FrozenHashSetMultimap, HashBagMultimapIter, MutableHashBag, MutableHashBagMultimap,
+        MutableHashBagMultimapIter, MutableHashMap, MutableHashMultimap, MutableHashSet,
         MutableHashSetMultimap,
     };
-    pub use frost_stored::family::{bag, bimap, multimap, ordered, sets, vec};
+    pub use frost_stored::family::{bag, bag_multimap, bimap, multimap, ordered, sets, vec};
     #[cfg(feature = "std")]
     pub use frost_stored::family::{hash_map, hash_set};
 
@@ -344,7 +379,18 @@ pub mod integer {
         FrozenIntMultimap, FrozenIntSet, FrozenIntSetMultimap, IntBagBuildError, IntBagCountRepr,
         IntBagIter, IntFibers, IntKey, IntMapIter, IntRankRepr, IntRankedKeys, IntRankedLayout,
         IntRankedLedger, IntRankedPolicy, IntRankedPrice, IntRankedPrices, IntSetBackend,
-        IntSetError, IntSetIter, IntSetLimits, IntSetPolicy, IntSetRepr, IntSetStatistics, IntWord,
+        IntSetCardinalityBounds, IntSetError, IntSetExpr, IntSetExprIter, IntSetIter, IntSetLimits,
+        IntSetPolicy, IntSetRepr, IntSetStatistics, IntWord,
+    };
+}
+
+/// Structural-sharing persistent integer sets (`PersistentIntSet`) with `O(1)`
+/// root cloning, copy-on-write point updates, and transactional limits.
+#[cfg(feature = "persistent-int-set")]
+pub mod persistent {
+    pub use frost_integer::persistent::{
+        DEFAULT_MAX_CHUNKS, DEFAULT_MAX_PAYLOAD_BYTES, PersistentEncodedValues, PersistentIntSet,
+        PersistentIntSetError, PersistentIntSetIter, PersistentIntSetLimits, PersistentIntSetStats,
     };
 }
 
@@ -480,14 +526,15 @@ pub mod domain {
         by_endpoint_bounds, cut, duration_from_u128_nanos, float, identity_encoding, interval, lex,
         macros, newtype_codec, newtype_domain, query, region, scoped, temporal, traits,
     };
-    // `interval`, `int-set`, `succinct`, and `lpm` enable `frost-domain/alloc`
-    // too, so these sets exist in every build that has
+    // `interval`, `int-set`, `succinct`, `persistent-int-set`, and `lpm` enable
+    // `frost-domain/alloc` too, so these sets exist in every build that has
     // `frost::region::{DownSet, UpSet}`.
     #[cfg(any(
         feature = "alloc",
         feature = "interval",
         feature = "int-set",
         feature = "succinct",
+        feature = "persistent-int-set",
         feature = "lpm",
     ))]
     pub use frost_domain::{DownSet, UpSet};
@@ -550,6 +597,7 @@ pub mod region {
         feature = "interval",
         feature = "int-set",
         feature = "succinct",
+        feature = "persistent-int-set",
         feature = "lpm",
     ))]
     pub use frost_domain::region::{DownSet, UpSet};

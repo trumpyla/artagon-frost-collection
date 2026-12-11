@@ -43,6 +43,7 @@ std = [
 # Specialized profiles (no_std + alloc, zero frost-buf / frost-stored).
 int-set = ["domain", "frost-domain/alloc", "frost-core/alloc", "dep:frost-integer", "frost-integer/int-set", "frost-interval?/int-set"]
 succinct = ["domain", "frost-domain/alloc", "frost-core/alloc", "dep:frost-integer", "frost-integer/succinct"]
+persistent-int-set = ["domain", "frost-domain/alloc", "frost-core/alloc", "dep:frost-integer", "frost-integer/persistent-int-set"]
 interval = ["domain", "frost-domain/alloc", "frost-core/alloc", "dep:frost-interval", "frost-interval/interval"]
 lpm = ["domain", "frost-domain/alloc", "frost-core/alloc", "dep:frost-interval", "frost-interval/lpm"]
 ipnet-2 = ["lpm", "frost-interval/ipnet-2"]

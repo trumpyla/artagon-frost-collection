@@ -6260,7 +6260,7 @@
       "control": "std::collections::BTreeSet<u64>"
     },
     {
-      "id": "T-LIB-150",
+      "id": "T-LIB-154",
       "file": "src/persistent/mod.rs",
       "selector": "test:persistent::tests::container_thresholds_and_all_nine_pairs_match_oracle",
       "status": "curated",
@@ -6284,7 +6284,7 @@
       "cost": "fast"
     },
     {
-      "id": "T-LIB-151",
+      "id": "T-LIB-155",
       "file": "src/persistent/mod.rs",
       "selector": "test:persistent::tests::error_display_and_cardinality_overflow_checks_are_complete",
       "status": "curated",
@@ -6307,7 +6307,7 @@
       "cost": "fast"
     },
     {
-      "id": "T-LIB-152",
+      "id": "T-LIB-156",
       "file": "src/persistent/mod.rs",
       "selector": "test:persistent::tests::join_disjoint_handles_all_height_and_underfull_combinations",
       "status": "curated",
@@ -6330,7 +6330,7 @@
       "cost": "fast"
     },
     {
-      "id": "T-LIB-153",
+      "id": "T-LIB-157",
       "file": "src/persistent/mod.rs",
       "selector": "test:persistent::tests::tree_rebalance_split_borrow_merge_and_root_collapse_preserve_invariants",
       "status": "curated",
@@ -6521,7 +6521,7 @@
       "control": "std::collections::BTreeSet"
     },
     {
-      "id": "T-LIB-154",
+      "id": "T-LIB-158",
       "file": "src/expr/bounds.rs",
       "selector": "test:expr::bounds::tests::exhaustive_small_universe_bounds_are_sound",
       "status": "curated",
@@ -6544,7 +6544,7 @@
       "cost": "fast"
     },
     {
-      "id": "T-LIB-155",
+      "id": "T-LIB-159",
       "file": "src/expr/bounds.rs",
       "selector": "test:expr::bounds::tests::size_hint_clamps_wide_counts_and_respects_exhaustion",
       "status": "curated",
@@ -6567,7 +6567,7 @@
       "cost": "fast"
     },
     {
-      "id": "T-LIB-156",
+      "id": "T-LIB-160",
       "file": "src/expr/bounds.rs",
       "selector": "test:expr::bounds::tests::wide_universe_bounds_avoid_overflow_at_u32_and_u64_caps",
       "status": "curated",
@@ -6590,7 +6590,7 @@
       "cost": "fast"
     },
     {
-      "id": "T-LIB-157",
+      "id": "T-LIB-161",
       "file": "src/expr/leaf.rs",
       "selector": "test:expr::leaf::tests::all_four_backends_obey_cursor_contract_u32_and_u64",
       "status": "curated",

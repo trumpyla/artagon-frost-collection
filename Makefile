@@ -419,7 +419,7 @@ feature-isolation:
 	     "exhaust", "itertools", \
 	     "divan", "gungraun", "rstest", "linkme", "trybuild", "stats_alloc" \
 	   ] + forbidden_isolated; \
-	   def baseline_features: ["default", "domain", "alloc", "std", "int-set", "succinct", "interval", "lpm", "ipnet-2", "cidr-0_3", "prefix", "mphf", "filter"]; \
+	   def baseline_features: ["default", "domain", "alloc", "std", "int-set", "succinct", "persistent-int-set", "interval", "lpm", "ipnet-2", "cidr-0_3", "prefix", "mphf", "filter"]; \
 	   def feature_closure($$pkg; $$start): \
 	     ([$$start]) | \
 	     until( \
@@ -588,8 +588,9 @@ feature-isolation:
 	check_profile '$(FACADE) $(CORE) $(DOMAIN)' '$(FACADE) $(CORE) $(DOMAIN)' '$(BUF) $(STORED) $(ADAPTERS) $(INTERVAL) $(TRIE) $(MPHF) $(FILTER) arbitrary' 'std alloc' --no-default-features --features domain; \
 	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(STORED) $(BUF)' '$(FACADE) $(CORE) $(DOMAIN) $(STORED) $(BUF)' '$(CONCURRENT) $(ADAPTERS) $(INTEGER) $(INTERVAL) $(TRIE) $(MPHF) $(FILTER) roaring arbitrary' 'std' --no-default-features --features alloc; \
 	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(STORED) $(BUF) $(CONCURRENT)' '$(FACADE) $(CORE) $(DOMAIN) $(STORED) $(BUF) $(CONCURRENT)' '$(ADAPTERS) $(INTEGER) $(INTERVAL) $(TRIE) $(MPHF) $(FILTER) roaring fst ipnet cidr arbitrary' ''; \
-	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(INTEGER) roaring' '$(FACADE) $(CORE) $(DOMAIN) $(INTEGER) roaring fearless_simd libm' '$(BUF) $(STORED) $(ADAPTERS) $(CONCURRENT) $(INTERVAL) $(TRIE) $(MPHF) $(FILTER) arbitrary' 'std' --no-default-features --features int-set; \
-	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(INTEGER)' '$(FACADE) $(CORE) $(DOMAIN) $(INTEGER)' '$(BUF) $(STORED) $(ADAPTERS) $(CONCURRENT) $(INTERVAL) $(TRIE) $(MPHF) $(FILTER) roaring arbitrary' 'std int-set' --no-default-features --features succinct; \
+	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(INTEGER) roaring' '$(FACADE) $(CORE) $(DOMAIN) $(INTEGER) roaring fearless_simd libm' '$(BUF) $(STORED) $(ADAPTERS) $(CONCURRENT) $(INTERVAL) $(TRIE) $(MPHF) $(FILTER) arbitrary' 'std persistent-int-set' --no-default-features --features int-set; \
+	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(INTEGER)' '$(FACADE) $(CORE) $(DOMAIN) $(INTEGER)' '$(BUF) $(STORED) $(ADAPTERS) $(CONCURRENT) $(INTERVAL) $(TRIE) $(MPHF) $(FILTER) roaring arbitrary' 'std int-set persistent-int-set' --no-default-features --features succinct; \
+	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(INTEGER)' '$(FACADE) $(CORE) $(DOMAIN) $(INTEGER)' '$(BUF) $(STORED) $(ADAPTERS) $(CONCURRENT) $(INTERVAL) $(TRIE) $(MPHF) $(FILTER) roaring arbitrary' 'std int-set succinct' --no-default-features --features persistent-int-set; \
 	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(INTERVAL)' '$(FACADE) $(CORE) $(DOMAIN) $(INTERVAL)' '$(BUF) $(STORED) $(ADAPTERS) $(INTEGER) $(TRIE) $(MPHF) $(FILTER) roaring ipnet cidr arbitrary' 'std lpm' --no-default-features --features interval; \
 	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(INTEGER) $(INTERVAL) roaring' '$(FACADE) $(CORE) $(DOMAIN) $(INTEGER) $(INTERVAL) roaring fearless_simd libm' '$(BUF) $(STORED) $(ADAPTERS) $(CONCURRENT) $(TRIE) $(MPHF) $(FILTER) fst ipnet cidr arbitrary' 'std lpm' --no-default-features --features int-set,interval; \
 	check_profile '$(FACADE) $(CORE) $(DOMAIN) $(INTERVAL)' '$(FACADE) $(CORE) $(DOMAIN) $(INTERVAL)' '$(BUF) $(STORED) $(ADAPTERS) $(CONCURRENT) $(INTEGER) $(TRIE) $(MPHF) $(FILTER) roaring ipnet cidr arbitrary' 'std interval' --no-default-features --features lpm; \
@@ -612,8 +613,9 @@ feature-isolation:
 	check_pkg_profile '$(STORED)' '$(STORED) $(CORE) $(DOMAIN) $(BUF)' '*' '$(ADAPTERS) $(INTEGER) $(CONCURRENT) $(INTERVAL) $(TRIE) $(MPHF) $(FILTER) fst roaring' '' --all-features; \
 	check_pkg_profile '$(DOMAIN)' '$(DOMAIN)' '$(DOMAIN)' '$(CORE) $(BUF) $(STORED) $(ADAPTERS) $(INTEGER) $(CONCURRENT) $(INTERVAL) $(TRIE) $(MPHF) $(FILTER) fst roaring arbitrary' 'std alloc' --no-default-features; \
 	check_pkg_profile '$(BUF)' '$(BUF)' '$(BUF)' '$(CORE) $(DOMAIN) $(STORED) $(ADAPTERS) $(INTEGER) $(CONCURRENT) $(INTERVAL) $(TRIE) $(MPHF) $(FILTER) fst roaring arbitrary' 'std alloc' --no-default-features; \
-	check_pkg_profile '$(INTEGER)' '$(INTEGER) $(CORE) $(DOMAIN) roaring' '$(INTEGER) $(CORE) $(DOMAIN) roaring fearless_simd libm' '$(BUF) $(STORED) $(ADAPTERS) $(CONCURRENT) $(INTERVAL) $(TRIE) $(MPHF) $(FILTER) fst arbitrary' 'std' --no-default-features --features int-set; \
-	check_pkg_profile '$(INTEGER)' '$(INTEGER) $(CORE) $(DOMAIN)' '$(INTEGER) $(CORE) $(DOMAIN)' '$(BUF) $(STORED) $(ADAPTERS) $(CONCURRENT) $(INTERVAL) $(TRIE) $(MPHF) $(FILTER) fst roaring arbitrary' 'std int-set' --no-default-features --features succinct; \
+	check_pkg_profile '$(INTEGER)' '$(INTEGER) $(CORE) $(DOMAIN) roaring' '$(INTEGER) $(CORE) $(DOMAIN) roaring fearless_simd libm' '$(BUF) $(STORED) $(ADAPTERS) $(CONCURRENT) $(INTERVAL) $(TRIE) $(MPHF) $(FILTER) fst arbitrary' 'std persistent-int-set' --no-default-features --features int-set; \
+	check_pkg_profile '$(INTEGER)' '$(INTEGER) $(CORE) $(DOMAIN)' '$(INTEGER) $(CORE) $(DOMAIN)' '$(BUF) $(STORED) $(ADAPTERS) $(CONCURRENT) $(INTERVAL) $(TRIE) $(MPHF) $(FILTER) fst roaring arbitrary' 'std int-set persistent-int-set' --no-default-features --features succinct; \
+	check_pkg_profile '$(INTEGER)' '$(INTEGER) $(CORE) $(DOMAIN)' '$(INTEGER) $(CORE) $(DOMAIN)' '$(BUF) $(STORED) $(ADAPTERS) $(CONCURRENT) $(INTERVAL) $(TRIE) $(MPHF) $(FILTER) fst roaring arbitrary' 'std int-set succinct' --no-default-features --features persistent-int-set; \
 	check_pkg_profile '$(INTERVAL)' '$(INTERVAL) $(CORE) $(DOMAIN)' '$(INTERVAL) $(CORE) $(DOMAIN)' '$(BUF) $(STORED) $(ADAPTERS) $(INTEGER) $(CONCURRENT) $(TRIE) $(MPHF) $(FILTER) fst roaring ipnet cidr arbitrary' 'std interval lpm' --no-default-features; \
 	check_pkg_profile '$(ADAPTERS)' '$(ADAPTERS) $(CORE)' '$(ADAPTERS) $(CORE)' '$(BUF) $(DOMAIN) $(STORED) $(INTEGER) $(CONCURRENT) $(INTERVAL) $(TRIE) $(MPHF) $(FILTER) fst roaring arbitrary' 'std alloc' --no-default-features; \
 	check_pkg_profile '$(TRIE)' '$(TRIE) $(CORE)' '$(TRIE) $(CORE)' '$(BUF) $(DOMAIN) $(STORED) $(ADAPTERS) $(INTEGER) $(CONCURRENT) $(INTERVAL) $(MPHF) $(FILTER) fst roaring arbitrary' 'std' --no-default-features; \
@@ -973,6 +975,7 @@ embedded:
 	  "$(CARGO)" build -p "$(FACADE)" --lib --locked --no-default-features --features alloc --target "$$target"; \
 	  "$(CARGO)" build -p "$(FACADE)" --lib --locked --no-default-features --features int-set --target "$$target"; \
 	  "$(CARGO)" build -p "$(FACADE)" --lib --locked --no-default-features --features succinct --target "$$target"; \
+	  "$(CARGO)" build -p "$(FACADE)" --lib --locked --no-default-features --features persistent-int-set --target "$$target"; \
 	  "$(CARGO)" build -p "$(FACADE)" --lib --locked --no-default-features --features interval --target "$$target"; \
 	  "$(CARGO)" build -p "$(FACADE)" --lib --locked --no-default-features --features int-set,interval --target "$$target"; \
 	  "$(CARGO)" build -p "$(FACADE)" --lib --locked --no-default-features --features lpm --target "$$target"; \
@@ -991,7 +994,7 @@ embedded:
 	  "$(CARGO)" build -p "$(FACADE)" --lib --locked --no-default-features --features time-0_3 --target "$$target"; \
 	done; \
 	"$(CARGO)" build -p "$(FACADE)" --lib --locked --no-default-features \
-	  --features domain,alloc,hashbrown-0_17,indexmap-2,smallvec-1,arrayvec-0_7,fixedbitset-0_5,slotmap-1,phf-0_14,serde-1,borsh-1,schemars-1,int-set,succinct,interval,lpm,ipnet-2,cidr-0_3,prefix,mphf,filter,jiff-0_2,time-0_3 \
+	  --features domain,alloc,hashbrown-0_17,indexmap-2,smallvec-1,arrayvec-0_7,fixedbitset-0_5,slotmap-1,phf-0_14,serde-1,borsh-1,schemars-1,int-set,succinct,persistent-int-set,interval,lpm,ipnet-2,cidr-0_3,prefix,mphf,filter,jiff-0_2,time-0_3 \
 	  --target "$(EMBEDDED_TARGET)"
 
 # Stable rustdoc accepts any error for a `compile_fail` doctest. The pinned
