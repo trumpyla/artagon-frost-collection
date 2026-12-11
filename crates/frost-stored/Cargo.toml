@@ -97,5 +97,10 @@ name = "computed_sets"
 required-features = ["std"]
 harness = false
 
+[[bench]]
+name = "map_algebra"
+required-features = ["std"]
+harness = false
+
 [lints]
 workspace = true

@@ -133,6 +133,17 @@
         "SetViewIter leaf Fuse wrapping, sound partial size_hint bounds, and wide checked CountBounds/CountOverflow arithmetic",
         "PreparedSetExpr topological arena limits, iterative non-recursive evaluation and drop, borrowed query domain Q, and SetView::try_prepare lowering"
       ]
+    },
+    {
+      "id": "C-CORE-MAP-VIEWS",
+      "title": "Core-only MapView, MapSource, Aligned, and fused lazy join iterators preserve ValueRef probe minimalism, independent lifetimes, MAP-REP provenance, and fusion",
+      "source": "src/map_view.rs; docs/design/algebra/maps.md; docs/design/adr/0022-borrowed-views-and-frost-6am-workspace-placement.md; docs/design/adr/0027-stored-map-algebra-and-interval-align-with-rename.md",
+      "obligations": [
+        "Aligned<L, R> three-way alignment enum without a both-absent variant",
+        "MapSource safe semantic opt-in and core-only zero-alloc MapView without global element bounds",
+        "ValueRef probe-side inner_join, left_join, intersection_by_key, and difference_by_key with independent lifetimes",
+        "FullJoin, AlignWith, and TryAlignWith MAP-REP representative retention, Fuse wrapping, and short-circuiting error fusion"
+      ]
     }
   ],
   "targets": [
@@ -3742,6 +3753,155 @@
       "seed": "none",
       "target": "src/lib.rs",
       "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test); cfg (feature = \"alloc\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-LIB-162",
+      "file": "src/map_view.rs",
+      "selector": "test:map_view::tests::aligned_helpers_cover_all_variants",
+      "status": "curated",
+      "tags": [
+        "map-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "src/map_view.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-CORE-MAP-VIEWS"
+      ],
+      "oracle": "Exhaustive variant checks across Aligned::{Left, Right, Both} and Option pair round-trip",
+      "scenario": "Verify Aligned constructors, predicates, accessors, swap, map_left, map_right, bimap, copied, cloned, and into_pair across all three variants",
+      "seed": "none",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
+      "cost": "fast"
+    },
+    {
+      "id": "T-LIB-163",
+      "file": "src/map_view.rs",
+      "selector": "test:map_view::tests::btree_map_and_frozen_implement_map_source",
+      "status": "curated",
+      "tags": [
+        "map-algebra",
+        "backends",
+        "iterator",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "src/map_view.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-CORE-MAP-VIEWS",
+        "C-CORE-FROZEN-BACKENDS"
+      ],
+      "oracle": "Expected inner_join and full_join outputs over BTreeMap and Frozen<BTreeMap>",
+      "scenario": "Verify BTreeMap and Frozen<BTreeMap> implement MapSource and ValueRef for MapView joins under alloc",
+      "seed": "none",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test); cfg (feature = \"alloc\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-LIB-164",
+      "file": "src/map_view.rs",
+      "selector": "test:map_view::tests::core_map_view_full_join_align_and_representative_retention",
+      "status": "curated",
+      "tags": [
+        "map-algebra",
+        "iterator",
+        "ownership",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "src/map_view.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-CORE-MAP-VIEWS"
+      ],
+      "oracle": "Tagged RepKey provenance, non-Clone payloads, callback invocation counter, and TryAlignWith short-circuit fusion",
+      "scenario": "Verify core-only MapView full_join, align_with, and try_align_with retain left key representatives on overlap, right keys on right-only entries, and fuse on error",
+      "seed": "none",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
+      "cost": "fast"
+    },
+    {
+      "id": "T-LIB-165",
+      "file": "src/map_view.rs",
+      "selector": "test:map_view::tests::core_map_view_probe_only_and_independent_lifetimes",
+      "status": "curated",
+      "tags": [
+        "map-algebra",
+        "iterator",
+        "ownership",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "src/map_view.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-CORE-MAP-VIEWS"
+      ],
+      "oracle": "Exact join and restriction outputs over a probe-only ValueRef map in a shorter lexical scope without Entries or Clone",
+      "scenario": "Verify MapView inner_join, left_join, intersection_by_key, and difference_by_key work with ValueRef-only probe maps and independent lifetimes under no_std",
+      "seed": "none",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
+      "cost": "fast"
+    },
+    {
+      "id": "T-LIB-166",
+      "file": "src/map_view.rs",
+      "selector": "test:map_view::tests::hash_map_and_frozen_implement_map_source",
+      "status": "curated",
+      "tags": [
+        "map-algebra",
+        "backends",
+        "iterator",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "src/map_view.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-CORE-MAP-VIEWS",
+        "C-CORE-FROZEN-BACKENDS"
+      ],
+      "oracle": "Expected inner_join and full_join cardinalities over HashMap and Frozen<HashMap>",
+      "scenario": "Verify HashMap and Frozen<HashMap> implement MapSource and ValueRef for MapView joins under std",
+      "seed": "none",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test); cfg (feature = \"std\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-LIB-167",
+      "file": "src/map_view.rs",
+      "selector": "test:map_view::tests::non_fused_entries_source_stops_permanently_at_first_none",
+      "status": "curated",
+      "tags": [
+        "map-algebra",
+        "iterator",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "src/map_view.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-CORE-MAP-VIEWS"
+      ],
+      "oracle": "Non-fused Entries decoy suppression and (0, Some(0)) size_hint after first None",
+      "scenario": "Verify MapView entries and full_join wrap leaf iterators in Fuse so non-fused sources terminate permanently at their first None",
+      "seed": "none",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
       "cost": "fast"
     }
   ]

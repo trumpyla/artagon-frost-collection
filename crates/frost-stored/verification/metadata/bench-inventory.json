@@ -15395,6 +15395,992 @@
           "C-STORED-COMPUTED-SETS"
         ]
       }
+    ],
+    "benches/map_algebra.rs": [
+      {
+        "name": "normal.ordered_map_algebra.n64.frost.union_with",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "map-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_map_algebra n64 frost (FrozenOrderedMap<u64, u64>) collision-only union_with",
+        "control": "normal.ordered_map_algebra.n64.std.union_with",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.ordered_map_algebra.n64.std.union_with",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "map-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_map_algebra n64 std control (BTreeMap<u64, u64>) collision-only union_with",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.ordered_map_algebra.n64.frost.align_with",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "map-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_map_algebra n64 frost (FrozenOrderedMap<u64, u64>) three-way align_with with partial omission",
+        "control": "normal.ordered_map_algebra.n64.std.align_with",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.ordered_map_algebra.n64.std.align_with",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "map-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_map_algebra n64 std control (BTreeMap<u64, u64>) three-way align_with with partial omission",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.ordered_map_algebra.n64.frost.inner_join",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "map-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_map_algebra n64 frost (FrozenOrderedMap<u64, u64>) materialized inner_join",
+        "control": "normal.ordered_map_algebra.n64.std.inner_join",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.ordered_map_algebra.n64.std.inner_join",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "map-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_map_algebra n64 std control (BTreeMap<u64, u64>) materialized inner_join",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.ordered_map_algebra.n64.frost.left_join",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "map-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_map_algebra n64 frost (FrozenOrderedMap<u64, u64>) materialized left_join",
+        "control": "normal.ordered_map_algebra.n64.std.left_join",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.ordered_map_algebra.n64.std.left_join",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "map-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_map_algebra n64 std control (BTreeMap<u64, u64>) materialized left_join",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.ordered_map_algebra.n64.frost.full_join",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "map-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_map_algebra n64 frost (FrozenOrderedMap<u64, u64>) materialized full_join",
+        "control": "normal.ordered_map_algebra.n64.std.full_join",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.ordered_map_algebra.n64.std.full_join",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "map-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_map_algebra n64 std control (BTreeMap<u64, u64>) materialized full_join",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.ordered_map_algebra.n64.frost.view_inner_join",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "map-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_map_algebra n64 frost (FrozenOrderedMap<u64, u64>) lazy borrowed MapView inner_join traversal",
+        "control": "normal.ordered_map_algebra.n64.std.view_inner_join",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.ordered_map_algebra.n64.std.view_inner_join",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "map-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_map_algebra n64 std control (BTreeMap<u64, u64>) lazy borrowed MapView inner_join traversal",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.ordered_map_algebra.n64.frost.view_full_join",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "map-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_map_algebra n64 frost (FrozenOrderedMap<u64, u64>) lazy borrowed MapView full_join traversal",
+        "control": "normal.ordered_map_algebra.n64.std.view_full_join",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.ordered_map_algebra.n64.std.view_full_join",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "map-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_map_algebra n64 std control (BTreeMap<u64, u64>) lazy borrowed MapView full_join traversal",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.ordered_map_algebra.n4096.frost.union_with",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "map-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_map_algebra n4096 frost (FrozenOrderedMap<u64, u64>) collision-only union_with",
+        "control": "normal.ordered_map_algebra.n4096.std.union_with",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.ordered_map_algebra.n4096.std.union_with",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "map-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_map_algebra n4096 std control (BTreeMap<u64, u64>) collision-only union_with",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.ordered_map_algebra.n4096.frost.align_with",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "map-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_map_algebra n4096 frost (FrozenOrderedMap<u64, u64>) three-way align_with with partial omission",
+        "control": "normal.ordered_map_algebra.n4096.std.align_with",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.ordered_map_algebra.n4096.std.align_with",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "map-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_map_algebra n4096 std control (BTreeMap<u64, u64>) three-way align_with with partial omission",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.ordered_map_algebra.n4096.frost.inner_join",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "map-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_map_algebra n4096 frost (FrozenOrderedMap<u64, u64>) materialized inner_join",
+        "control": "normal.ordered_map_algebra.n4096.std.inner_join",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.ordered_map_algebra.n4096.std.inner_join",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "map-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_map_algebra n4096 std control (BTreeMap<u64, u64>) materialized inner_join",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.ordered_map_algebra.n4096.frost.left_join",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "map-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_map_algebra n4096 frost (FrozenOrderedMap<u64, u64>) materialized left_join",
+        "control": "normal.ordered_map_algebra.n4096.std.left_join",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.ordered_map_algebra.n4096.std.left_join",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "map-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_map_algebra n4096 std control (BTreeMap<u64, u64>) materialized left_join",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.ordered_map_algebra.n4096.frost.full_join",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "map-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_map_algebra n4096 frost (FrozenOrderedMap<u64, u64>) materialized full_join",
+        "control": "normal.ordered_map_algebra.n4096.std.full_join",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.ordered_map_algebra.n4096.std.full_join",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "map-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_map_algebra n4096 std control (BTreeMap<u64, u64>) materialized full_join",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.ordered_map_algebra.n4096.frost.view_inner_join",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "map-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_map_algebra n4096 frost (FrozenOrderedMap<u64, u64>) lazy borrowed MapView inner_join traversal",
+        "control": "normal.ordered_map_algebra.n4096.std.view_inner_join",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.ordered_map_algebra.n4096.std.view_inner_join",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "map-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_map_algebra n4096 std control (BTreeMap<u64, u64>) lazy borrowed MapView inner_join traversal",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.ordered_map_algebra.n4096.frost.view_full_join",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "map-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_map_algebra n4096 frost (FrozenOrderedMap<u64, u64>) lazy borrowed MapView full_join traversal",
+        "control": "normal.ordered_map_algebra.n4096.std.view_full_join",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.ordered_map_algebra.n4096.std.view_full_join",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "map-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_map_algebra n4096 std control (BTreeMap<u64, u64>) lazy borrowed MapView full_join traversal",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.hash_map_algebra.n64.frost.union_with",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "map-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_map_algebra n64 frost (FrozenHashMap<u64, u64>) collision-only union_with",
+        "control": "normal.hash_map_algebra.n64.std.union_with",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.hash_map_algebra.n64.std.union_with",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "map-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_map_algebra n64 std control (HashMap<u64, u64>) collision-only union_with",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.hash_map_algebra.n64.frost.align_with",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "map-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_map_algebra n64 frost (FrozenHashMap<u64, u64>) three-way align_with with partial omission",
+        "control": "normal.hash_map_algebra.n64.std.align_with",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.hash_map_algebra.n64.std.align_with",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "map-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_map_algebra n64 std control (HashMap<u64, u64>) three-way align_with with partial omission",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.hash_map_algebra.n64.frost.inner_join",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "map-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_map_algebra n64 frost (FrozenHashMap<u64, u64>) materialized inner_join",
+        "control": "normal.hash_map_algebra.n64.std.inner_join",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.hash_map_algebra.n64.std.inner_join",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "map-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_map_algebra n64 std control (HashMap<u64, u64>) materialized inner_join",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.hash_map_algebra.n64.frost.left_join",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "map-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_map_algebra n64 frost (FrozenHashMap<u64, u64>) materialized left_join",
+        "control": "normal.hash_map_algebra.n64.std.left_join",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.hash_map_algebra.n64.std.left_join",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "map-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_map_algebra n64 std control (HashMap<u64, u64>) materialized left_join",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.hash_map_algebra.n64.frost.full_join",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "map-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_map_algebra n64 frost (FrozenHashMap<u64, u64>) materialized full_join",
+        "control": "normal.hash_map_algebra.n64.std.full_join",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.hash_map_algebra.n64.std.full_join",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "map-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_map_algebra n64 std control (HashMap<u64, u64>) materialized full_join",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.hash_map_algebra.n4096.frost.union_with",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "map-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_map_algebra n4096 frost (FrozenHashMap<u64, u64>) collision-only union_with",
+        "control": "normal.hash_map_algebra.n4096.std.union_with",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.hash_map_algebra.n4096.std.union_with",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "map-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_map_algebra n4096 std control (HashMap<u64, u64>) collision-only union_with",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.hash_map_algebra.n4096.frost.align_with",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "map-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_map_algebra n4096 frost (FrozenHashMap<u64, u64>) three-way align_with with partial omission",
+        "control": "normal.hash_map_algebra.n4096.std.align_with",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.hash_map_algebra.n4096.std.align_with",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "map-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_map_algebra n4096 std control (HashMap<u64, u64>) three-way align_with with partial omission",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.hash_map_algebra.n4096.frost.inner_join",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "map-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_map_algebra n4096 frost (FrozenHashMap<u64, u64>) materialized inner_join",
+        "control": "normal.hash_map_algebra.n4096.std.inner_join",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.hash_map_algebra.n4096.std.inner_join",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "map-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_map_algebra n4096 std control (HashMap<u64, u64>) materialized inner_join",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.hash_map_algebra.n4096.frost.left_join",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "map-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_map_algebra n4096 frost (FrozenHashMap<u64, u64>) materialized left_join",
+        "control": "normal.hash_map_algebra.n4096.std.left_join",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.hash_map_algebra.n4096.std.left_join",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "map-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_map_algebra n4096 std control (HashMap<u64, u64>) materialized left_join",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.hash_map_algebra.n4096.frost.full_join",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "map-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_map_algebra n4096 frost (FrozenHashMap<u64, u64>) materialized full_join",
+        "control": "normal.hash_map_algebra.n4096.std.full_join",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.hash_map_algebra.n4096.std.full_join",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "map-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_map_algebra n4096 std control (HashMap<u64, u64>) materialized full_join",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      }
     ]
   }
 }

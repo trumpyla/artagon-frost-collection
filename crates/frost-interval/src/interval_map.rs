@@ -168,6 +168,8 @@ impl<V: IntervalKey, T> frost_core::read::MapTypes for IntervalMap<V, T> {
     type Value = T;
 }
 
+impl<V: IntervalKey, T> frost_core::map_view::MapSource for IntervalMap<V, T> {}
+
 impl<V: IntervalKey, T> frost_core::read::ValueRef<V> for IntervalMap<V, T> {
     type Value = T;
 

@@ -258,6 +258,16 @@
         "ComputedPlanBuilder",
         "ComputedSetPlan"
       ]
+    },
+    {
+      "id": "C-STORED-MAP-ALGEBRA",
+      "title": "Stored MapSource bindings, borrowed and consuming map algebra (merge, union_with, align_with, joins, key restrictions) preserve MAP-LIFT, MAP-REP left-key retention, hasher policies, and !Clone zero-drop error recovery",
+      "source": "src/map_algebra.rs; docs/design/algebra/maps.md; docs/design/adr/0027-stored-map-algebra-and-interval-align-with-rename.md; openspec/changes/stored-map-algebra/proposal.md",
+      "obligations": [
+        "MapSource for FrozenOrderedMap, MutableOrderedMap, AdaptiveOrderedMap, FrozenHashMap, MutableHashMap, AdaptiveFrozenHashMap, and AdaptiveHashMap",
+        "FrozenOrderedMap and FrozenHashMap merge_left, merge_right, union_with, union_with_partial, try_union_with, try_union_with_partial, align_with, try_align_with, inner_join, left_join, full_join, intersection_by_key, and difference_by_key",
+        "Consuming zero-Clone into_union_with, into_try_union_with, into_try_union_with_partial, into_align_with, into_try_align_with, into_inner_join, into_left_join, and into_full_join with zero-drop Rejected recovery"
+      ]
     }
   ],
   "targets": [
@@ -509,6 +519,18 @@
     },
     {
       "path": "tests/contracts_computed_sets.rs",
+      "kind": "test",
+      "features": []
+    },
+    {
+      "path": "benches/map_algebra.rs",
+      "kind": "bench",
+      "features": [
+        "std"
+      ]
+    },
+    {
+      "path": "tests/contracts_map_algebra.rs",
       "kind": "test",
       "features": []
     }
@@ -8489,7 +8511,7 @@
         "C-FIRST-KEY-LAST-VALUE"
       ],
       "oracle": "TaggedKey (key, tag) provenance parity against unoptimized plans and explicit [SET-REP] counterexamples for right-biased absorption, subset-union, superset-intersection, and three-way XOR reassociation",
-      "scenario": "Verify RepresentativePreserving preserves exact stored representatives and refuses representative-changing rewrites ((B∩A)∪A, (B∪A)∩A, A∪B with A⊆B, 3-way XOR reassociation) while MembershipOnly enables explicit membership-only simplifications",
+      "scenario": "Verify RepresentativePreserving preserves exact stored representatives and refuses representative-changing rewrites ((B\u2229A)\u222aA, (B\u222aA)\u2229A, A\u222aB with A\u2286B, 3-way XOR reassociation) while MembershipOnly enables explicit membership-only simplifications",
       "seed": "none",
       "cost": "fast",
       "target": "tests/contracts_computed_sets.rs",
@@ -8647,6 +8669,208 @@
       "cost": "fast",
       "target": "tests/contracts_computed_sets.rs",
       "cfg": "none"
+    },
+    {
+      "id": "B-MAP_ALGEBRA-001",
+      "file": "benches/map_algebra.rs",
+      "selector": "bench",
+      "status": "curated",
+      "tags": [
+        "ordered",
+        "hash",
+        "map-algebra",
+        "benchmark",
+        "native-control"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "docs/design/adr/0027-stored-map-algebra-and-interval-align-with-rename.md",
+      "kind": "benchmark",
+      "contracts": [
+        "C-STORED-MAP-ALGEBRA"
+      ],
+      "oracle": "Exact per-case checksum validation against FrozenOrderedMap/FrozenHashMap and std BTreeMap/HashMap native controls across n64 and n4096",
+      "scenario": "Benchmark FrozenOrderedMap and FrozenHashMap union_with, align_with, inner_join, left_join, full_join, and MapView joins against std BTreeMap and HashMap",
+      "seed": "fixed",
+      "target": "benches/map_algebra.rs",
+      "cfg": "none",
+      "cost": "timed",
+      "timing": "operation",
+      "control": "std::collections::BTreeMap and std::collections::HashMap"
+    },
+    {
+      "id": "T-CONTRACTS_MAP_ALGEBRA-001",
+      "file": "tests/contracts_map_algebra.rs",
+      "selector": "test:hash_consuming_fallible_zero_drop_recovery_and_unwind",
+      "status": "curated",
+      "tags": [
+        "hash",
+        "map-algebra",
+        "ownership",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "docs/design/adr/0027-stored-map-algebra-and-interval-align-with-rename.md",
+      "kind": "contract",
+      "contracts": [
+        "C-STORED-MAP-ALGEBRA"
+      ],
+      "oracle": "DropTracker zero-drop Rejected recovery across non-Clone keys, values, and UniqueHasher plus catch_unwind conservation",
+      "scenario": "Verify FrozenHashMap into_try_union_with, into_try_union_with_partial, into_try_align_with, and consuming joins preserve zero input drops on Err and unwind safety",
+      "seed": "none",
+      "target": "tests/contracts_map_algebra.rs",
+      "cfg": "cfg (feature = \"std\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_MAP_ALGEBRA-002",
+      "file": "tests/contracts_map_algebra.rs",
+      "selector": "test:hash_map_algebra_matches_btree_oracle_across_boundaries_and_hashers",
+      "status": "curated",
+      "tags": [
+        "hash",
+        "map-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "docs/design/adr/0027-stored-map-algebra-and-interval-align-with-rename.md",
+      "kind": "differential",
+      "contracts": [
+        "C-STORED-MAP-ALGEBRA"
+      ],
+      "oracle": "BTreeMap oracle parity across {0, 1, 2, 3, 17} x {0, 1, 2, 3, 17} pairs with heterogeneous DeterministicBuildHasher and ConstantBuildHasher",
+      "scenario": "Verify all FrozenHashMap borrowed and consuming algebra methods match BTreeMap truth oracles and exact callback counts across boundary cardinalities",
+      "seed": "none",
+      "target": "tests/contracts_map_algebra.rs",
+      "cfg": "cfg (feature = \"std\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_MAP_ALGEBRA-003",
+      "file": "tests/contracts_map_algebra.rs",
+      "selector": "test:map_lift_laws_counterexamples_option_payloads_and_error_short_circuit",
+      "status": "curated",
+      "tags": [
+        "ordered",
+        "hash",
+        "map-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "docs/design/algebra/maps.md",
+      "kind": "contract",
+      "contracts": [
+        "C-STORED-MAP-ALGEBRA"
+      ],
+      "oracle": "[MAP-LIFT] associativity and identity laws, deleting/subtracting non-associativity counterexamples, Option Some(None) vs absent None, and ascending Err short-circuit",
+      "scenario": "Verify MAP-LIFT laws, non-associative deleting and subtracting counterexamples, Option payload fidelity, and short-circuiting fallible combinators",
+      "seed": "none",
+      "target": "tests/contracts_map_algebra.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_MAP_ALGEBRA-004",
+      "file": "tests/contracts_map_algebra.rs",
+      "selector": "test:map_rep_retains_left_key_representative_on_overlap_and_right_on_right_only",
+      "status": "curated",
+      "tags": [
+        "ordered",
+        "hash",
+        "map-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "docs/design/algebra/maps.md",
+      "kind": "contract",
+      "contracts": [
+        "C-STORED-MAP-ALGEBRA"
+      ],
+      "oracle": "TaggedKey provenance inspection verifying left key tag on every overlap (including merge_right) and right key tag on right-only keys",
+      "scenario": "Verify [MAP-REP] left-key representative retention across all borrowed and consuming FrozenOrderedMap and FrozenHashMap combinators",
+      "seed": "none",
+      "target": "tests/contracts_map_algebra.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_MAP_ALGEBRA-005",
+      "file": "tests/contracts_map_algebra.rs",
+      "selector": "test:map_view_heterogeneous_stored_and_stdlib_sources",
+      "status": "curated",
+      "tags": [
+        "ordered",
+        "hash",
+        "map-algebra",
+        "iterator",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "docs/design/adr/0022-borrowed-views-and-frost-6am-workspace-placement.md",
+      "kind": "contract",
+      "contracts": [
+        "C-STORED-MAP-ALGEBRA"
+      ],
+      "oracle": "Expected join and restriction sequences across FrozenOrderedMap, MutableOrderedMap, AdaptiveOrderedMap, BTreeMap, FrozenHashMap, MutableHashMap, AdaptiveHashMap, and HashMap plus Ord-only non-Clone keys",
+      "scenario": "Verify heterogeneous MapView joins across all stored and stdlib MapSource implementations and Ord-only non-Clone consuming union",
+      "seed": "none",
+      "target": "tests/contracts_map_algebra.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_MAP_ALGEBRA-006",
+      "file": "tests/contracts_map_algebra.rs",
+      "selector": "test:ordered_consuming_fallible_zero_drop_recovery_and_unwind",
+      "status": "curated",
+      "tags": [
+        "ordered",
+        "map-algebra",
+        "ownership",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "docs/design/adr/0027-stored-map-algebra-and-interval-align-with-rename.md",
+      "kind": "contract",
+      "contracts": [
+        "C-STORED-MAP-ALGEBRA"
+      ],
+      "oracle": "DropTracker zero-drop Rejected recovery across all Left/Right/Both/tail error positions on !Clone entries plus catch_unwind conservation",
+      "scenario": "Verify FrozenOrderedMap into_try_union_with, into_try_union_with_partial, into_try_align_with, and consuming joins preserve zero input drops on Err and unwind safety",
+      "seed": "none",
+      "target": "tests/contracts_map_algebra.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_MAP_ALGEBRA-007",
+      "file": "tests/contracts_map_algebra.rs",
+      "selector": "test:ordered_map_algebra_matches_btree_oracle_across_boundaries",
+      "status": "curated",
+      "tags": [
+        "ordered",
+        "map-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "docs/design/adr/0027-stored-map-algebra-and-interval-align-with-rename.md",
+      "kind": "differential",
+      "contracts": [
+        "C-STORED-MAP-ALGEBRA"
+      ],
+      "oracle": "BTreeMap oracle parity and strictly ascending callback order across {0, 1, 2, 3, 17} x {0, 1, 2, 3, 17} boundary pairs",
+      "scenario": "Verify all FrozenOrderedMap borrowed and consuming algebra methods match BTreeMap truth oracles and ascending callback order across boundary cardinalities",
+      "seed": "none",
+      "target": "tests/contracts_map_algebra.rs",
+      "cfg": "none",
+      "cost": "fast"
     }
   ],
   "isolated": [

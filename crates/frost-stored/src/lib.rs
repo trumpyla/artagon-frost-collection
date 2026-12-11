@@ -19,6 +19,7 @@ pub mod adaptive;
 pub mod computed;
 pub mod family;
 pub mod iter;
+pub mod map_algebra;
 pub mod mutable;
 pub mod plan;
 pub mod profile;

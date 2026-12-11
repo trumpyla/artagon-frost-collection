@@ -1035,7 +1035,7 @@
       "id": "IMAP-POINT",
       "document": "docs/design/algebra/intervals.md",
       "name": "Interval map point semantics",
-      "statement": "Construction (later entry wins), overlay, merge_with, restriction, removal and mutable range updates agree with a point table from values to optional payloads; merge_with lifts MAP-LIFT with a resolver that sees absent sides",
+      "statement": "Construction (later entry wins), overlay, align_with (over Aligned<&T, &U>, with crate-private lift_with for gap synthesis), union_with, restriction, removal and mutable range updates agree with a point table from values to optional payloads",
       "evidence": "Rust point-model tests for frozen maps and for mutable range updates; winner tracking; profile join",
       "cases": [
         "T-GENERIC-014",
