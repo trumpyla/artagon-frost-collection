@@ -1261,6 +1261,11 @@ mod prepared {
     /// — including a stale handle retained after its originating builder was
     /// dropped or finalized — always fails with
     /// [`PreparedExprError::InvalidNode`].
+    ///
+    /// Because each handle owns a token clone, `NodeId` implements `Clone` (not
+    /// `Copy`), and both `NodeId` and [`PreparedSetExprBuilder`] are `!Send`
+    /// and `!Sync` on targets without pointer atomics (`!cfg(target_has_atomic
+    /// = "ptr")`).
     #[derive(Clone)]
     pub struct NodeId {
         index: usize,

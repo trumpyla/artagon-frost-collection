@@ -959,6 +959,15 @@ fn consuming_ordered_set_algebra_laws_zero_copy_drops_and_unwind() {
         "L.into_union(empty) must be zero-copy"
     );
 
+    // Disjoint-range fast paths in BOTH orientations (`a_last < b_first` and `b_last < a_first`)
+    let lo_a: FrozenOrderedSet<u64> = [1, 2, 3].into_iter().collect();
+    let hi_b: FrozenOrderedSet<u64> = [10, 20, 30].into_iter().collect();
+    assert_eq!(
+        lo_a.clone().into_union(hi_b.clone()).as_slice(),
+        &[1, 2, 3, 10, 20, 30]
+    );
+    assert_eq!(hi_b.into_union(lo_a).as_slice(), &[1, 2, 3, 10, 20, 30]);
+
     let left_diff: FrozenOrderedSet<u64> = [1, 2, 3].into_iter().collect();
     let left_diff_ptr = left_diff.as_slice().as_ptr();
     let disj_hi: FrozenOrderedSet<u64> = [100, 200].into_iter().collect();

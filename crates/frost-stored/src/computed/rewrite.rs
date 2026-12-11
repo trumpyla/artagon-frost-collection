@@ -849,6 +849,13 @@ type PlanArenaToken = alloc::rc::Rc<u8>;
 /// long as the handle exists. Passing a handle from another builder —
 /// including a stale handle retained after its originating builder was dropped
 /// or finalized — always fails with [`PreparedExprError::InvalidNode`].
+///
+/// Because each handle owns a token clone, `PlanNodeId` implements `Clone` (not
+/// `Copy`), and both `PlanNodeId` and [`ComputedPlanBuilder`] are `!Send` and
+/// `!Sync` on targets without pointer atomics (`!cfg(target_has_atomic =
+/// "ptr")`). Within a single builder `Ord` is deterministic by topological
+/// index; relative `Ord` ordering between handles from distinct builders is
+/// unspecified.
 #[derive(Clone)]
 pub struct PlanNodeId {
     index: usize,

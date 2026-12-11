@@ -322,8 +322,8 @@ or is compiled out in each profile; it never fails because a feature is absent.
 
   `make profiles` and `make features` run once per library package, each in its
   own Cargo invocation, so one package's features never reach another's build.
-  `make feature-isolation` audits resolved normal dependencies across 39
-  profiles (26 facade checks and 13 internal package checks). The facade matrix
+  `make feature-isolation` audits resolved normal dependencies across 40
+  profiles (26 facade checks and 14 internal package checks). The facade matrix
   covers core, `domain`, `alloc`, default, `int-set`, `persistent-int-set`,
   `succinct`, `interval`, `lpm`, `int-set,interval`, `int-set,lpm`,
   `lpm,ipnet-2`, `lpm,cidr-0_3`, `prefix`, `mphf`, `filter`, temporal and
@@ -597,7 +597,7 @@ specification and seed, so a name replays its input.
   | --- | ---: | ---: | ---: | ---: |
   | `frost-adapters` | 86 | 86 | 0 | 4 |
   | `frost-buf` | 19 | 19 | 0 | 0 |
-  | `frost-collections` | 131 | 131 | 0 | 3 |
+  | `frost-collections` | 132 | 132 | 0 | 3 |
   | `frost-concurrent` | 44 | 44 | 0 | 2 |
   | `frost-core` | 156 | 156 | 0 | 12 |
   | `frost-domain` | 48 | 48 | 0 | 4 |

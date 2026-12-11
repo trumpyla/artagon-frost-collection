@@ -1,10 +1,14 @@
 //! Bare-metal `#![no_std]` executable link harness for `make embedded`.
 //!
 //! Links facade-only `rapidhash-4` and `foldhash-0_2` consumer calls on
-//! `thumbv6m-none-eabi` / `thumbv7em-none-eabihf` with `#![forbid(unsafe_code)]`
-//! using the `#[panic_handler]` lang-item entry symbol (`rust_begin_unwind`)
-//! so `rust-lld` resolves every monomorphized dependency symbol without
-//! introducing any `unsafe` attribute.
+//! `thumbv6m-none-eabi` / `thumbv7em-none-eabihf` with `#![forbid(unsafe_code)]`.
+//! `scripts/check-embedded-link.sh` discovers the compiler-mangled
+//! `#[panic_handler]` (`*rust_begin_unwind`) symbol from the compiled object,
+//! proves `--fatal-warnings` rejects a missing entry symbol, links with
+//! `-e<entry>` under default `--gc-sections`, and verifies via bundled
+//! `llvm-readobj` and `llvm-nm` that the linked ELF has a nonzero entry
+//! address, retains the `#[inline(never)]` probe symbols in `.text`, and
+//! leaves zero undefined symbols.
 #![cfg_attr(target_os = "none", no_std)]
 #![cfg_attr(target_os = "none", no_main)]
 #![forbid(unsafe_code)]

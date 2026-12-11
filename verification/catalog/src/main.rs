@@ -1122,6 +1122,9 @@ fn validate_rewrite_catalog(root: &Path, errors: &mut Vec<String>) {
         return;
     }
     if !has_source {
+        errors.push(format!(
+            "rewrite source missing: {REWRITE_SOURCE_PATH} required alongside {ALGEBRA_CATALOG_PATH}"
+        ));
         return;
     }
     let catalog_text = match fs::read_to_string(&catalog_path) {
@@ -5186,5 +5189,37 @@ pub const REWRITE_CONTRACTS: &[RewriteContract] = &[
                 "mutated {field} must be rejected: {errs:?}"
             );
         }
+
+        // Negative control 5 (end-to-end `check(&ws.root)` filesystem wrapper):
+        // both absent skips cleanly (isolated non-workspace fixtures),
+        // catalog-without-source fails with missing source path, and
+        // source-without-catalog fails with missing catalog path.
+        let both_absent = workspace_fixture();
+        let errs = check(&both_absent.root).errors;
+        assert!(
+            !errs.iter().any(|e| e.contains("rewrite")),
+            "both absent must skip rewrite parity cleanly: {errs:?}"
+        );
+
+        let catalog_only = workspace_fixture();
+        let cat_path = catalog_only.root.join(ALGEBRA_CATALOG_PATH);
+        fs::create_dir_all(cat_path.parent().unwrap()).unwrap();
+        fs::write(&cat_path, valid_catalog).unwrap();
+        let errs = check(&catalog_only.root).errors;
+        assert!(
+            errs.iter().any(|e| e.contains(REWRITE_SOURCE_PATH)),
+            "catalog present without canonical Rust source must fail check(): {errs:?}"
+        );
+
+        let source_only = workspace_fixture();
+        let src_path = source_only.root.join(REWRITE_SOURCE_PATH);
+        fs::create_dir_all(src_path.parent().unwrap()).unwrap();
+        fs::write(&src_path, rust_source).unwrap();
+        let mut errs = Vec::new();
+        validate_rewrite_catalog(&source_only.root, &mut errs);
+        assert!(
+            errs.iter().any(|e| e.contains(ALGEBRA_CATALOG_PATH)),
+            "canonical Rust source without algebra catalog must fail: {errs:?}"
+        );
     }
 }

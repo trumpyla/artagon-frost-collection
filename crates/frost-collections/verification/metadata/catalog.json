@@ -3799,7 +3799,7 @@
       "contracts": [
         "C-FACADE-API-SURFACE"
       ],
-      "oracle": "Bare-metal #![no_std] #![forbid(unsafe_code)] executable resolves all monomorphized rapidhash-4 and foldhash-0_2 symbols through rust-lld on thumbv6m and thumbv7em targets",
+      "oracle": "scripts/check-embedded-link.sh discovers the mangled panic-handler entry symbol, proves --fatal-warnings rejects a missing entry decoy, links bare-metal #![no_std] #![forbid(unsafe_code)] ELF images with nonzero entry address, retains #[inline(never)] probe symbols under --gc-sections, and leaves zero undefined symbols",
       "scenario": "Link embedded_link binary against frost-collections under make embedded on thumbv6m-none-eabi (rapidhash-4) and thumbv7em-none-eabihf (rapidhash-4, foldhash-0_2)",
       "seed": "none",
       "target": "verification/profile-downstream/bin/embedded_link.rs",

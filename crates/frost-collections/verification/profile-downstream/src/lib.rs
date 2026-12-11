@@ -1589,6 +1589,7 @@ mod __probe_e0277_forge_eligible {
 /// ```
 /// assert_eq!(frost_profile_downstream::probe_core_w2_views(), 12);
 /// ```
+#[inline(never)]
 pub fn probe_core_w2_views() -> u32 {
     use frost::computed::{
         Completeness, ContextBound, EmptySet, Knowledge, PairRelation, SetFacts, empty_known_view,
@@ -1617,6 +1618,7 @@ pub fn probe_core_w2_views() -> u32 {
 /// from a `#![no_std]` facade-only downstream consumer (compiled on both
 /// `thumbv6m-none-eabi` and `thumbv7em-none-eabihf` in `make embedded`).
 #[cfg(feature = "rapidhash-4")]
+#[inline(never)]
 pub fn probe_rapidhash_no_std(seed: u64, x: u64) -> u64 {
     use core::hash::BuildHasher;
     use frost::adapters::{RapidBuildHasher, RapidQualityBuildHasher};
@@ -1630,6 +1632,7 @@ pub fn probe_rapidhash_no_std(seed: u64, x: u64) -> u64 {
 /// from a `#![no_std]` facade-only downstream consumer (compiled on
 /// `thumbv7em-none-eabihf` in `make embedded`).
 #[cfg(feature = "foldhash-0_2")]
+#[inline(never)]
 pub fn probe_foldhash_no_std(seed: u64, x: u64) -> u64 {
     use core::hash::BuildHasher;
     use frost::adapters::{FoldBuildHasher, FoldQualityBuildHasher};
