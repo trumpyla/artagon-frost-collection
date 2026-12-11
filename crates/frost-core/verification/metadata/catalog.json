@@ -94,6 +94,56 @@
         "FrozenSetEngine injective Profile::Frozen = Self projection",
         "FrozenMapEngine injective Profile::Frozen<Value> = Self projection"
       ]
+    },
+    {
+      "id": "C-CORE-POLICY-VOCABULARY",
+      "title": "Shared core policy vocabulary, TargetFpr validation, and allocation-free SelectionReceipt explanations",
+      "source": "src/policy.rs",
+      "obligations": [
+        "OptimizeFor, MemoryBudget, Eligibility, PolicyReason, Availability, and Candidate value/Display/Debug laws",
+        "TargetFpr validates finite probabilities strictly in (0.0, 1.0) and rejects 0.0, -0.0, negatives, >=1.0, NaN, and infinities",
+        "SelectionReceipt and SelectionExplain preserve pure planning metadata and zero-allocation human-readable formatting"
+      ]
+    },
+    {
+      "id": "C-CORE-ALGEBRA-TRAITS",
+      "title": "Open Semigroup, Monoid, Band, FibredSemigroup, FibredBand, LinearSketch traits and pure-core canonical combinators",
+      "source": "src/algebra.rs",
+      "obligations": [
+        "Semigroup associativity, Monoid two-sided identity, and Band idempotence across Sum, unsigned-only CheckedSum, Min, Max, BitOr, BitAnd, BitXor, First, Last, and Option lifts",
+        "Unsigned-only CheckedSum overflow absorption and compile-time E0277 firewalls rejecting signed CheckedSum and non-idempotent Band impls",
+        "FibredSemigroup, FibredBand, LinearSketch, and ParamMismatch same-fibre laws and cross-fibre rejection"
+      ]
+    },
+    {
+      "id": "C-CORE-HASH-PRIMITIVES",
+      "title": "Internal pure-core SipHash-1-3, SplitMix64, attempt_seed, and range reduction primitives",
+      "source": "src/hash_primitives.rs",
+      "obligations": [
+        "SipHash-1-3 64-bit and 128-bit reference test vector parity, streaming chunk invariance, and portable little-endian primitive fast-path byte identity",
+        "SplitMix64/mix64 state progression, attempt_seed derivation, division-free range reduction, and redacted SipKey/SipHasher13 Debug"
+      ]
+    },
+    {
+      "id": "C-CORE-SET-VIEWS",
+      "title": "Core-only SetView, SetSource, CountBounds, CountOverflow, and alloc PreparedSetExpr preserve SET-BOOLEAN, SET-REP, fusion, and non-recursive arena limits",
+      "source": "src/set_view.rs; docs/design/proposals/set-algebra.md; docs/design/adr/0022-borrowed-views-and-frost-6am-workspace-placement.md",
+      "obligations": [
+        "SetSource safe semantic opt-in and SetView core-only zero-alloc binary composition without global element bounds",
+        "SetViewIter leaf Fuse wrapping, sound partial size_hint bounds, and wide checked CountBounds/CountOverflow arithmetic",
+        "PreparedSetExpr topological arena limits, iterative non-recursive evaluation and drop, borrowed query domain Q, and SetView::try_prepare lowering"
+      ]
+    },
+    {
+      "id": "C-CORE-MAP-VIEWS",
+      "title": "Core-only MapView, MapSource, Aligned, and fused lazy join iterators preserve ValueRef probe minimalism, independent lifetimes, MAP-REP provenance, and fusion",
+      "source": "src/map_view.rs; docs/design/algebra/maps.md; docs/design/adr/0022-borrowed-views-and-frost-6am-workspace-placement.md; docs/design/adr/0027-stored-map-algebra-and-interval-align-with-rename.md",
+      "obligations": [
+        "Aligned<L, R> three-way alignment enum without a both-absent variant",
+        "MapSource safe semantic opt-in and core-only zero-alloc MapView without global element bounds",
+        "ValueRef probe-side inner_join, left_join, intersection_by_key, and difference_by_key with independent lifetimes",
+        "FullJoin, AlignWith, and TryAlignWith MAP-REP representative retention, Fuse wrapping, and short-circuiting error fusion"
+      ]
     }
   ],
   "targets": [
@@ -3538,6 +3588,320 @@
       "seed": "none",
       "target": "tests/contracts_core.rs",
       "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_CORE-020",
+      "file": "tests/contracts_core.rs",
+      "selector": "test:core_policy_vocabulary_and_receipt_contract",
+      "status": "curated",
+      "tags": [
+        "adaptive",
+        "backends",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "src/policy.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-CORE-POLICY-VOCABULARY"
+      ],
+      "oracle": "assert_invalid_fpr_targets_rejected, assert_policy_plan_matches_build!, assert_policy_crossovers!, and assert_frost_value! across core policy types and SelectionReceipt",
+      "scenario": "Verify OptimizeFor, MemoryBudget, TargetFpr validation, Eligibility, PolicyReason, Availability, Candidate, and SelectionReceipt explain formatting in core-only builds",
+      "seed": "none",
+      "target": "tests/contracts_core.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_CORE-021",
+      "file": "tests/contracts_core.rs",
+      "selector": "test:core_algebra_semigroup_monoid_band_and_fibred_contract",
+      "status": "curated",
+      "tags": [
+        "backends",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "src/algebra.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-CORE-ALGEBRA-TRAITS"
+      ],
+      "oracle": "Exhaustive associativity, identity, idempotence, left-representative retention, unsigned CheckedSum overflow absorption, and fibred same/cross-fibre laws across every implemented width",
+      "scenario": "Verify Semigroup, Monoid, Band, FibredSemigroup, FibredBand, LinearSketch, ParamMismatch, and all canonical combinators across every integer and boolean width",
+      "seed": "none",
+      "target": "tests/contracts_core.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_CORE-022",
+      "file": "tests/contracts_core.rs",
+      "selector": "test:core_hash_primitives_siphash_and_splitmix_contract",
+      "status": "curated",
+      "tags": [
+        "hash",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "src/hash_primitives.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-CORE-HASH-PRIMITIVES"
+      ],
+      "oracle": "Independent SipHash-1-3-64/128 reference vectors, golden primitive width digests, byte-by-byte streaming parity across chunk sizes 1..=13, SplitMix64 progression, and redacted Debug assertions",
+      "scenario": "Verify internal SipHash-1-3, SplitMix64, attempt_seed, and range reduction primitives preserve byte-identity, owned/borrowed equivalence, and redacted Debug output",
+      "seed": "none",
+      "target": "tests/contracts_core.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-LIB-150",
+      "file": "src/set_view.rs",
+      "selector": "test:set_view::tests::core_only_set_view_operations_and_membership_only_right",
+      "status": "curated",
+      "tags": [
+        "set-algebra",
+        "iterator",
+        "backends"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "src/set_view.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-CORE-SET-VIEWS"
+      ],
+      "oracle": "Exact membership, traversal, try_count, CountBounds, subset/superset/disjoint, and Debug parity on core-only slice sets and membership-only right filters",
+      "scenario": "Verify SetView binary operations, predicates, and membership-only right operands compile and evaluate accurately in no_std core-only builds",
+      "seed": "none",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
+      "cost": "fast"
+    },
+    {
+      "id": "T-LIB-151",
+      "file": "src/set_view.rs",
+      "selector": "test:set_view::tests::count_bounds_wide_arithmetic_overflow_and_display",
+      "status": "curated",
+      "tags": [
+        "set-algebra",
+        "backends"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "src/set_view.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-CORE-SET-VIEWS"
+      ],
+      "oracle": "Exact u128 interval-bound equations from set-algebra.md section 10, u128::MAX overflow handling, non-truncating usize size_hint projection, and CountOverflow Display text",
+      "scenario": "Verify CountBounds union/intersection/difference/symmetric_difference clamping, unknown-upper propagation, consume_one, and CountOverflow diagnostics",
+      "seed": "none",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
+      "cost": "fast"
+    },
+    {
+      "id": "T-LIB-152",
+      "file": "src/set_view.rs",
+      "selector": "test:set_view::tests::non_fused_leaf_and_partial_size_hints_stay_fused_and_sound",
+      "status": "curated",
+      "tags": [
+        "set-algebra",
+        "iterator",
+        "backends"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "src/set_view.rs",
+      "kind": "regression",
+      "contracts": [
+        "C-CORE-SET-VIEWS"
+      ],
+      "oracle": "Non-fused decoy leaf iterator stops permanently at first None with (0, Some(0)) size_hint, and all four binary iterators keep sound remaining bounds across partial consumption",
+      "scenario": "Verify SetView leaf Fuse wrapping blocks post-None decoys and partial iteration updates size_hint soundly through exhaustion",
+      "seed": "none",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
+      "cost": "fast"
+    },
+    {
+      "id": "T-LIB-153",
+      "file": "src/set_view.rs",
+      "selector": "test:set_view::tests::prepared_set_expr_core_alloc_deep_limits_and_nonstatic_borrows",
+      "status": "curated",
+      "tags": [
+        "set-algebra",
+        "iterator",
+        "backends"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "src/set_view.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-CORE-SET-VIEWS"
+      ],
+      "oracle": "Exact BTreeSet parity for SetView::try_prepare, borrowed &str queries, non-static local borrows, 48-deep iterative chains, n-ary folds, and strict PreparedExprError cap enforcement",
+      "scenario": "Verify PreparedSetExprBuilder limits, EmptyOperandList and InvalidNode errors, deep iterative heap fallback, and borrowed query domains under alloc",
+      "seed": "none",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test); cfg (feature = \"alloc\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-LIB-162",
+      "file": "src/map_view.rs",
+      "selector": "test:map_view::tests::aligned_helpers_cover_all_variants",
+      "status": "curated",
+      "tags": [
+        "map-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "src/map_view.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-CORE-MAP-VIEWS"
+      ],
+      "oracle": "Exhaustive variant checks across Aligned::{Left, Right, Both} and Option pair round-trip",
+      "scenario": "Verify Aligned constructors, predicates, accessors, swap, map_left, map_right, bimap, copied, cloned, and into_pair across all three variants",
+      "seed": "none",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
+      "cost": "fast"
+    },
+    {
+      "id": "T-LIB-163",
+      "file": "src/map_view.rs",
+      "selector": "test:map_view::tests::btree_map_and_frozen_implement_map_source",
+      "status": "curated",
+      "tags": [
+        "map-algebra",
+        "backends",
+        "iterator",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "src/map_view.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-CORE-MAP-VIEWS",
+        "C-CORE-FROZEN-BACKENDS"
+      ],
+      "oracle": "Expected inner_join and full_join outputs over BTreeMap and Frozen<BTreeMap>",
+      "scenario": "Verify BTreeMap and Frozen<BTreeMap> implement MapSource and ValueRef for MapView joins under alloc",
+      "seed": "none",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test); cfg (feature = \"alloc\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-LIB-164",
+      "file": "src/map_view.rs",
+      "selector": "test:map_view::tests::core_map_view_full_join_align_and_representative_retention",
+      "status": "curated",
+      "tags": [
+        "map-algebra",
+        "iterator",
+        "ownership",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "src/map_view.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-CORE-MAP-VIEWS"
+      ],
+      "oracle": "Tagged RepKey provenance, non-Clone payloads, callback invocation counter, and TryAlignWith short-circuit fusion",
+      "scenario": "Verify core-only MapView full_join, align_with, and try_align_with retain left key representatives on overlap, right keys on right-only entries, and fuse on error",
+      "seed": "none",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
+      "cost": "fast"
+    },
+    {
+      "id": "T-LIB-165",
+      "file": "src/map_view.rs",
+      "selector": "test:map_view::tests::core_map_view_probe_only_and_independent_lifetimes",
+      "status": "curated",
+      "tags": [
+        "map-algebra",
+        "iterator",
+        "ownership",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "src/map_view.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-CORE-MAP-VIEWS"
+      ],
+      "oracle": "Exact join and restriction outputs over a probe-only ValueRef map in a shorter lexical scope without Entries or Clone",
+      "scenario": "Verify MapView inner_join, left_join, intersection_by_key, and difference_by_key work with ValueRef-only probe maps and independent lifetimes under no_std",
+      "seed": "none",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
+      "cost": "fast"
+    },
+    {
+      "id": "T-LIB-166",
+      "file": "src/map_view.rs",
+      "selector": "test:map_view::tests::hash_map_and_frozen_implement_map_source",
+      "status": "curated",
+      "tags": [
+        "map-algebra",
+        "backends",
+        "iterator",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "src/map_view.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-CORE-MAP-VIEWS",
+        "C-CORE-FROZEN-BACKENDS"
+      ],
+      "oracle": "Expected inner_join and full_join cardinalities over HashMap and Frozen<HashMap>",
+      "scenario": "Verify HashMap and Frozen<HashMap> implement MapSource and ValueRef for MapView joins under std",
+      "seed": "none",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test); cfg (feature = \"std\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-LIB-167",
+      "file": "src/map_view.rs",
+      "selector": "test:map_view::tests::non_fused_entries_source_stops_permanently_at_first_none",
+      "status": "curated",
+      "tags": [
+        "map-algebra",
+        "iterator",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "src/map_view.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-CORE-MAP-VIEWS"
+      ],
+      "oracle": "Non-fused Entries decoy suppression and (0, Some(0)) size_hint after first None",
+      "scenario": "Verify MapView entries and full_join wrap leaf iterators in Fuse so non-fused sources terminate permanently at their first None",
+      "seed": "none",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
       "cost": "fast"
     }
   ]

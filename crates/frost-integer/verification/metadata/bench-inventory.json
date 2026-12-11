@@ -64211,6 +64211,2795 @@
         "cost": "timed",
         "contracts": []
       }
+    ],
+    "benches/persistent_int_set.rs": [
+      {
+        "name": "persistent_int_set.c64.frost.clone",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c64 PersistentIntSet<u64> (structural-sharing B+ tree directory) clone",
+        "control": "persistent_int_set.c64.btree.clone",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c64.frozen_chunked.clone",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c64 FrozenIntSet<u64> (flat Chunked directory) clone",
+        "control": "persistent_int_set.c64.btree.clone",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c64.btree.clone",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c64 std::collections::BTreeSet<u64> control clone",
+        "control": "none",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c64.frost.point_insert",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c64 PersistentIntSet<u64> (structural-sharing B+ tree directory) point_insert",
+        "control": "persistent_int_set.c64.btree.point_insert",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c64.frozen_chunked.point_insert",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c64 FrozenIntSet<u64> (flat Chunked directory) point_insert",
+        "control": "persistent_int_set.c64.btree.point_insert",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c64.btree.point_insert",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c64 std::collections::BTreeSet<u64> control point_insert",
+        "control": "none",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c64.frost.point_remove",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c64 PersistentIntSet<u64> (structural-sharing B+ tree directory) point_remove",
+        "control": "persistent_int_set.c64.btree.point_remove",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c64.frozen_chunked.point_remove",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c64 FrozenIntSet<u64> (flat Chunked directory) point_remove",
+        "control": "persistent_int_set.c64.btree.point_remove",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c64.btree.point_remove",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c64 std::collections::BTreeSet<u64> control point_remove",
+        "control": "none",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c64.frost.history_v32",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c64 PersistentIntSet<u64> (structural-sharing B+ tree directory) history_v32",
+        "control": "persistent_int_set.c64.btree.history_v32",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c64.frozen_chunked.history_v32",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c64 FrozenIntSet<u64> (flat Chunked directory) history_v32",
+        "control": "persistent_int_set.c64.btree.history_v32",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c64.btree.history_v32",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c64 std::collections::BTreeSet<u64> control history_v32",
+        "control": "none",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.frost.clone",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c256 PersistentIntSet<u64> (structural-sharing B+ tree directory) clone",
+        "control": "persistent_int_set.c256.btree.clone",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.frozen_chunked.clone",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c256 FrozenIntSet<u64> (flat Chunked directory) clone",
+        "control": "persistent_int_set.c256.btree.clone",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.btree.clone",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c256 std::collections::BTreeSet<u64> control clone",
+        "control": "none",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.frost.point_insert",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c256 PersistentIntSet<u64> (structural-sharing B+ tree directory) point_insert",
+        "control": "persistent_int_set.c256.btree.point_insert",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.frozen_chunked.point_insert",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c256 FrozenIntSet<u64> (flat Chunked directory) point_insert",
+        "control": "persistent_int_set.c256.btree.point_insert",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.btree.point_insert",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c256 std::collections::BTreeSet<u64> control point_insert",
+        "control": "none",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.frost.point_remove",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c256 PersistentIntSet<u64> (structural-sharing B+ tree directory) point_remove",
+        "control": "persistent_int_set.c256.btree.point_remove",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.frozen_chunked.point_remove",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c256 FrozenIntSet<u64> (flat Chunked directory) point_remove",
+        "control": "persistent_int_set.c256.btree.point_remove",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.btree.point_remove",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c256 std::collections::BTreeSet<u64> control point_remove",
+        "control": "none",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.frost.history_v32",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c256 PersistentIntSet<u64> (structural-sharing B+ tree directory) history_v32",
+        "control": "persistent_int_set.c256.btree.history_v32",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.frozen_chunked.history_v32",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c256 FrozenIntSet<u64> (flat Chunked directory) history_v32",
+        "control": "persistent_int_set.c256.btree.history_v32",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.btree.history_v32",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c256 std::collections::BTreeSet<u64> control history_v32",
+        "control": "none",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c1024.frost.clone",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c1024 PersistentIntSet<u64> (structural-sharing B+ tree directory) clone",
+        "control": "persistent_int_set.c1024.btree.clone",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c1024.frozen_chunked.clone",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c1024 FrozenIntSet<u64> (flat Chunked directory) clone",
+        "control": "persistent_int_set.c1024.btree.clone",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c1024.btree.clone",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c1024 std::collections::BTreeSet<u64> control clone",
+        "control": "none",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c1024.frost.point_insert",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c1024 PersistentIntSet<u64> (structural-sharing B+ tree directory) point_insert",
+        "control": "persistent_int_set.c1024.btree.point_insert",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c1024.frozen_chunked.point_insert",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c1024 FrozenIntSet<u64> (flat Chunked directory) point_insert",
+        "control": "persistent_int_set.c1024.btree.point_insert",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c1024.btree.point_insert",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c1024 std::collections::BTreeSet<u64> control point_insert",
+        "control": "none",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c1024.frost.point_remove",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c1024 PersistentIntSet<u64> (structural-sharing B+ tree directory) point_remove",
+        "control": "persistent_int_set.c1024.btree.point_remove",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c1024.frozen_chunked.point_remove",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c1024 FrozenIntSet<u64> (flat Chunked directory) point_remove",
+        "control": "persistent_int_set.c1024.btree.point_remove",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c1024.btree.point_remove",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c1024 std::collections::BTreeSet<u64> control point_remove",
+        "control": "none",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c1024.frost.history_v32",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c1024 PersistentIntSet<u64> (structural-sharing B+ tree directory) history_v32",
+        "control": "persistent_int_set.c1024.btree.history_v32",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c1024.frozen_chunked.history_v32",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c1024 FrozenIntSet<u64> (flat Chunked directory) history_v32",
+        "control": "persistent_int_set.c1024.btree.history_v32",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c1024.btree.history_v32",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c1024 std::collections::BTreeSet<u64> control history_v32",
+        "control": "none",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.frost.lookup.hit_50",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c256 PersistentIntSet<u64> (structural-sharing B+ tree directory) lookup.hit_50",
+        "control": "persistent_int_set.c256.btree.lookup.hit_50",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.frozen_chunked.lookup.hit_50",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c256 FrozenIntSet<u64> (flat Chunked directory) lookup.hit_50",
+        "control": "persistent_int_set.c256.btree.lookup.hit_50",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.btree.lookup.hit_50",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c256 std::collections::BTreeSet<u64> control lookup.hit_50",
+        "control": "none",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.frost.iter",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c256 PersistentIntSet<u64> (structural-sharing B+ tree directory) iter",
+        "control": "persistent_int_set.c256.btree.iter",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.frozen_chunked.iter",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c256 FrozenIntSet<u64> (flat Chunked directory) iter",
+        "control": "persistent_int_set.c256.btree.iter",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.btree.iter",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c256 std::collections::BTreeSet<u64> control iter",
+        "control": "none",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.frost.union_disjoint",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c256 PersistentIntSet<u64> (structural-sharing B+ tree directory) union_disjoint",
+        "control": "persistent_int_set.c256.btree.union_disjoint",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.frozen_chunked.union_disjoint",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c256 FrozenIntSet<u64> (flat Chunked directory) union_disjoint",
+        "control": "persistent_int_set.c256.btree.union_disjoint",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.btree.union_disjoint",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c256 std::collections::BTreeSet<u64> control union_disjoint",
+        "control": "none",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.frost.union_overlap",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c256 PersistentIntSet<u64> (structural-sharing B+ tree directory) union_overlap",
+        "control": "persistent_int_set.c256.btree.union_overlap",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.frozen_chunked.union_overlap",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c256 FrozenIntSet<u64> (flat Chunked directory) union_overlap",
+        "control": "persistent_int_set.c256.btree.union_overlap",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.btree.union_overlap",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c256 std::collections::BTreeSet<u64> control union_overlap",
+        "control": "none",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.frost.intersection_overlap",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c256 PersistentIntSet<u64> (structural-sharing B+ tree directory) intersection_overlap",
+        "control": "persistent_int_set.c256.btree.intersection_overlap",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.frozen_chunked.intersection_overlap",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c256 FrozenIntSet<u64> (flat Chunked directory) intersection_overlap",
+        "control": "persistent_int_set.c256.btree.intersection_overlap",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.btree.intersection_overlap",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c256 std::collections::BTreeSet<u64> control intersection_overlap",
+        "control": "none",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.frost.difference_overlap",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c256 PersistentIntSet<u64> (structural-sharing B+ tree directory) difference_overlap",
+        "control": "persistent_int_set.c256.btree.difference_overlap",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.frozen_chunked.difference_overlap",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c256 FrozenIntSet<u64> (flat Chunked directory) difference_overlap",
+        "control": "persistent_int_set.c256.btree.difference_overlap",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.btree.difference_overlap",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c256 std::collections::BTreeSet<u64> control difference_overlap",
+        "control": "none",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.frost.build",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c256 PersistentIntSet<u64> (structural-sharing B+ tree directory) build",
+        "control": "persistent_int_set.c256.btree.build",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.frozen_chunked.build",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c256 FrozenIntSet<u64> (flat Chunked directory) build",
+        "control": "persistent_int_set.c256.btree.build",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.btree.build",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c256 std::collections::BTreeSet<u64> control build",
+        "control": "none",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.frost.convert_from_frozen",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c256 PersistentIntSet<u64> (structural-sharing B+ tree directory) convert_from_frozen",
+        "control": "none",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.frost.convert_to_frozen",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Admission benchmark c256 PersistentIntSet<u64> (structural-sharing B+ tree directory) convert_to_frozen",
+        "control": "none",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-PERSISTENT-INT-SET"
+        ]
+      }
+    ],
+    "benches/integer_expr.rs": [
+      {
+        "name": "int_expr.dense_three_way.n4096.expr.count_wide",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Integer expression workload dense_three_way n4096 expr (fused borrowed IntSetExpr (zero intermediate sets)) count_wide (inputs constructed outside timing)",
+        "control": "int_expr.dense_three_way.n4096.btree_set.count_wide",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/integer_expr.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INT-EXPR"
+        ]
+      },
+      {
+        "name": "int_expr.dense_three_way.n4096.eager.count_wide",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Integer expression workload dense_three_way n4096 eager (eager FrozenIntSet materializing intermediates) count_wide (inputs constructed outside timing)",
+        "control": "int_expr.dense_three_way.n4096.btree_set.count_wide",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/integer_expr.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INT-EXPR"
+        ]
+      },
+      {
+        "name": "int_expr.dense_three_way.n4096.btree_set.count_wide",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Integer expression workload dense_three_way n4096 btree_set (std::collections::BTreeSet native control) count_wide (inputs constructed outside timing)",
+        "control": "none",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/integer_expr.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INT-EXPR"
+        ]
+      },
+      {
+        "name": "int_expr.dense_three_way.n4096.expr.first",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Integer expression workload dense_three_way n4096 expr (fused borrowed IntSetExpr (zero intermediate sets)) first (inputs constructed outside timing)",
+        "control": "int_expr.dense_three_way.n4096.btree_set.first",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/integer_expr.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INT-EXPR"
+        ]
+      },
+      {
+        "name": "int_expr.dense_three_way.n4096.eager.first",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Integer expression workload dense_three_way n4096 eager (eager FrozenIntSet materializing intermediates) first (inputs constructed outside timing)",
+        "control": "int_expr.dense_three_way.n4096.btree_set.first",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/integer_expr.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INT-EXPR"
+        ]
+      },
+      {
+        "name": "int_expr.dense_three_way.n4096.btree_set.first",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Integer expression workload dense_three_way n4096 btree_set (std::collections::BTreeSet native control) first (inputs constructed outside timing)",
+        "control": "none",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/integer_expr.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INT-EXPR"
+        ]
+      },
+      {
+        "name": "int_expr.dense_three_way.n4096.expr.window_take20",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Integer expression workload dense_three_way n4096 expr (fused borrowed IntSetExpr (zero intermediate sets)) window_take20 (inputs constructed outside timing)",
+        "control": "int_expr.dense_three_way.n4096.btree_set.window_take20",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/integer_expr.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INT-EXPR"
+        ]
+      },
+      {
+        "name": "int_expr.dense_three_way.n4096.eager.window_take20",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Integer expression workload dense_three_way n4096 eager (eager FrozenIntSet materializing intermediates) window_take20 (inputs constructed outside timing)",
+        "control": "int_expr.dense_three_way.n4096.btree_set.window_take20",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/integer_expr.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INT-EXPR"
+        ]
+      },
+      {
+        "name": "int_expr.dense_three_way.n4096.btree_set.window_take20",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Integer expression workload dense_three_way n4096 btree_set (std::collections::BTreeSet native control) window_take20 (inputs constructed outside timing)",
+        "control": "none",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/integer_expr.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INT-EXPR"
+        ]
+      },
+      {
+        "name": "int_expr.dense_three_way.n4096.expr.materialize",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Integer expression workload dense_three_way n4096 expr (fused borrowed IntSetExpr (zero intermediate sets)) materialize (inputs constructed outside timing)",
+        "control": "int_expr.dense_three_way.n4096.btree_set.materialize",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/integer_expr.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INT-EXPR"
+        ]
+      },
+      {
+        "name": "int_expr.dense_three_way.n4096.eager.materialize",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Integer expression workload dense_three_way n4096 eager (eager FrozenIntSet materializing intermediates) materialize (inputs constructed outside timing)",
+        "control": "int_expr.dense_three_way.n4096.btree_set.materialize",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/integer_expr.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INT-EXPR"
+        ]
+      },
+      {
+        "name": "int_expr.dense_three_way.n4096.btree_set.materialize",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Integer expression workload dense_three_way n4096 btree_set (std::collections::BTreeSet native control) materialize (inputs constructed outside timing)",
+        "control": "none",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/integer_expr.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INT-EXPR"
+        ]
+      },
+      {
+        "name": "int_expr.skewed_and.n4096.expr.count_wide",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Integer expression workload skewed_and n4096 expr (fused borrowed IntSetExpr (zero intermediate sets)) count_wide (inputs constructed outside timing)",
+        "control": "int_expr.skewed_and.n4096.btree_set.count_wide",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/integer_expr.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INT-EXPR"
+        ]
+      },
+      {
+        "name": "int_expr.skewed_and.n4096.eager.count_wide",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Integer expression workload skewed_and n4096 eager (eager FrozenIntSet materializing intermediates) count_wide (inputs constructed outside timing)",
+        "control": "int_expr.skewed_and.n4096.btree_set.count_wide",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/integer_expr.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INT-EXPR"
+        ]
+      },
+      {
+        "name": "int_expr.skewed_and.n4096.btree_set.count_wide",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Integer expression workload skewed_and n4096 btree_set (std::collections::BTreeSet native control) count_wide (inputs constructed outside timing)",
+        "control": "none",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/integer_expr.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INT-EXPR"
+        ]
+      },
+      {
+        "name": "int_expr.skewed_and.n4096.expr.first",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Integer expression workload skewed_and n4096 expr (fused borrowed IntSetExpr (zero intermediate sets)) first (inputs constructed outside timing)",
+        "control": "int_expr.skewed_and.n4096.btree_set.first",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/integer_expr.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INT-EXPR"
+        ]
+      },
+      {
+        "name": "int_expr.skewed_and.n4096.eager.first",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Integer expression workload skewed_and n4096 eager (eager FrozenIntSet materializing intermediates) first (inputs constructed outside timing)",
+        "control": "int_expr.skewed_and.n4096.btree_set.first",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/integer_expr.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INT-EXPR"
+        ]
+      },
+      {
+        "name": "int_expr.skewed_and.n4096.btree_set.first",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Integer expression workload skewed_and n4096 btree_set (std::collections::BTreeSet native control) first (inputs constructed outside timing)",
+        "control": "none",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/integer_expr.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INT-EXPR"
+        ]
+      },
+      {
+        "name": "int_expr.skewed_and.n4096.expr.window_take20",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Integer expression workload skewed_and n4096 expr (fused borrowed IntSetExpr (zero intermediate sets)) window_take20 (inputs constructed outside timing)",
+        "control": "int_expr.skewed_and.n4096.btree_set.window_take20",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/integer_expr.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INT-EXPR"
+        ]
+      },
+      {
+        "name": "int_expr.skewed_and.n4096.eager.window_take20",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Integer expression workload skewed_and n4096 eager (eager FrozenIntSet materializing intermediates) window_take20 (inputs constructed outside timing)",
+        "control": "int_expr.skewed_and.n4096.btree_set.window_take20",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/integer_expr.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INT-EXPR"
+        ]
+      },
+      {
+        "name": "int_expr.skewed_and.n4096.btree_set.window_take20",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Integer expression workload skewed_and n4096 btree_set (std::collections::BTreeSet native control) window_take20 (inputs constructed outside timing)",
+        "control": "none",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/integer_expr.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INT-EXPR"
+        ]
+      },
+      {
+        "name": "int_expr.clustered_mixed.n4096.expr.count_wide",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Integer expression workload clustered_mixed n4096 expr (fused borrowed IntSetExpr (zero intermediate sets)) count_wide (inputs constructed outside timing)",
+        "control": "int_expr.clustered_mixed.n4096.btree_set.count_wide",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/integer_expr.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INT-EXPR"
+        ]
+      },
+      {
+        "name": "int_expr.clustered_mixed.n4096.eager.count_wide",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Integer expression workload clustered_mixed n4096 eager (eager FrozenIntSet materializing intermediates) count_wide (inputs constructed outside timing)",
+        "control": "int_expr.clustered_mixed.n4096.btree_set.count_wide",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/integer_expr.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INT-EXPR"
+        ]
+      },
+      {
+        "name": "int_expr.clustered_mixed.n4096.btree_set.count_wide",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Integer expression workload clustered_mixed n4096 btree_set (std::collections::BTreeSet native control) count_wide (inputs constructed outside timing)",
+        "control": "none",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/integer_expr.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INT-EXPR"
+        ]
+      },
+      {
+        "name": "int_expr.clustered_mixed.n4096.expr.range_window",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Integer expression workload clustered_mixed n4096 expr (fused borrowed IntSetExpr (zero intermediate sets)) range_window (inputs constructed outside timing)",
+        "control": "int_expr.clustered_mixed.n4096.btree_set.range_window",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/integer_expr.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INT-EXPR"
+        ]
+      },
+      {
+        "name": "int_expr.clustered_mixed.n4096.eager.range_window",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Integer expression workload clustered_mixed n4096 eager (eager FrozenIntSet materializing intermediates) range_window (inputs constructed outside timing)",
+        "control": "int_expr.clustered_mixed.n4096.btree_set.range_window",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/integer_expr.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INT-EXPR"
+        ]
+      },
+      {
+        "name": "int_expr.clustered_mixed.n4096.btree_set.range_window",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Integer expression workload clustered_mixed n4096 btree_set (std::collections::BTreeSet native control) range_window (inputs constructed outside timing)",
+        "control": "none",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/integer_expr.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INT-EXPR"
+        ]
+      },
+      {
+        "name": "int_expr.clustered_mixed.n4096.expr.materialize",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Integer expression workload clustered_mixed n4096 expr (fused borrowed IntSetExpr (zero intermediate sets)) materialize (inputs constructed outside timing)",
+        "control": "int_expr.clustered_mixed.n4096.btree_set.materialize",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/integer_expr.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INT-EXPR"
+        ]
+      },
+      {
+        "name": "int_expr.clustered_mixed.n4096.eager.materialize",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Integer expression workload clustered_mixed n4096 eager (eager FrozenIntSet materializing intermediates) materialize (inputs constructed outside timing)",
+        "control": "int_expr.clustered_mixed.n4096.btree_set.materialize",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/integer_expr.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INT-EXPR"
+        ]
+      },
+      {
+        "name": "int_expr.clustered_mixed.n4096.btree_set.materialize",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Integer expression workload clustered_mixed n4096 btree_set (std::collections::BTreeSet native control) materialize (inputs constructed outside timing)",
+        "control": "none",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/integer_expr.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INT-EXPR"
+        ]
+      },
+      {
+        "name": "int_expr.sparse_leapfrog.n4096.expr.count_wide",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Integer expression workload sparse_leapfrog n4096 expr (fused borrowed IntSetExpr (zero intermediate sets)) count_wide (inputs constructed outside timing)",
+        "control": "int_expr.sparse_leapfrog.n4096.btree_set.count_wide",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/integer_expr.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INT-EXPR"
+        ]
+      },
+      {
+        "name": "int_expr.sparse_leapfrog.n4096.eager.count_wide",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Integer expression workload sparse_leapfrog n4096 eager (eager FrozenIntSet materializing intermediates) count_wide (inputs constructed outside timing)",
+        "control": "int_expr.sparse_leapfrog.n4096.btree_set.count_wide",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/integer_expr.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INT-EXPR"
+        ]
+      },
+      {
+        "name": "int_expr.sparse_leapfrog.n4096.btree_set.count_wide",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Integer expression workload sparse_leapfrog n4096 btree_set (std::collections::BTreeSet native control) count_wide (inputs constructed outside timing)",
+        "control": "none",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/integer_expr.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INT-EXPR"
+        ]
+      },
+      {
+        "name": "int_expr.sparse_leapfrog.n4096.expr.first",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Integer expression workload sparse_leapfrog n4096 expr (fused borrowed IntSetExpr (zero intermediate sets)) first (inputs constructed outside timing)",
+        "control": "int_expr.sparse_leapfrog.n4096.btree_set.first",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/integer_expr.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INT-EXPR"
+        ]
+      },
+      {
+        "name": "int_expr.sparse_leapfrog.n4096.eager.first",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Integer expression workload sparse_leapfrog n4096 eager (eager FrozenIntSet materializing intermediates) first (inputs constructed outside timing)",
+        "control": "int_expr.sparse_leapfrog.n4096.btree_set.first",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/integer_expr.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INT-EXPR"
+        ]
+      },
+      {
+        "name": "int_expr.sparse_leapfrog.n4096.btree_set.first",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Integer expression workload sparse_leapfrog n4096 btree_set (std::collections::BTreeSet native control) first (inputs constructed outside timing)",
+        "control": "none",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/integer_expr.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INT-EXPR"
+        ]
+      },
+      {
+        "name": "int_expr.sparse_leapfrog.n4096.expr.window_take20",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Integer expression workload sparse_leapfrog n4096 expr (fused borrowed IntSetExpr (zero intermediate sets)) window_take20 (inputs constructed outside timing)",
+        "control": "int_expr.sparse_leapfrog.n4096.btree_set.window_take20",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/integer_expr.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INT-EXPR"
+        ]
+      },
+      {
+        "name": "int_expr.sparse_leapfrog.n4096.eager.window_take20",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Integer expression workload sparse_leapfrog n4096 eager (eager FrozenIntSet materializing intermediates) window_take20 (inputs constructed outside timing)",
+        "control": "int_expr.sparse_leapfrog.n4096.btree_set.window_take20",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/integer_expr.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INT-EXPR"
+        ]
+      },
+      {
+        "name": "int_expr.sparse_leapfrog.n4096.btree_set.window_take20",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Integer expression workload sparse_leapfrog n4096 btree_set (std::collections::BTreeSet native control) window_take20 (inputs constructed outside timing)",
+        "control": "none",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/integer_expr.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INT-EXPR"
+        ]
+      },
+      {
+        "name": "int_expr.dense_three_way.n65536.expr.count_wide",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Integer expression workload dense_three_way n65536 expr (fused borrowed IntSetExpr (zero intermediate sets)) count_wide (inputs constructed outside timing)",
+        "control": "int_expr.dense_three_way.n65536.btree_set.count_wide",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/integer_expr.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INT-EXPR"
+        ]
+      },
+      {
+        "name": "int_expr.dense_three_way.n65536.eager.count_wide",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Integer expression workload dense_three_way n65536 eager (eager FrozenIntSet materializing intermediates) count_wide (inputs constructed outside timing)",
+        "control": "int_expr.dense_three_way.n65536.btree_set.count_wide",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/integer_expr.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INT-EXPR"
+        ]
+      },
+      {
+        "name": "int_expr.dense_three_way.n65536.btree_set.count_wide",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Integer expression workload dense_three_way n65536 btree_set (std::collections::BTreeSet native control) count_wide (inputs constructed outside timing)",
+        "control": "none",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/integer_expr.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INT-EXPR"
+        ]
+      },
+      {
+        "name": "int_expr.dense_three_way.n65536.expr.first",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Integer expression workload dense_three_way n65536 expr (fused borrowed IntSetExpr (zero intermediate sets)) first (inputs constructed outside timing)",
+        "control": "int_expr.dense_three_way.n65536.btree_set.first",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/integer_expr.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INT-EXPR"
+        ]
+      },
+      {
+        "name": "int_expr.dense_three_way.n65536.eager.first",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Integer expression workload dense_three_way n65536 eager (eager FrozenIntSet materializing intermediates) first (inputs constructed outside timing)",
+        "control": "int_expr.dense_three_way.n65536.btree_set.first",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/integer_expr.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INT-EXPR"
+        ]
+      },
+      {
+        "name": "int_expr.dense_three_way.n65536.btree_set.first",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Integer expression workload dense_three_way n65536 btree_set (std::collections::BTreeSet native control) first (inputs constructed outside timing)",
+        "control": "none",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/integer_expr.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INT-EXPR"
+        ]
+      },
+      {
+        "name": "int_expr.dense_three_way.n65536.expr.window_take20",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Integer expression workload dense_three_way n65536 expr (fused borrowed IntSetExpr (zero intermediate sets)) window_take20 (inputs constructed outside timing)",
+        "control": "int_expr.dense_three_way.n65536.btree_set.window_take20",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/integer_expr.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INT-EXPR"
+        ]
+      },
+      {
+        "name": "int_expr.dense_three_way.n65536.eager.window_take20",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Integer expression workload dense_three_way n65536 eager (eager FrozenIntSet materializing intermediates) window_take20 (inputs constructed outside timing)",
+        "control": "int_expr.dense_three_way.n65536.btree_set.window_take20",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/integer_expr.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INT-EXPR"
+        ]
+      },
+      {
+        "name": "int_expr.dense_three_way.n65536.btree_set.window_take20",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Integer expression workload dense_three_way n65536 btree_set (std::collections::BTreeSet native control) window_take20 (inputs constructed outside timing)",
+        "control": "none",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/integer_expr.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INT-EXPR"
+        ]
+      },
+      {
+        "name": "int_expr.dense_three_way.n65536.expr.materialize",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Integer expression workload dense_three_way n65536 expr (fused borrowed IntSetExpr (zero intermediate sets)) materialize (inputs constructed outside timing)",
+        "control": "int_expr.dense_three_way.n65536.btree_set.materialize",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/integer_expr.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INT-EXPR"
+        ]
+      },
+      {
+        "name": "int_expr.dense_three_way.n65536.eager.materialize",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Integer expression workload dense_three_way n65536 eager (eager FrozenIntSet materializing intermediates) materialize (inputs constructed outside timing)",
+        "control": "int_expr.dense_three_way.n65536.btree_set.materialize",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/integer_expr.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INT-EXPR"
+        ]
+      },
+      {
+        "name": "int_expr.dense_three_way.n65536.btree_set.materialize",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Integer expression workload dense_three_way n65536 btree_set (std::collections::BTreeSet native control) materialize (inputs constructed outside timing)",
+        "control": "none",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/integer_expr.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INT-EXPR"
+        ]
+      },
+      {
+        "name": "int_expr.skewed_and.n65536.expr.count_wide",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Integer expression workload skewed_and n65536 expr (fused borrowed IntSetExpr (zero intermediate sets)) count_wide (inputs constructed outside timing)",
+        "control": "int_expr.skewed_and.n65536.btree_set.count_wide",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/integer_expr.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INT-EXPR"
+        ]
+      },
+      {
+        "name": "int_expr.skewed_and.n65536.eager.count_wide",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Integer expression workload skewed_and n65536 eager (eager FrozenIntSet materializing intermediates) count_wide (inputs constructed outside timing)",
+        "control": "int_expr.skewed_and.n65536.btree_set.count_wide",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/integer_expr.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INT-EXPR"
+        ]
+      },
+      {
+        "name": "int_expr.skewed_and.n65536.btree_set.count_wide",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Integer expression workload skewed_and n65536 btree_set (std::collections::BTreeSet native control) count_wide (inputs constructed outside timing)",
+        "control": "none",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/integer_expr.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INT-EXPR"
+        ]
+      },
+      {
+        "name": "int_expr.skewed_and.n65536.expr.first",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Integer expression workload skewed_and n65536 expr (fused borrowed IntSetExpr (zero intermediate sets)) first (inputs constructed outside timing)",
+        "control": "int_expr.skewed_and.n65536.btree_set.first",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/integer_expr.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INT-EXPR"
+        ]
+      },
+      {
+        "name": "int_expr.skewed_and.n65536.eager.first",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Integer expression workload skewed_and n65536 eager (eager FrozenIntSet materializing intermediates) first (inputs constructed outside timing)",
+        "control": "int_expr.skewed_and.n65536.btree_set.first",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/integer_expr.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INT-EXPR"
+        ]
+      },
+      {
+        "name": "int_expr.skewed_and.n65536.btree_set.first",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Integer expression workload skewed_and n65536 btree_set (std::collections::BTreeSet native control) first (inputs constructed outside timing)",
+        "control": "none",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/integer_expr.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INT-EXPR"
+        ]
+      },
+      {
+        "name": "int_expr.skewed_and.n65536.expr.window_take20",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Integer expression workload skewed_and n65536 expr (fused borrowed IntSetExpr (zero intermediate sets)) window_take20 (inputs constructed outside timing)",
+        "control": "int_expr.skewed_and.n65536.btree_set.window_take20",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/integer_expr.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INT-EXPR"
+        ]
+      },
+      {
+        "name": "int_expr.skewed_and.n65536.eager.window_take20",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Integer expression workload skewed_and n65536 eager (eager FrozenIntSet materializing intermediates) window_take20 (inputs constructed outside timing)",
+        "control": "int_expr.skewed_and.n65536.btree_set.window_take20",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/integer_expr.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INT-EXPR"
+        ]
+      },
+      {
+        "name": "int_expr.skewed_and.n65536.btree_set.window_take20",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Integer expression workload skewed_and n65536 btree_set (std::collections::BTreeSet native control) window_take20 (inputs constructed outside timing)",
+        "control": "none",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/integer_expr.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INT-EXPR"
+        ]
+      },
+      {
+        "name": "int_expr.clustered_mixed.n65536.expr.count_wide",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Integer expression workload clustered_mixed n65536 expr (fused borrowed IntSetExpr (zero intermediate sets)) count_wide (inputs constructed outside timing)",
+        "control": "int_expr.clustered_mixed.n65536.btree_set.count_wide",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/integer_expr.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INT-EXPR"
+        ]
+      },
+      {
+        "name": "int_expr.clustered_mixed.n65536.eager.count_wide",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Integer expression workload clustered_mixed n65536 eager (eager FrozenIntSet materializing intermediates) count_wide (inputs constructed outside timing)",
+        "control": "int_expr.clustered_mixed.n65536.btree_set.count_wide",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/integer_expr.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INT-EXPR"
+        ]
+      },
+      {
+        "name": "int_expr.clustered_mixed.n65536.btree_set.count_wide",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Integer expression workload clustered_mixed n65536 btree_set (std::collections::BTreeSet native control) count_wide (inputs constructed outside timing)",
+        "control": "none",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/integer_expr.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INT-EXPR"
+        ]
+      },
+      {
+        "name": "int_expr.clustered_mixed.n65536.expr.range_window",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Integer expression workload clustered_mixed n65536 expr (fused borrowed IntSetExpr (zero intermediate sets)) range_window (inputs constructed outside timing)",
+        "control": "int_expr.clustered_mixed.n65536.btree_set.range_window",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/integer_expr.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INT-EXPR"
+        ]
+      },
+      {
+        "name": "int_expr.clustered_mixed.n65536.eager.range_window",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Integer expression workload clustered_mixed n65536 eager (eager FrozenIntSet materializing intermediates) range_window (inputs constructed outside timing)",
+        "control": "int_expr.clustered_mixed.n65536.btree_set.range_window",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/integer_expr.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INT-EXPR"
+        ]
+      },
+      {
+        "name": "int_expr.clustered_mixed.n65536.btree_set.range_window",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Integer expression workload clustered_mixed n65536 btree_set (std::collections::BTreeSet native control) range_window (inputs constructed outside timing)",
+        "control": "none",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/integer_expr.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INT-EXPR"
+        ]
+      },
+      {
+        "name": "int_expr.clustered_mixed.n65536.expr.materialize",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Integer expression workload clustered_mixed n65536 expr (fused borrowed IntSetExpr (zero intermediate sets)) materialize (inputs constructed outside timing)",
+        "control": "int_expr.clustered_mixed.n65536.btree_set.materialize",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/integer_expr.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INT-EXPR"
+        ]
+      },
+      {
+        "name": "int_expr.clustered_mixed.n65536.eager.materialize",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Integer expression workload clustered_mixed n65536 eager (eager FrozenIntSet materializing intermediates) materialize (inputs constructed outside timing)",
+        "control": "int_expr.clustered_mixed.n65536.btree_set.materialize",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/integer_expr.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INT-EXPR"
+        ]
+      },
+      {
+        "name": "int_expr.clustered_mixed.n65536.btree_set.materialize",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Integer expression workload clustered_mixed n65536 btree_set (std::collections::BTreeSet native control) materialize (inputs constructed outside timing)",
+        "control": "none",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/integer_expr.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INT-EXPR"
+        ]
+      },
+      {
+        "name": "int_expr.sparse_leapfrog.n65536.expr.count_wide",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Integer expression workload sparse_leapfrog n65536 expr (fused borrowed IntSetExpr (zero intermediate sets)) count_wide (inputs constructed outside timing)",
+        "control": "int_expr.sparse_leapfrog.n65536.btree_set.count_wide",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/integer_expr.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INT-EXPR"
+        ]
+      },
+      {
+        "name": "int_expr.sparse_leapfrog.n65536.eager.count_wide",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Integer expression workload sparse_leapfrog n65536 eager (eager FrozenIntSet materializing intermediates) count_wide (inputs constructed outside timing)",
+        "control": "int_expr.sparse_leapfrog.n65536.btree_set.count_wide",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/integer_expr.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INT-EXPR"
+        ]
+      },
+      {
+        "name": "int_expr.sparse_leapfrog.n65536.btree_set.count_wide",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Integer expression workload sparse_leapfrog n65536 btree_set (std::collections::BTreeSet native control) count_wide (inputs constructed outside timing)",
+        "control": "none",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/integer_expr.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INT-EXPR"
+        ]
+      },
+      {
+        "name": "int_expr.sparse_leapfrog.n65536.expr.first",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Integer expression workload sparse_leapfrog n65536 expr (fused borrowed IntSetExpr (zero intermediate sets)) first (inputs constructed outside timing)",
+        "control": "int_expr.sparse_leapfrog.n65536.btree_set.first",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/integer_expr.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INT-EXPR"
+        ]
+      },
+      {
+        "name": "int_expr.sparse_leapfrog.n65536.eager.first",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Integer expression workload sparse_leapfrog n65536 eager (eager FrozenIntSet materializing intermediates) first (inputs constructed outside timing)",
+        "control": "int_expr.sparse_leapfrog.n65536.btree_set.first",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/integer_expr.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INT-EXPR"
+        ]
+      },
+      {
+        "name": "int_expr.sparse_leapfrog.n65536.btree_set.first",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Integer expression workload sparse_leapfrog n65536 btree_set (std::collections::BTreeSet native control) first (inputs constructed outside timing)",
+        "control": "none",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/integer_expr.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INT-EXPR"
+        ]
+      },
+      {
+        "name": "int_expr.sparse_leapfrog.n65536.expr.window_take20",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Integer expression workload sparse_leapfrog n65536 expr (fused borrowed IntSetExpr (zero intermediate sets)) window_take20 (inputs constructed outside timing)",
+        "control": "int_expr.sparse_leapfrog.n65536.btree_set.window_take20",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/integer_expr.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INT-EXPR"
+        ]
+      },
+      {
+        "name": "int_expr.sparse_leapfrog.n65536.eager.window_take20",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Integer expression workload sparse_leapfrog n65536 eager (eager FrozenIntSet materializing intermediates) window_take20 (inputs constructed outside timing)",
+        "control": "int_expr.sparse_leapfrog.n65536.btree_set.window_take20",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/integer_expr.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INT-EXPR"
+        ]
+      },
+      {
+        "name": "int_expr.sparse_leapfrog.n65536.btree_set.window_take20",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "integer",
+          "set-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Integer expression workload sparse_leapfrog n65536 btree_set (std::collections::BTreeSet native control) window_take20 (inputs constructed outside timing)",
+        "control": "none",
+        "area": "integer",
+        "provenance": "crates/frost-integer/benches/integer_expr.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-INT-EXPR"
+        ]
+      }
     ]
   }
 }

@@ -11359,6 +11359,5028 @@
         "cost": "timed",
         "contracts": []
       }
+    ],
+    "benches/set_views.rs": [
+      {
+        "name": "normal.set_views.n64.view.union_iter",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n64: Borrowed SetView union traversal over FrozenOrderedSet<u64>",
+        "control": "normal.set_views.n64.std.union_iter",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n64.prepared.union_iter",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n64: Runtime PreparedSetExpr union traversal over FrozenOrderedSet<u64>",
+        "control": "normal.set_views.n64.std.union_iter",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n64.std.union_iter",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n64: Native std::collections::BTreeSet<u64> union traversal control",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n64.view.intersection_iter",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n64: Borrowed SetView intersection traversal over FrozenOrderedSet<u64>",
+        "control": "normal.set_views.n64.std.intersection_iter",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n64.prepared.intersection_iter",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n64: Runtime PreparedSetExpr intersection traversal over FrozenOrderedSet<u64>",
+        "control": "normal.set_views.n64.std.intersection_iter",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n64.std.intersection_iter",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n64: Native std::collections::BTreeSet<u64> intersection traversal control",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n64.view.difference_iter",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n64: Borrowed SetView difference traversal over FrozenOrderedSet<u64>",
+        "control": "normal.set_views.n64.std.difference_iter",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n64.prepared.difference_iter",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n64: Runtime PreparedSetExpr difference traversal over FrozenOrderedSet<u64>",
+        "control": "normal.set_views.n64.std.difference_iter",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n64.std.difference_iter",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n64: Native std::collections::BTreeSet<u64> difference traversal control",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n64.view.sym_diff_iter",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n64: Borrowed SetView symmetric-difference traversal over FrozenOrderedSet<u64>",
+        "control": "normal.set_views.n64.std.sym_diff_iter",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n64.prepared.sym_diff_iter",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n64: Runtime PreparedSetExpr symmetric-difference traversal over FrozenOrderedSet<u64>",
+        "control": "normal.set_views.n64.std.sym_diff_iter",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n64.std.sym_diff_iter",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n64: Native std::collections::BTreeSet<u64> symmetric-difference traversal control",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n64.view.chain_contains",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n64: Borrowed SetView 3-set chain (A union B) difference C 256-query 50% hit batch",
+        "control": "normal.set_views.n64.std.chain_contains",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n64.prepared.chain_contains",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n64: Runtime PreparedSetExpr 3-set chain (A union B) difference C 256-query 50% hit batch",
+        "control": "normal.set_views.n64.std.chain_contains",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n64.std.chain_contains",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n64: Native std::collections::BTreeSet<u64> 3-set chain membership 256-query 50% hit control",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n64.consuming.into_union",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n64: Consuming FrozenOrderedSet::into_union (setup clone and output drop outside timing)",
+        "control": "normal.set_views.n64.std.into_union",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n64.std.into_union",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n64: Native std::collections::BTreeSet<u64> consuming extend union control",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n64.consuming.into_intersection",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n64: Consuming FrozenOrderedSet::into_intersection in-place retain (setup and output drop outside timing)",
+        "control": "normal.set_views.n64.std.into_intersection",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n64.std.into_intersection",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n64: Native std::collections::BTreeSet<u64> consuming retain intersection control",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n64.consuming.into_difference",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n64: Consuming FrozenOrderedSet::into_difference in-place retain (setup and output drop outside timing)",
+        "control": "normal.set_views.n64.std.into_difference",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n64.std.into_difference",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n64: Native std::collections::BTreeSet<u64> consuming retain difference control",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n64.consuming.into_sym_diff",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n64: Consuming FrozenOrderedSet::into_symmetric_difference (setup and output drop outside timing)",
+        "control": "normal.set_views.n64.std.into_sym_diff",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n64.std.into_sym_diff",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n64: Native std::collections::BTreeSet<u64> consuming toggle symmetric-difference control",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n4096.view.union_iter",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n4096: Borrowed SetView union traversal over FrozenOrderedSet<u64>",
+        "control": "normal.set_views.n4096.std.union_iter",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n4096.prepared.union_iter",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n4096: Runtime PreparedSetExpr union traversal over FrozenOrderedSet<u64>",
+        "control": "normal.set_views.n4096.std.union_iter",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n4096.std.union_iter",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n4096: Native std::collections::BTreeSet<u64> union traversal control",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n4096.view.intersection_iter",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n4096: Borrowed SetView intersection traversal over FrozenOrderedSet<u64>",
+        "control": "normal.set_views.n4096.std.intersection_iter",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n4096.prepared.intersection_iter",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n4096: Runtime PreparedSetExpr intersection traversal over FrozenOrderedSet<u64>",
+        "control": "normal.set_views.n4096.std.intersection_iter",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n4096.std.intersection_iter",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n4096: Native std::collections::BTreeSet<u64> intersection traversal control",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n4096.view.difference_iter",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n4096: Borrowed SetView difference traversal over FrozenOrderedSet<u64>",
+        "control": "normal.set_views.n4096.std.difference_iter",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n4096.prepared.difference_iter",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n4096: Runtime PreparedSetExpr difference traversal over FrozenOrderedSet<u64>",
+        "control": "normal.set_views.n4096.std.difference_iter",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n4096.std.difference_iter",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n4096: Native std::collections::BTreeSet<u64> difference traversal control",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n4096.view.sym_diff_iter",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n4096: Borrowed SetView symmetric-difference traversal over FrozenOrderedSet<u64>",
+        "control": "normal.set_views.n4096.std.sym_diff_iter",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n4096.prepared.sym_diff_iter",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n4096: Runtime PreparedSetExpr symmetric-difference traversal over FrozenOrderedSet<u64>",
+        "control": "normal.set_views.n4096.std.sym_diff_iter",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n4096.std.sym_diff_iter",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n4096: Native std::collections::BTreeSet<u64> symmetric-difference traversal control",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n4096.view.chain_contains",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n4096: Borrowed SetView 3-set chain (A union B) difference C 256-query 50% hit batch",
+        "control": "normal.set_views.n4096.std.chain_contains",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n4096.prepared.chain_contains",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n4096: Runtime PreparedSetExpr 3-set chain (A union B) difference C 256-query 50% hit batch",
+        "control": "normal.set_views.n4096.std.chain_contains",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n4096.std.chain_contains",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n4096: Native std::collections::BTreeSet<u64> 3-set chain membership 256-query 50% hit control",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n4096.consuming.into_union",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n4096: Consuming FrozenOrderedSet::into_union (setup clone and output drop outside timing)",
+        "control": "normal.set_views.n4096.std.into_union",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n4096.std.into_union",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n4096: Native std::collections::BTreeSet<u64> consuming extend union control",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n4096.consuming.into_intersection",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n4096: Consuming FrozenOrderedSet::into_intersection in-place retain (setup and output drop outside timing)",
+        "control": "normal.set_views.n4096.std.into_intersection",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n4096.std.into_intersection",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n4096: Native std::collections::BTreeSet<u64> consuming retain intersection control",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n4096.consuming.into_difference",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n4096: Consuming FrozenOrderedSet::into_difference in-place retain (setup and output drop outside timing)",
+        "control": "normal.set_views.n4096.std.into_difference",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n4096.std.into_difference",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n4096: Native std::collections::BTreeSet<u64> consuming retain difference control",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n4096.consuming.into_sym_diff",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n4096: Consuming FrozenOrderedSet::into_symmetric_difference (setup and output drop outside timing)",
+        "control": "normal.set_views.n4096.std.into_sym_diff",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      },
+      {
+        "name": "normal.set_views.n4096.std.into_sym_diff",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal set_views n4096: Native std::collections::BTreeSet<u64> consuming toggle symmetric-difference control",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/set_views.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-SET-VIEWS"
+        ]
+      }
+    ],
+    "benches/bag_multimaps.rs": [
+      {
+        "name": "normal.ordered_bag_multimap.n64.frost.build",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "bag-algebra",
+          "multimap-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_bag_multimap n64 frost (FrozenOrderedBagMultimap<u64, u64>) build (setup and output drop outside timing)",
+        "control": "normal.ordered_bag_multimap.n64.std.build",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE"
+        ]
+      },
+      {
+        "name": "normal.ordered_bag_multimap.n64.std.build",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "bag-algebra",
+          "multimap-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_bag_multimap n64 std control (BTreeMap<u64, BTreeMap<u64, u64>>) build (setup and output drop outside timing)",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE"
+        ]
+      },
+      {
+        "name": "normal.ordered_bag_multimap.n64.frost.freeze",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "bag-algebra",
+          "multimap-algebra",
+          "freeze-thaw"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_bag_multimap n64 frost (FrozenOrderedBagMultimap<u64, u64>) freeze from mutable partner (setup and drop outside timing)",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE",
+          "C-FREEZE-THAW-PARTNERS"
+        ]
+      },
+      {
+        "name": "normal.ordered_bag_multimap.n64.frost.lookup.hit_0",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "bag-algebra",
+          "multimap-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_bag_multimap n64 frost (FrozenOrderedBagMultimap<u64, u64>) 256-query lookup batch at 0% hits",
+        "control": "normal.ordered_bag_multimap.n64.std.lookup.hit_0",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE"
+        ]
+      },
+      {
+        "name": "normal.ordered_bag_multimap.n64.std.lookup.hit_0",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "bag-algebra",
+          "multimap-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_bag_multimap n64 std control (BTreeMap<u64, BTreeMap<u64, u64>>) 256-query lookup batch at 0% hits",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE"
+        ]
+      },
+      {
+        "name": "normal.ordered_bag_multimap.n64.frost.lookup.hit_50",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "bag-algebra",
+          "multimap-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_bag_multimap n64 frost (FrozenOrderedBagMultimap<u64, u64>) 256-query lookup batch at 50% hits",
+        "control": "normal.ordered_bag_multimap.n64.std.lookup.hit_50",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE"
+        ]
+      },
+      {
+        "name": "normal.ordered_bag_multimap.n64.std.lookup.hit_50",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "bag-algebra",
+          "multimap-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_bag_multimap n64 std control (BTreeMap<u64, BTreeMap<u64, u64>>) 256-query lookup batch at 50% hits",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE"
+        ]
+      },
+      {
+        "name": "normal.ordered_bag_multimap.n64.frost.lookup.hit_100",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "bag-algebra",
+          "multimap-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_bag_multimap n64 frost (FrozenOrderedBagMultimap<u64, u64>) 256-query lookup batch at 100% hits",
+        "control": "normal.ordered_bag_multimap.n64.std.lookup.hit_100",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE"
+        ]
+      },
+      {
+        "name": "normal.ordered_bag_multimap.n64.std.lookup.hit_100",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "bag-algebra",
+          "multimap-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_bag_multimap n64 std control (BTreeMap<u64, BTreeMap<u64, u64>>) 256-query lookup batch at 100% hits",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE"
+        ]
+      },
+      {
+        "name": "normal.ordered_bag_multimap.n64.frost.iter",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "bag-algebra",
+          "multimap-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_bag_multimap n64 frost (FrozenOrderedBagMultimap<u64, u64>) full fiber traversal",
+        "control": "normal.ordered_bag_multimap.n64.std.iter",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE",
+          "C-ITERATOR-PROPERTIES"
+        ]
+      },
+      {
+        "name": "normal.ordered_bag_multimap.n64.std.iter",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "bag-algebra",
+          "multimap-algebra",
+          "iterator",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_bag_multimap n64 std control (BTreeMap<u64, BTreeMap<u64, u64>>) full fiber traversal",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE",
+          "C-ITERATOR-PROPERTIES"
+        ]
+      },
+      {
+        "name": "normal.ordered_bag_multimap.n64.frost.thaw",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "bag-algebra",
+          "multimap-algebra",
+          "freeze-thaw"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_bag_multimap n64 frost (FrozenOrderedBagMultimap<u64, u64>) thaw into mutable partner (setup and drop outside timing)",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE",
+          "C-FREEZE-THAW-PARTNERS"
+        ]
+      },
+      {
+        "name": "normal.ordered_bag_multimap.n64.frost.sum",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "bag-algebra",
+          "multimap-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_bag_multimap n64 frost (FrozenOrderedBagMultimap<u64, u64>) pointwise bag-multimap sum",
+        "control": "normal.ordered_bag_multimap.n64.std.sum",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE"
+        ]
+      },
+      {
+        "name": "normal.ordered_bag_multimap.n64.std.sum",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "bag-algebra",
+          "multimap-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_bag_multimap n64 std control (BTreeMap<u64, BTreeMap<u64, u64>>) pointwise nested map sum",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE"
+        ]
+      },
+      {
+        "name": "normal.ordered_bag_multimap.n64.frost.compose",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "bag-algebra",
+          "multimap-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_bag_multimap n64 frost (FrozenOrderedBagMultimap<u64, u64>) weighted relational composition [BAGREL-COMP]",
+        "control": "normal.ordered_bag_multimap.n64.std.compose",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE"
+        ]
+      },
+      {
+        "name": "normal.ordered_bag_multimap.n64.std.compose",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "bag-algebra",
+          "multimap-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_bag_multimap n64 std control (BTreeMap<u64, BTreeMap<u64, u64>>) weighted relational composition control",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE"
+        ]
+      },
+      {
+        "name": "normal.hash_bag_multimap.n64.frost.build",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "bag-algebra",
+          "multimap-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_bag_multimap n64 frost (FrozenHashBagMultimap<u64, u64>) build (setup and output drop outside timing)",
+        "control": "normal.hash_bag_multimap.n64.std.build",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE"
+        ]
+      },
+      {
+        "name": "normal.hash_bag_multimap.n64.std.build",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "bag-algebra",
+          "multimap-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_bag_multimap n64 std control (HashMap<u64, HashMap<u64, u64>>) build (setup and output drop outside timing)",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE"
+        ]
+      },
+      {
+        "name": "normal.hash_bag_multimap.n64.frost.freeze",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "bag-algebra",
+          "multimap-algebra",
+          "freeze-thaw"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_bag_multimap n64 frost (FrozenHashBagMultimap<u64, u64>) freeze from mutable partner (setup and drop outside timing)",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE",
+          "C-FREEZE-THAW-PARTNERS"
+        ]
+      },
+      {
+        "name": "normal.hash_bag_multimap.n64.frost.lookup.hit_0",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "bag-algebra",
+          "multimap-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_bag_multimap n64 frost (FrozenHashBagMultimap<u64, u64>) 256-query lookup batch at 0% hits",
+        "control": "normal.hash_bag_multimap.n64.std.lookup.hit_0",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE"
+        ]
+      },
+      {
+        "name": "normal.hash_bag_multimap.n64.std.lookup.hit_0",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "bag-algebra",
+          "multimap-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_bag_multimap n64 std control (HashMap<u64, HashMap<u64, u64>>) 256-query lookup batch at 0% hits",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE"
+        ]
+      },
+      {
+        "name": "normal.hash_bag_multimap.n64.frost.lookup.hit_50",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "bag-algebra",
+          "multimap-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_bag_multimap n64 frost (FrozenHashBagMultimap<u64, u64>) 256-query lookup batch at 50% hits",
+        "control": "normal.hash_bag_multimap.n64.std.lookup.hit_50",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE"
+        ]
+      },
+      {
+        "name": "normal.hash_bag_multimap.n64.std.lookup.hit_50",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "bag-algebra",
+          "multimap-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_bag_multimap n64 std control (HashMap<u64, HashMap<u64, u64>>) 256-query lookup batch at 50% hits",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE"
+        ]
+      },
+      {
+        "name": "normal.hash_bag_multimap.n64.frost.lookup.hit_100",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "bag-algebra",
+          "multimap-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_bag_multimap n64 frost (FrozenHashBagMultimap<u64, u64>) 256-query lookup batch at 100% hits",
+        "control": "normal.hash_bag_multimap.n64.std.lookup.hit_100",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE"
+        ]
+      },
+      {
+        "name": "normal.hash_bag_multimap.n64.std.lookup.hit_100",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "bag-algebra",
+          "multimap-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_bag_multimap n64 std control (HashMap<u64, HashMap<u64, u64>>) 256-query lookup batch at 100% hits",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE"
+        ]
+      },
+      {
+        "name": "normal.hash_bag_multimap.n64.frost.iter",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "bag-algebra",
+          "multimap-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_bag_multimap n64 frost (FrozenHashBagMultimap<u64, u64>) full fiber traversal",
+        "control": "normal.hash_bag_multimap.n64.std.iter",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE",
+          "C-ITERATOR-PROPERTIES"
+        ]
+      },
+      {
+        "name": "normal.hash_bag_multimap.n64.std.iter",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "bag-algebra",
+          "multimap-algebra",
+          "iterator",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_bag_multimap n64 std control (HashMap<u64, HashMap<u64, u64>>) full fiber traversal",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE",
+          "C-ITERATOR-PROPERTIES"
+        ]
+      },
+      {
+        "name": "normal.hash_bag_multimap.n64.frost.thaw",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "bag-algebra",
+          "multimap-algebra",
+          "freeze-thaw"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_bag_multimap n64 frost (FrozenHashBagMultimap<u64, u64>) thaw into mutable partner (setup and drop outside timing)",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE",
+          "C-FREEZE-THAW-PARTNERS"
+        ]
+      },
+      {
+        "name": "normal.hash_bag_multimap.n64.frost.sum",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "bag-algebra",
+          "multimap-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_bag_multimap n64 frost (FrozenHashBagMultimap<u64, u64>) pointwise bag-multimap sum",
+        "control": "normal.hash_bag_multimap.n64.std.sum",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE"
+        ]
+      },
+      {
+        "name": "normal.hash_bag_multimap.n64.std.sum",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "bag-algebra",
+          "multimap-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_bag_multimap n64 std control (HashMap<u64, HashMap<u64, u64>>) pointwise nested map sum",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE"
+        ]
+      },
+      {
+        "name": "normal.hash_bag_multimap.n64.frost.compose",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "bag-algebra",
+          "multimap-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_bag_multimap n64 frost (FrozenHashBagMultimap<u64, u64>) weighted relational composition [BAGREL-COMP]",
+        "control": "normal.hash_bag_multimap.n64.std.compose",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE"
+        ]
+      },
+      {
+        "name": "normal.hash_bag_multimap.n64.std.compose",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "bag-algebra",
+          "multimap-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_bag_multimap n64 std control (HashMap<u64, HashMap<u64, u64>>) weighted relational composition control",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE"
+        ]
+      },
+      {
+        "name": "normal.ordered_bag_multimap.n1024.frost.build",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "bag-algebra",
+          "multimap-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_bag_multimap n1024 frost (FrozenOrderedBagMultimap<u64, u64>) build (setup and output drop outside timing)",
+        "control": "normal.ordered_bag_multimap.n1024.std.build",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE"
+        ]
+      },
+      {
+        "name": "normal.ordered_bag_multimap.n1024.std.build",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "bag-algebra",
+          "multimap-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_bag_multimap n1024 std control (BTreeMap<u64, BTreeMap<u64, u64>>) build (setup and output drop outside timing)",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE"
+        ]
+      },
+      {
+        "name": "normal.ordered_bag_multimap.n1024.frost.freeze",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "bag-algebra",
+          "multimap-algebra",
+          "freeze-thaw"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_bag_multimap n1024 frost (FrozenOrderedBagMultimap<u64, u64>) freeze from mutable partner (setup and drop outside timing)",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE",
+          "C-FREEZE-THAW-PARTNERS"
+        ]
+      },
+      {
+        "name": "normal.ordered_bag_multimap.n1024.frost.lookup.hit_0",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "bag-algebra",
+          "multimap-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_bag_multimap n1024 frost (FrozenOrderedBagMultimap<u64, u64>) 256-query lookup batch at 0% hits",
+        "control": "normal.ordered_bag_multimap.n1024.std.lookup.hit_0",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE"
+        ]
+      },
+      {
+        "name": "normal.ordered_bag_multimap.n1024.std.lookup.hit_0",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "bag-algebra",
+          "multimap-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_bag_multimap n1024 std control (BTreeMap<u64, BTreeMap<u64, u64>>) 256-query lookup batch at 0% hits",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE"
+        ]
+      },
+      {
+        "name": "normal.ordered_bag_multimap.n1024.frost.lookup.hit_50",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "bag-algebra",
+          "multimap-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_bag_multimap n1024 frost (FrozenOrderedBagMultimap<u64, u64>) 256-query lookup batch at 50% hits",
+        "control": "normal.ordered_bag_multimap.n1024.std.lookup.hit_50",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE"
+        ]
+      },
+      {
+        "name": "normal.ordered_bag_multimap.n1024.std.lookup.hit_50",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "bag-algebra",
+          "multimap-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_bag_multimap n1024 std control (BTreeMap<u64, BTreeMap<u64, u64>>) 256-query lookup batch at 50% hits",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE"
+        ]
+      },
+      {
+        "name": "normal.ordered_bag_multimap.n1024.frost.lookup.hit_100",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "bag-algebra",
+          "multimap-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_bag_multimap n1024 frost (FrozenOrderedBagMultimap<u64, u64>) 256-query lookup batch at 100% hits",
+        "control": "normal.ordered_bag_multimap.n1024.std.lookup.hit_100",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE"
+        ]
+      },
+      {
+        "name": "normal.ordered_bag_multimap.n1024.std.lookup.hit_100",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "bag-algebra",
+          "multimap-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_bag_multimap n1024 std control (BTreeMap<u64, BTreeMap<u64, u64>>) 256-query lookup batch at 100% hits",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE"
+        ]
+      },
+      {
+        "name": "normal.ordered_bag_multimap.n1024.frost.iter",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "bag-algebra",
+          "multimap-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_bag_multimap n1024 frost (FrozenOrderedBagMultimap<u64, u64>) full fiber traversal",
+        "control": "normal.ordered_bag_multimap.n1024.std.iter",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE",
+          "C-ITERATOR-PROPERTIES"
+        ]
+      },
+      {
+        "name": "normal.ordered_bag_multimap.n1024.std.iter",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "bag-algebra",
+          "multimap-algebra",
+          "iterator",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_bag_multimap n1024 std control (BTreeMap<u64, BTreeMap<u64, u64>>) full fiber traversal",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE",
+          "C-ITERATOR-PROPERTIES"
+        ]
+      },
+      {
+        "name": "normal.ordered_bag_multimap.n1024.frost.thaw",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "bag-algebra",
+          "multimap-algebra",
+          "freeze-thaw"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_bag_multimap n1024 frost (FrozenOrderedBagMultimap<u64, u64>) thaw into mutable partner (setup and drop outside timing)",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE",
+          "C-FREEZE-THAW-PARTNERS"
+        ]
+      },
+      {
+        "name": "normal.ordered_bag_multimap.n1024.frost.sum",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "bag-algebra",
+          "multimap-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_bag_multimap n1024 frost (FrozenOrderedBagMultimap<u64, u64>) pointwise bag-multimap sum",
+        "control": "normal.ordered_bag_multimap.n1024.std.sum",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE"
+        ]
+      },
+      {
+        "name": "normal.ordered_bag_multimap.n1024.std.sum",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "bag-algebra",
+          "multimap-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_bag_multimap n1024 std control (BTreeMap<u64, BTreeMap<u64, u64>>) pointwise nested map sum",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE"
+        ]
+      },
+      {
+        "name": "normal.ordered_bag_multimap.n1024.frost.compose",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "bag-algebra",
+          "multimap-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_bag_multimap n1024 frost (FrozenOrderedBagMultimap<u64, u64>) weighted relational composition [BAGREL-COMP]",
+        "control": "normal.ordered_bag_multimap.n1024.std.compose",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE"
+        ]
+      },
+      {
+        "name": "normal.ordered_bag_multimap.n1024.std.compose",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "bag-algebra",
+          "multimap-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_bag_multimap n1024 std control (BTreeMap<u64, BTreeMap<u64, u64>>) weighted relational composition control",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE"
+        ]
+      },
+      {
+        "name": "normal.hash_bag_multimap.n1024.frost.build",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "bag-algebra",
+          "multimap-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_bag_multimap n1024 frost (FrozenHashBagMultimap<u64, u64>) build (setup and output drop outside timing)",
+        "control": "normal.hash_bag_multimap.n1024.std.build",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE"
+        ]
+      },
+      {
+        "name": "normal.hash_bag_multimap.n1024.std.build",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "bag-algebra",
+          "multimap-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_bag_multimap n1024 std control (HashMap<u64, HashMap<u64, u64>>) build (setup and output drop outside timing)",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE"
+        ]
+      },
+      {
+        "name": "normal.hash_bag_multimap.n1024.frost.freeze",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "bag-algebra",
+          "multimap-algebra",
+          "freeze-thaw"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_bag_multimap n1024 frost (FrozenHashBagMultimap<u64, u64>) freeze from mutable partner (setup and drop outside timing)",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE",
+          "C-FREEZE-THAW-PARTNERS"
+        ]
+      },
+      {
+        "name": "normal.hash_bag_multimap.n1024.frost.lookup.hit_0",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "bag-algebra",
+          "multimap-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_bag_multimap n1024 frost (FrozenHashBagMultimap<u64, u64>) 256-query lookup batch at 0% hits",
+        "control": "normal.hash_bag_multimap.n1024.std.lookup.hit_0",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE"
+        ]
+      },
+      {
+        "name": "normal.hash_bag_multimap.n1024.std.lookup.hit_0",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "bag-algebra",
+          "multimap-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_bag_multimap n1024 std control (HashMap<u64, HashMap<u64, u64>>) 256-query lookup batch at 0% hits",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE"
+        ]
+      },
+      {
+        "name": "normal.hash_bag_multimap.n1024.frost.lookup.hit_50",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "bag-algebra",
+          "multimap-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_bag_multimap n1024 frost (FrozenHashBagMultimap<u64, u64>) 256-query lookup batch at 50% hits",
+        "control": "normal.hash_bag_multimap.n1024.std.lookup.hit_50",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE"
+        ]
+      },
+      {
+        "name": "normal.hash_bag_multimap.n1024.std.lookup.hit_50",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "bag-algebra",
+          "multimap-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_bag_multimap n1024 std control (HashMap<u64, HashMap<u64, u64>>) 256-query lookup batch at 50% hits",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE"
+        ]
+      },
+      {
+        "name": "normal.hash_bag_multimap.n1024.frost.lookup.hit_100",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "bag-algebra",
+          "multimap-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_bag_multimap n1024 frost (FrozenHashBagMultimap<u64, u64>) 256-query lookup batch at 100% hits",
+        "control": "normal.hash_bag_multimap.n1024.std.lookup.hit_100",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE"
+        ]
+      },
+      {
+        "name": "normal.hash_bag_multimap.n1024.std.lookup.hit_100",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "bag-algebra",
+          "multimap-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_bag_multimap n1024 std control (HashMap<u64, HashMap<u64, u64>>) 256-query lookup batch at 100% hits",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE"
+        ]
+      },
+      {
+        "name": "normal.hash_bag_multimap.n1024.frost.iter",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "bag-algebra",
+          "multimap-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_bag_multimap n1024 frost (FrozenHashBagMultimap<u64, u64>) full fiber traversal",
+        "control": "normal.hash_bag_multimap.n1024.std.iter",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE",
+          "C-ITERATOR-PROPERTIES"
+        ]
+      },
+      {
+        "name": "normal.hash_bag_multimap.n1024.std.iter",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "bag-algebra",
+          "multimap-algebra",
+          "iterator",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_bag_multimap n1024 std control (HashMap<u64, HashMap<u64, u64>>) full fiber traversal",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE",
+          "C-ITERATOR-PROPERTIES"
+        ]
+      },
+      {
+        "name": "normal.hash_bag_multimap.n1024.frost.thaw",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "bag-algebra",
+          "multimap-algebra",
+          "freeze-thaw"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_bag_multimap n1024 frost (FrozenHashBagMultimap<u64, u64>) thaw into mutable partner (setup and drop outside timing)",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE",
+          "C-FREEZE-THAW-PARTNERS"
+        ]
+      },
+      {
+        "name": "normal.hash_bag_multimap.n1024.frost.sum",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "bag-algebra",
+          "multimap-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_bag_multimap n1024 frost (FrozenHashBagMultimap<u64, u64>) pointwise bag-multimap sum",
+        "control": "normal.hash_bag_multimap.n1024.std.sum",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE"
+        ]
+      },
+      {
+        "name": "normal.hash_bag_multimap.n1024.std.sum",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "bag-algebra",
+          "multimap-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_bag_multimap n1024 std control (HashMap<u64, HashMap<u64, u64>>) pointwise nested map sum",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE"
+        ]
+      },
+      {
+        "name": "normal.hash_bag_multimap.n1024.frost.compose",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "bag-algebra",
+          "multimap-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_bag_multimap n1024 frost (FrozenHashBagMultimap<u64, u64>) weighted relational composition [BAGREL-COMP]",
+        "control": "normal.hash_bag_multimap.n1024.std.compose",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE"
+        ]
+      },
+      {
+        "name": "normal.hash_bag_multimap.n1024.std.compose",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "bag-algebra",
+          "multimap-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_bag_multimap n1024 std control (HashMap<u64, HashMap<u64, u64>>) weighted relational composition control",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE"
+        ]
+      },
+      {
+        "name": "normal.ordered_bag_multimap.n4096.frost.build",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "bag-algebra",
+          "multimap-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_bag_multimap n4096 frost (FrozenOrderedBagMultimap<u64, u64>) build (setup and output drop outside timing)",
+        "control": "normal.ordered_bag_multimap.n4096.std.build",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE"
+        ]
+      },
+      {
+        "name": "normal.ordered_bag_multimap.n4096.std.build",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "bag-algebra",
+          "multimap-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_bag_multimap n4096 std control (BTreeMap<u64, BTreeMap<u64, u64>>) build (setup and output drop outside timing)",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE"
+        ]
+      },
+      {
+        "name": "normal.ordered_bag_multimap.n4096.frost.freeze",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "bag-algebra",
+          "multimap-algebra",
+          "freeze-thaw"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_bag_multimap n4096 frost (FrozenOrderedBagMultimap<u64, u64>) freeze from mutable partner (setup and drop outside timing)",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE",
+          "C-FREEZE-THAW-PARTNERS"
+        ]
+      },
+      {
+        "name": "normal.ordered_bag_multimap.n4096.frost.lookup.hit_0",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "bag-algebra",
+          "multimap-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_bag_multimap n4096 frost (FrozenOrderedBagMultimap<u64, u64>) 256-query lookup batch at 0% hits",
+        "control": "normal.ordered_bag_multimap.n4096.std.lookup.hit_0",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE"
+        ]
+      },
+      {
+        "name": "normal.ordered_bag_multimap.n4096.std.lookup.hit_0",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "bag-algebra",
+          "multimap-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_bag_multimap n4096 std control (BTreeMap<u64, BTreeMap<u64, u64>>) 256-query lookup batch at 0% hits",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE"
+        ]
+      },
+      {
+        "name": "normal.ordered_bag_multimap.n4096.frost.lookup.hit_50",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "bag-algebra",
+          "multimap-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_bag_multimap n4096 frost (FrozenOrderedBagMultimap<u64, u64>) 256-query lookup batch at 50% hits",
+        "control": "normal.ordered_bag_multimap.n4096.std.lookup.hit_50",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE"
+        ]
+      },
+      {
+        "name": "normal.ordered_bag_multimap.n4096.std.lookup.hit_50",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "bag-algebra",
+          "multimap-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_bag_multimap n4096 std control (BTreeMap<u64, BTreeMap<u64, u64>>) 256-query lookup batch at 50% hits",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE"
+        ]
+      },
+      {
+        "name": "normal.ordered_bag_multimap.n4096.frost.lookup.hit_100",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "bag-algebra",
+          "multimap-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_bag_multimap n4096 frost (FrozenOrderedBagMultimap<u64, u64>) 256-query lookup batch at 100% hits",
+        "control": "normal.ordered_bag_multimap.n4096.std.lookup.hit_100",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE"
+        ]
+      },
+      {
+        "name": "normal.ordered_bag_multimap.n4096.std.lookup.hit_100",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "bag-algebra",
+          "multimap-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_bag_multimap n4096 std control (BTreeMap<u64, BTreeMap<u64, u64>>) 256-query lookup batch at 100% hits",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE"
+        ]
+      },
+      {
+        "name": "normal.ordered_bag_multimap.n4096.frost.iter",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "bag-algebra",
+          "multimap-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_bag_multimap n4096 frost (FrozenOrderedBagMultimap<u64, u64>) full fiber traversal",
+        "control": "normal.ordered_bag_multimap.n4096.std.iter",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE",
+          "C-ITERATOR-PROPERTIES"
+        ]
+      },
+      {
+        "name": "normal.ordered_bag_multimap.n4096.std.iter",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "bag-algebra",
+          "multimap-algebra",
+          "iterator",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_bag_multimap n4096 std control (BTreeMap<u64, BTreeMap<u64, u64>>) full fiber traversal",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE",
+          "C-ITERATOR-PROPERTIES"
+        ]
+      },
+      {
+        "name": "normal.ordered_bag_multimap.n4096.frost.thaw",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "bag-algebra",
+          "multimap-algebra",
+          "freeze-thaw"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_bag_multimap n4096 frost (FrozenOrderedBagMultimap<u64, u64>) thaw into mutable partner (setup and drop outside timing)",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE",
+          "C-FREEZE-THAW-PARTNERS"
+        ]
+      },
+      {
+        "name": "normal.ordered_bag_multimap.n4096.frost.sum",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "bag-algebra",
+          "multimap-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_bag_multimap n4096 frost (FrozenOrderedBagMultimap<u64, u64>) pointwise bag-multimap sum",
+        "control": "normal.ordered_bag_multimap.n4096.std.sum",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE"
+        ]
+      },
+      {
+        "name": "normal.ordered_bag_multimap.n4096.std.sum",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "bag-algebra",
+          "multimap-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_bag_multimap n4096 std control (BTreeMap<u64, BTreeMap<u64, u64>>) pointwise nested map sum",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE"
+        ]
+      },
+      {
+        "name": "normal.ordered_bag_multimap.n4096.frost.compose",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "bag-algebra",
+          "multimap-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_bag_multimap n4096 frost (FrozenOrderedBagMultimap<u64, u64>) weighted relational composition [BAGREL-COMP]",
+        "control": "normal.ordered_bag_multimap.n4096.std.compose",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE"
+        ]
+      },
+      {
+        "name": "normal.ordered_bag_multimap.n4096.std.compose",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "bag-algebra",
+          "multimap-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_bag_multimap n4096 std control (BTreeMap<u64, BTreeMap<u64, u64>>) weighted relational composition control",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE"
+        ]
+      },
+      {
+        "name": "normal.hash_bag_multimap.n4096.frost.build",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "bag-algebra",
+          "multimap-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_bag_multimap n4096 frost (FrozenHashBagMultimap<u64, u64>) build (setup and output drop outside timing)",
+        "control": "normal.hash_bag_multimap.n4096.std.build",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE"
+        ]
+      },
+      {
+        "name": "normal.hash_bag_multimap.n4096.std.build",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "bag-algebra",
+          "multimap-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_bag_multimap n4096 std control (HashMap<u64, HashMap<u64, u64>>) build (setup and output drop outside timing)",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE"
+        ]
+      },
+      {
+        "name": "normal.hash_bag_multimap.n4096.frost.freeze",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "bag-algebra",
+          "multimap-algebra",
+          "freeze-thaw"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_bag_multimap n4096 frost (FrozenHashBagMultimap<u64, u64>) freeze from mutable partner (setup and drop outside timing)",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE",
+          "C-FREEZE-THAW-PARTNERS"
+        ]
+      },
+      {
+        "name": "normal.hash_bag_multimap.n4096.frost.lookup.hit_0",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "bag-algebra",
+          "multimap-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_bag_multimap n4096 frost (FrozenHashBagMultimap<u64, u64>) 256-query lookup batch at 0% hits",
+        "control": "normal.hash_bag_multimap.n4096.std.lookup.hit_0",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE"
+        ]
+      },
+      {
+        "name": "normal.hash_bag_multimap.n4096.std.lookup.hit_0",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "bag-algebra",
+          "multimap-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_bag_multimap n4096 std control (HashMap<u64, HashMap<u64, u64>>) 256-query lookup batch at 0% hits",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE"
+        ]
+      },
+      {
+        "name": "normal.hash_bag_multimap.n4096.frost.lookup.hit_50",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "bag-algebra",
+          "multimap-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_bag_multimap n4096 frost (FrozenHashBagMultimap<u64, u64>) 256-query lookup batch at 50% hits",
+        "control": "normal.hash_bag_multimap.n4096.std.lookup.hit_50",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE"
+        ]
+      },
+      {
+        "name": "normal.hash_bag_multimap.n4096.std.lookup.hit_50",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "bag-algebra",
+          "multimap-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_bag_multimap n4096 std control (HashMap<u64, HashMap<u64, u64>>) 256-query lookup batch at 50% hits",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE"
+        ]
+      },
+      {
+        "name": "normal.hash_bag_multimap.n4096.frost.lookup.hit_100",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "bag-algebra",
+          "multimap-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_bag_multimap n4096 frost (FrozenHashBagMultimap<u64, u64>) 256-query lookup batch at 100% hits",
+        "control": "normal.hash_bag_multimap.n4096.std.lookup.hit_100",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE"
+        ]
+      },
+      {
+        "name": "normal.hash_bag_multimap.n4096.std.lookup.hit_100",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "bag-algebra",
+          "multimap-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_bag_multimap n4096 std control (HashMap<u64, HashMap<u64, u64>>) 256-query lookup batch at 100% hits",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE"
+        ]
+      },
+      {
+        "name": "normal.hash_bag_multimap.n4096.frost.iter",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "bag-algebra",
+          "multimap-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_bag_multimap n4096 frost (FrozenHashBagMultimap<u64, u64>) full fiber traversal",
+        "control": "normal.hash_bag_multimap.n4096.std.iter",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE",
+          "C-ITERATOR-PROPERTIES"
+        ]
+      },
+      {
+        "name": "normal.hash_bag_multimap.n4096.std.iter",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "bag-algebra",
+          "multimap-algebra",
+          "iterator",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_bag_multimap n4096 std control (HashMap<u64, HashMap<u64, u64>>) full fiber traversal",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE",
+          "C-ITERATOR-PROPERTIES"
+        ]
+      },
+      {
+        "name": "normal.hash_bag_multimap.n4096.frost.thaw",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "bag-algebra",
+          "multimap-algebra",
+          "freeze-thaw"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_bag_multimap n4096 frost (FrozenHashBagMultimap<u64, u64>) thaw into mutable partner (setup and drop outside timing)",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE",
+          "C-FREEZE-THAW-PARTNERS"
+        ]
+      },
+      {
+        "name": "normal.hash_bag_multimap.n4096.frost.sum",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "bag-algebra",
+          "multimap-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_bag_multimap n4096 frost (FrozenHashBagMultimap<u64, u64>) pointwise bag-multimap sum",
+        "control": "normal.hash_bag_multimap.n4096.std.sum",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE"
+        ]
+      },
+      {
+        "name": "normal.hash_bag_multimap.n4096.std.sum",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "bag-algebra",
+          "multimap-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_bag_multimap n4096 std control (HashMap<u64, HashMap<u64, u64>>) pointwise nested map sum",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE"
+        ]
+      },
+      {
+        "name": "normal.hash_bag_multimap.n4096.frost.compose",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "bag-algebra",
+          "multimap-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_bag_multimap n4096 frost (FrozenHashBagMultimap<u64, u64>) weighted relational composition [BAGREL-COMP]",
+        "control": "normal.hash_bag_multimap.n4096.std.compose",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE"
+        ]
+      },
+      {
+        "name": "normal.hash_bag_multimap.n4096.std.compose",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "bag-algebra",
+          "multimap-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_bag_multimap n4096 std control (HashMap<u64, HashMap<u64, u64>>) weighted relational composition control",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/bag_multimaps.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-BAG-MULTIMAP-CLOSURE"
+        ]
+      }
+    ],
+    "benches/computed_sets.rs": [
+      {
+        "name": "normal.computed_sets.n64.overlay.apply_batch",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n64: DeltaOverlay::try_new applying a 16-event delta batch over borrowed FrozenOrderedSet<u64>",
+        "control": "normal.computed_sets.n64.std.apply_batch",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n64.frozen_clone.apply_batch",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n64: Full FrozenOrderedSet<u64> thaw/mutate/freeze rebuild baseline for a 16-event delta batch",
+        "control": "normal.computed_sets.n64.std.apply_batch",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n64.std.apply_batch",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n64: std::collections::BTreeSet<u64> clone and apply 16-event delta batch control",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n64.overlay.lookup.hit_50",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n64: DeltaOverlay<FrozenOrderedSet<u64>, u64> 256-query 50%-hit point membership batch",
+        "control": "normal.computed_sets.n64.std.lookup.hit_50",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n64.frozen_clone.lookup.hit_50",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n64: Rebuilt FrozenOrderedSet<u64> 256-query 50%-hit point membership batch",
+        "control": "normal.computed_sets.n64.std.lookup.hit_50",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n64.std.lookup.hit_50",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n64: std::collections::BTreeSet<u64> 256-query 50%-hit point membership control",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n64.overlay.iter",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n64: DeltaOverlay ascending ordered merge-join full traversal",
+        "control": "normal.computed_sets.n64.std.iter",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n64.frozen_clone.iter",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n64: Rebuilt FrozenOrderedSet<u64> ascending full traversal",
+        "control": "normal.computed_sets.n64.std.iter",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n64.std.iter",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n64: std::collections::BTreeSet<u64> ascending full traversal control",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n64.overlay_stacked.lookup.hit_50",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n64: Two-layer zero-copy stacked DeltaOverlay::try_overlay 256-query 50%-hit lookup batch",
+        "control": "normal.computed_sets.n64.std_stacked.lookup.hit_50",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n64.std_stacked.lookup.hit_50",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n64: std::collections::BTreeSet<u64> 256-query 50%-hit stacked delta control",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n64.overlay.compact",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n64: DeltaOverlay::compact_into_ordered_set linear ascending compaction into FrozenOrderedSet<u64>",
+        "control": "normal.computed_sets.n64.std.compact",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n64.std.compact",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n64: std::collections::BTreeSet<u64> clone and apply compaction control",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n64.known.disjoint_inter_count",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n64: KnownSetView O(1) proven-disjoint intersection try_count short-circuit",
+        "control": "normal.computed_sets.n64.std.disjoint_inter_count",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n64.view.disjoint_inter_count",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n64: Unannotated SetView disjoint intersection try_count scan",
+        "control": "normal.computed_sets.n64.std.disjoint_inter_count",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n64.std.disjoint_inter_count",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n64: std::collections::BTreeSet<u64> disjoint intersection count control",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n64.known.subset_diff_count",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n64: KnownSetView O(1) proven-subset difference try_count short-circuit",
+        "control": "normal.computed_sets.n64.std.subset_diff_count",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n64.view.subset_diff_count",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n64: Unannotated SetView subset difference try_count scan",
+        "control": "normal.computed_sets.n64.std.subset_diff_count",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n64.std.subset_diff_count",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n64: std::collections::BTreeSet<u64> subset difference count control",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n64.plan.rewrite_chain_contains",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n64: ComputedSetPlan REWRITE-* simplified ((A \u2229 D1) \u222a C) \\ D2 -> C 256-query membership batch",
+        "control": "normal.computed_sets.n64.std.rewrite_chain_contains",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n64.unopt.rewrite_chain_contains",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n64: Unoptimized ComputedSetPlan ((A \u2229 D1) \u222a C) \\ D2 256-query membership batch",
+        "control": "normal.computed_sets.n64.std.rewrite_chain_contains",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n64.std.rewrite_chain_contains",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n64: std::collections::BTreeSet<u64> ((A \u2229 D1) \u222a C) \\ D2 256-query membership control",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n4096.overlay.apply_batch",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n4096: DeltaOverlay::try_new applying a 16-event delta batch over borrowed FrozenOrderedSet<u64>",
+        "control": "normal.computed_sets.n4096.std.apply_batch",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n4096.frozen_clone.apply_batch",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n4096: Full FrozenOrderedSet<u64> thaw/mutate/freeze rebuild baseline for a 16-event delta batch",
+        "control": "normal.computed_sets.n4096.std.apply_batch",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n4096.std.apply_batch",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n4096: std::collections::BTreeSet<u64> clone and apply 16-event delta batch control",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n4096.overlay.lookup.hit_50",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n4096: DeltaOverlay<FrozenOrderedSet<u64>, u64> 256-query 50%-hit point membership batch",
+        "control": "normal.computed_sets.n4096.std.lookup.hit_50",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n4096.frozen_clone.lookup.hit_50",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n4096: Rebuilt FrozenOrderedSet<u64> 256-query 50%-hit point membership batch",
+        "control": "normal.computed_sets.n4096.std.lookup.hit_50",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n4096.std.lookup.hit_50",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n4096: std::collections::BTreeSet<u64> 256-query 50%-hit point membership control",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n4096.overlay.iter",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n4096: DeltaOverlay ascending ordered merge-join full traversal",
+        "control": "normal.computed_sets.n4096.std.iter",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n4096.frozen_clone.iter",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n4096: Rebuilt FrozenOrderedSet<u64> ascending full traversal",
+        "control": "normal.computed_sets.n4096.std.iter",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n4096.std.iter",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n4096: std::collections::BTreeSet<u64> ascending full traversal control",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n4096.overlay_stacked.lookup.hit_50",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n4096: Two-layer zero-copy stacked DeltaOverlay::try_overlay 256-query 50%-hit lookup batch",
+        "control": "normal.computed_sets.n4096.std_stacked.lookup.hit_50",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n4096.std_stacked.lookup.hit_50",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n4096: std::collections::BTreeSet<u64> 256-query 50%-hit stacked delta control",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n4096.overlay.compact",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n4096: DeltaOverlay::compact_into_ordered_set linear ascending compaction into FrozenOrderedSet<u64>",
+        "control": "normal.computed_sets.n4096.std.compact",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n4096.std.compact",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n4096: std::collections::BTreeSet<u64> clone and apply compaction control",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n4096.known.disjoint_inter_count",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n4096: KnownSetView O(1) proven-disjoint intersection try_count short-circuit",
+        "control": "normal.computed_sets.n4096.std.disjoint_inter_count",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n4096.view.disjoint_inter_count",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n4096: Unannotated SetView disjoint intersection try_count scan",
+        "control": "normal.computed_sets.n4096.std.disjoint_inter_count",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n4096.std.disjoint_inter_count",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n4096: std::collections::BTreeSet<u64> disjoint intersection count control",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n4096.known.subset_diff_count",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n4096: KnownSetView O(1) proven-subset difference try_count short-circuit",
+        "control": "normal.computed_sets.n4096.std.subset_diff_count",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n4096.view.subset_diff_count",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n4096: Unannotated SetView subset difference try_count scan",
+        "control": "normal.computed_sets.n4096.std.subset_diff_count",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n4096.std.subset_diff_count",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n4096: std::collections::BTreeSet<u64> subset difference count control",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n4096.plan.rewrite_chain_contains",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n4096: ComputedSetPlan REWRITE-* simplified ((A \u2229 D1) \u222a C) \\ D2 -> C 256-query membership batch",
+        "control": "normal.computed_sets.n4096.std.rewrite_chain_contains",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n4096.unopt.rewrite_chain_contains",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n4096: Unoptimized ComputedSetPlan ((A \u2229 D1) \u222a C) \\ D2 256-query membership batch",
+        "control": "normal.computed_sets.n4096.std.rewrite_chain_contains",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n4096.std.rewrite_chain_contains",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n4096: std::collections::BTreeSet<u64> ((A \u2229 D1) \u222a C) \\ D2 256-query membership control",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      }
+    ],
+    "benches/map_algebra.rs": [
+      {
+        "name": "normal.ordered_map_algebra.n64.frost.union_with",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "map-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_map_algebra n64 frost (FrozenOrderedMap<u64, u64>) collision-only union_with",
+        "control": "normal.ordered_map_algebra.n64.std.union_with",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.ordered_map_algebra.n64.std.union_with",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "map-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_map_algebra n64 std control (BTreeMap<u64, u64>) collision-only union_with",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.ordered_map_algebra.n64.frost.align_with",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "map-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_map_algebra n64 frost (FrozenOrderedMap<u64, u64>) three-way align_with with partial omission",
+        "control": "normal.ordered_map_algebra.n64.std.align_with",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.ordered_map_algebra.n64.std.align_with",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "map-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_map_algebra n64 std control (BTreeMap<u64, u64>) three-way align_with with partial omission",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.ordered_map_algebra.n64.frost.inner_join",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "map-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_map_algebra n64 frost (FrozenOrderedMap<u64, u64>) materialized inner_join",
+        "control": "normal.ordered_map_algebra.n64.std.inner_join",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.ordered_map_algebra.n64.std.inner_join",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "map-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_map_algebra n64 std control (BTreeMap<u64, u64>) materialized inner_join",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.ordered_map_algebra.n64.frost.left_join",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "map-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_map_algebra n64 frost (FrozenOrderedMap<u64, u64>) materialized left_join",
+        "control": "normal.ordered_map_algebra.n64.std.left_join",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.ordered_map_algebra.n64.std.left_join",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "map-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_map_algebra n64 std control (BTreeMap<u64, u64>) materialized left_join",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.ordered_map_algebra.n64.frost.full_join",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "map-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_map_algebra n64 frost (FrozenOrderedMap<u64, u64>) materialized full_join",
+        "control": "normal.ordered_map_algebra.n64.std.full_join",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.ordered_map_algebra.n64.std.full_join",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "map-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_map_algebra n64 std control (BTreeMap<u64, u64>) materialized full_join",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.ordered_map_algebra.n64.frost.view_inner_join",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "map-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_map_algebra n64 frost (FrozenOrderedMap<u64, u64>) lazy borrowed MapView inner_join traversal",
+        "control": "normal.ordered_map_algebra.n64.std.view_inner_join",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.ordered_map_algebra.n64.std.view_inner_join",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "map-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_map_algebra n64 std control (BTreeMap<u64, u64>) lazy borrowed MapView inner_join traversal",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.ordered_map_algebra.n64.frost.view_full_join",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "map-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_map_algebra n64 frost (FrozenOrderedMap<u64, u64>) lazy borrowed MapView full_join traversal",
+        "control": "normal.ordered_map_algebra.n64.std.view_full_join",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.ordered_map_algebra.n64.std.view_full_join",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "map-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_map_algebra n64 std control (BTreeMap<u64, u64>) lazy borrowed MapView full_join traversal",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.ordered_map_algebra.n4096.frost.union_with",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "map-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_map_algebra n4096 frost (FrozenOrderedMap<u64, u64>) collision-only union_with",
+        "control": "normal.ordered_map_algebra.n4096.std.union_with",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.ordered_map_algebra.n4096.std.union_with",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "map-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_map_algebra n4096 std control (BTreeMap<u64, u64>) collision-only union_with",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.ordered_map_algebra.n4096.frost.align_with",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "map-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_map_algebra n4096 frost (FrozenOrderedMap<u64, u64>) three-way align_with with partial omission",
+        "control": "normal.ordered_map_algebra.n4096.std.align_with",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.ordered_map_algebra.n4096.std.align_with",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "map-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_map_algebra n4096 std control (BTreeMap<u64, u64>) three-way align_with with partial omission",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.ordered_map_algebra.n4096.frost.inner_join",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "map-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_map_algebra n4096 frost (FrozenOrderedMap<u64, u64>) materialized inner_join",
+        "control": "normal.ordered_map_algebra.n4096.std.inner_join",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.ordered_map_algebra.n4096.std.inner_join",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "map-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_map_algebra n4096 std control (BTreeMap<u64, u64>) materialized inner_join",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.ordered_map_algebra.n4096.frost.left_join",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "map-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_map_algebra n4096 frost (FrozenOrderedMap<u64, u64>) materialized left_join",
+        "control": "normal.ordered_map_algebra.n4096.std.left_join",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.ordered_map_algebra.n4096.std.left_join",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "map-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_map_algebra n4096 std control (BTreeMap<u64, u64>) materialized left_join",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.ordered_map_algebra.n4096.frost.full_join",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "map-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_map_algebra n4096 frost (FrozenOrderedMap<u64, u64>) materialized full_join",
+        "control": "normal.ordered_map_algebra.n4096.std.full_join",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.ordered_map_algebra.n4096.std.full_join",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "map-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_map_algebra n4096 std control (BTreeMap<u64, u64>) materialized full_join",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.ordered_map_algebra.n4096.frost.view_inner_join",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "map-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_map_algebra n4096 frost (FrozenOrderedMap<u64, u64>) lazy borrowed MapView inner_join traversal",
+        "control": "normal.ordered_map_algebra.n4096.std.view_inner_join",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.ordered_map_algebra.n4096.std.view_inner_join",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "map-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_map_algebra n4096 std control (BTreeMap<u64, u64>) lazy borrowed MapView inner_join traversal",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.ordered_map_algebra.n4096.frost.view_full_join",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "map-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_map_algebra n4096 frost (FrozenOrderedMap<u64, u64>) lazy borrowed MapView full_join traversal",
+        "control": "normal.ordered_map_algebra.n4096.std.view_full_join",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.ordered_map_algebra.n4096.std.view_full_join",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "map-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family ordered_map_algebra n4096 std control (BTreeMap<u64, u64>) lazy borrowed MapView full_join traversal",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.hash_map_algebra.n64.frost.union_with",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "map-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_map_algebra n64 frost (FrozenHashMap<u64, u64>) collision-only union_with",
+        "control": "normal.hash_map_algebra.n64.std.union_with",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.hash_map_algebra.n64.std.union_with",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "map-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_map_algebra n64 std control (HashMap<u64, u64>) collision-only union_with",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.hash_map_algebra.n64.frost.align_with",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "map-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_map_algebra n64 frost (FrozenHashMap<u64, u64>) three-way align_with with partial omission",
+        "control": "normal.hash_map_algebra.n64.std.align_with",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.hash_map_algebra.n64.std.align_with",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "map-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_map_algebra n64 std control (HashMap<u64, u64>) three-way align_with with partial omission",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.hash_map_algebra.n64.frost.inner_join",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "map-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_map_algebra n64 frost (FrozenHashMap<u64, u64>) materialized inner_join",
+        "control": "normal.hash_map_algebra.n64.std.inner_join",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.hash_map_algebra.n64.std.inner_join",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "map-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_map_algebra n64 std control (HashMap<u64, u64>) materialized inner_join",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.hash_map_algebra.n64.frost.left_join",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "map-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_map_algebra n64 frost (FrozenHashMap<u64, u64>) materialized left_join",
+        "control": "normal.hash_map_algebra.n64.std.left_join",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.hash_map_algebra.n64.std.left_join",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "map-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_map_algebra n64 std control (HashMap<u64, u64>) materialized left_join",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.hash_map_algebra.n64.frost.full_join",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "map-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_map_algebra n64 frost (FrozenHashMap<u64, u64>) materialized full_join",
+        "control": "normal.hash_map_algebra.n64.std.full_join",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.hash_map_algebra.n64.std.full_join",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "map-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_map_algebra n64 std control (HashMap<u64, u64>) materialized full_join",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.hash_map_algebra.n4096.frost.union_with",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "map-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_map_algebra n4096 frost (FrozenHashMap<u64, u64>) collision-only union_with",
+        "control": "normal.hash_map_algebra.n4096.std.union_with",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.hash_map_algebra.n4096.std.union_with",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "map-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_map_algebra n4096 std control (HashMap<u64, u64>) collision-only union_with",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.hash_map_algebra.n4096.frost.align_with",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "map-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_map_algebra n4096 frost (FrozenHashMap<u64, u64>) three-way align_with with partial omission",
+        "control": "normal.hash_map_algebra.n4096.std.align_with",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.hash_map_algebra.n4096.std.align_with",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "map-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_map_algebra n4096 std control (HashMap<u64, u64>) three-way align_with with partial omission",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.hash_map_algebra.n4096.frost.inner_join",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "map-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_map_algebra n4096 frost (FrozenHashMap<u64, u64>) materialized inner_join",
+        "control": "normal.hash_map_algebra.n4096.std.inner_join",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.hash_map_algebra.n4096.std.inner_join",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "map-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_map_algebra n4096 std control (HashMap<u64, u64>) materialized inner_join",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.hash_map_algebra.n4096.frost.left_join",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "map-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_map_algebra n4096 frost (FrozenHashMap<u64, u64>) materialized left_join",
+        "control": "normal.hash_map_algebra.n4096.std.left_join",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.hash_map_algebra.n4096.std.left_join",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "map-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_map_algebra n4096 std control (HashMap<u64, u64>) materialized left_join",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.hash_map_algebra.n4096.frost.full_join",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "map-algebra"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_map_algebra n4096 frost (FrozenHashMap<u64, u64>) materialized full_join",
+        "control": "normal.hash_map_algebra.n4096.std.full_join",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      },
+      {
+        "name": "normal.hash_map_algebra.n4096.std.full_join",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "hash",
+          "map-algebra",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal family hash_map_algebra n4096 std control (HashMap<u64, u64>) materialized full_join",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/map_algebra.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-MAP-ALGEBRA"
+        ]
+      }
     ]
   }
 }

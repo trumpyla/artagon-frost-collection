@@ -625,9 +625,13 @@ fn is_control_segment(seg: &str) -> bool {
             | "native_roaring"
             | "raw_arc_swap_guard"
             | "raw_arc_swap_owned"
+            | "imbl_ord"
+            | "imbl_hash"
+            | "imbl_hash_rapid"
     ) || seg.starts_with("std_")
         || seg.starts_with("native_")
         || seg.starts_with("raw_")
+        || seg.ends_with("_control")
 }
 
 /// Deterministically derive a `frost-bench-tags/1` entry for one case name.
@@ -1524,5 +1528,28 @@ mod tests {
         assert_eq!(ctrl_tag.get("size"), Some(&Json::Int(4096)));
         assert_eq!(frost_tag.get("role"), Some(&Json::Str("frost".to_string())));
         assert_eq!(ctrl_tag.get("role"), Some(&Json::Str("control".to_string())));
+
+        // 5. Persistent imbl controls and *_control suffixes mirror runtime classifier.
+        for ctrl_case in [
+            "w2_backends.persistent_ord_map.n64.imbl_ord.lookup.hit_50",
+            "w2_backends.persistent_hash_map.n64.imbl_hash.lookup.hit_50",
+            "w2_backends.persistent_hash_map.n64.imbl_hash_rapid.lookup.hit_50",
+            "w2_backends.custom_control.n64.lookup",
+        ] {
+            let entry = derive_tag_entry("frost-adapters", ctrl_case);
+            assert_eq!(
+                entry.get("role"),
+                Some(&Json::Str("control".to_string())),
+                "{ctrl_case} must classify as control"
+            );
+        }
+        let rpds_entry = derive_tag_entry(
+            "frost-adapters",
+            "w2_backends.persistent_hash_map.n64.rpds_hash_rapid.lookup.hit_50",
+        );
+        assert_eq!(
+            rpds_entry.get("role"),
+            Some(&Json::Str("frost".to_string()))
+        );
     }
 }

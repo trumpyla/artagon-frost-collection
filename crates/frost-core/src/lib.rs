@@ -15,18 +15,25 @@ extern crate alloc;
 extern crate std;
 
 pub mod adapters;
+pub mod algebra;
 pub mod backend;
 mod backends;
 pub mod bag;
 pub mod bimap;
+pub mod computed;
 #[cfg(feature = "domain")]
 mod domain_impls;
 mod frozen;
+mod hash_primitives;
 pub mod iter;
+pub mod map_view;
 pub mod plan;
+pub mod policy;
 pub mod profile;
 pub mod read;
+pub mod seq_view;
 mod set_ops;
+pub mod set_view;
 pub mod write;
 
 pub use bag::BagCountOverflow;
@@ -81,6 +88,17 @@ pub mod __private {
     #[inline]
     pub fn frozen_backend<B: Eligible>(frozen: &Frozen<B>) -> &B {
         frozen.backend()
+    }
+
+    /// Deterministic `SipHash-1-3` and `SplitMix64` primitives shared across
+    /// workspace packages (available to `frost-filter`, `frost-mphf`, and future
+    /// sketch crates; `frost-filter` and `frost-mphf` keep their existing
+    /// crate-local hashers until explicitly migrated).
+    pub mod hash {
+        pub use crate::hash_primitives::{
+            SipHasher13, SipKey, attempt_seed, fast_range32, hash_key_64, hash_key_64_with_key,
+            hash_key_128, hash_key_128_with_key, mix64, reduce, splitmix64,
+        };
     }
 
     /// Sorted-slice kernels shared by `frost-stored` and `frost-integer`.

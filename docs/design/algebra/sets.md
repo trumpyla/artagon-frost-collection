@@ -173,9 +173,13 @@ MutableHashSet/FrozenHashSet. The profile aliases `FrozenSet<K, P>` and
 FrozenIntSet is a separate encoded owned profile, selected by `Encoded`; its
 algebra is eager. FrozenIntervalSet and IntervalSet are the interval profile,
 selected by `Intervals`; [intervals](intervals.md) states their laws and the
-bridge to FrozenIntSet. SetView and IntSetExpr remain proposals in their
-existing specifications. Existing ordered/hash binary methods keep their
-return types, ordering and representative rules.
+bridge to FrozenIntSet. `SetView`, `SetSource`, `SortedSetSource`,
+`PreparedSetExpr`, consuming set algebra (`into_union`, `into_intersection`,
+`into_difference`, `into_symmetric_difference`), and `IntSetExpr` landed in
+Wave W2 (`crates/frost-core/src/set_view.rs`, `crates/frost-stored/src/set_view.rs`,
+and `crates/frost-integer/src/expr/`, re-exported under `frost::set` and
+`frost::integer`, governed by `ADR-0022` and `ADR-0023`). Existing ordered/hash
+binary methods keep their return types, ordering and representative rules.
 
 Before optimization: check all finite membership pairs/triples, metadata keys,
 non-Clone/borrowed keys, hash collisions, domain mismatch including empty inputs,

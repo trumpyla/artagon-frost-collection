@@ -9,12 +9,12 @@
   "baseline_pin": "1a17dfc47de35f30a5050e8c41c6b0251c42bf8c",
   "baseline_instrumented_lines": 0,
   "catalog_summary": {
-    "total_cases": 118,
-    "curated": 118,
+    "total_cases": 131,
+    "curated": 131,
     "unreviewed": 0
   },
   "status_counts": {
-    "covered": 15,
+    "covered": 18,
     "partial": 1,
     "uncovered": 0,
     "waived": 0,
@@ -1191,6 +1191,186 @@
         }
       ],
       "gap": "Host integration tests verify feature-gated facade builds only; embedded target builds (make check-embedded), Miri (make miri), and Loom scheduler verification require their dedicated CI/maintainer gates.",
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-FACADE-017",
+      "item_path": "frost::{policy, algebra, set, seq, map, computed, family::{FrozenOrderedBagMultimap, MutableOrderedBagMultimap, FrozenHashBagMultimap, MutableHashBagMultimap}}",
+      "implementation_path": "crates/frost-collections/src/lib.rs",
+      "promise": "Facade explicitly re-exports Wave W2 core policy/algebra/set/seq/map/computed views without alloc and alloc overlays/plans/bag-multimap APIs with zero prelude churn.",
+      "category": "facade-w2-views-and-computed",
+      "contract_id": "C-FACADE-API-SURFACE",
+      "contract_source": "crates/frost-collections/src/lib.rs; CRATES.md",
+      "profile": "core-only / alloc / all-features",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-CONTRACTS_FACADE-014",
+          "package": "frost-collections",
+          "target": "tests/contracts_facade.rs",
+          "selector": "test:facade_w2_core_policy_algebra_set_map_views",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-collections/tests/contracts_facade.rs",
+          "oracle_and_bound": "Core-only frost::{policy, algebra, set, map} exports compile without alloc and match exact counts and aligned joins",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "verified via cargo test -p frost-collections --test contracts_facade (--no-default-features and --all-features)"
+        },
+        {
+          "case_id": "T-CONTRACTS_FACADE-015",
+          "package": "frost-collections",
+          "target": "tests/contracts_facade.rs",
+          "selector": "test:facade_w2_alloc_views_computed_and_bag_multimap",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-collections/tests/contracts_facade.rs",
+          "oracle_and_bound": "Facade frost::{set, seq, map, computed, family} exports match expected set/sequence/bag-multimap/computed/map outputs",
+          "features": [],
+          "cfg": "cfg (feature = \"alloc\")",
+          "run_receipt": "verified via cargo test -p frost-collections --test contracts_facade (--no-default-features and --all-features)"
+        },
+        {
+          "case_id": "T-CONTRACTS_FACADE-020",
+          "package": "frost-collections",
+          "target": "tests/contracts_facade.rs",
+          "selector": "test:facade_w2_core_seq_and_computed_exports",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-collections/tests/contracts_facade.rs",
+          "oracle_and_bound": "Core-only (--no-default-features) frost::seq, frost::computed::{Knowledge, SetFacts, PairRelation, KnownSetView, ContextBound, BoundedSymmetricDifference, BoundedUnboundedDifference, EmptySet, KnownExactIter}, and frost::set::SortedSetSource compile and pass without alloc",
+          "features": [],
+          "cfg": "none",
+          "run_receipt": "verified via cargo test -p frost-collections --no-default-features --test contracts_facade and profile-downstream"
+        },
+        {
+          "case_id": "T-CONTRACTS_FACADE-021",
+          "package": "frost-collections",
+          "target": "tests/contracts_facade.rs",
+          "selector": "test:facade_w2_alloc_complete_export_surface_probe",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-collections/tests/contracts_facade.rs",
+          "oracle_and_bound": "Complete alloc-profile facade import probe verifying DeltaOverlayUnorderedIter, DeltaOverlayIter, BoundedUnboundedDifference, BoundedSymmetricDifference, SeqViewMaterializeExt, SortedSetSource, IntoSet*, and ComputedSetPlan*",
+          "features": [],
+          "cfg": "cfg (feature = \"alloc\")",
+          "run_receipt": "verified via cargo test -p frost-collections --no-default-features --features alloc --test contracts_facade and profile-downstream"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-FACADE-018",
+      "item_path": "frost::{persistent, integer::IntSetExpr, interval::FrozenIntervalMap::align_with}",
+      "implementation_path": "crates/frost-collections/src/lib.rs",
+      "promise": "Facade exposes PersistentIntSet under persistent-int-set, IntSetExpr under int-set, and FrozenIntervalMap::align_with over frost::map::Aligned under interval independently.",
+      "category": "facade-w2-integer-and-interval",
+      "contract_id": "C-FACADE-API-SURFACE",
+      "contract_source": "crates/frost-collections/src/lib.rs; CRATES.md",
+      "profile": "persistent-int-set, int-set, interval, all-features",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-CONTRACTS_FACADE-016",
+          "package": "frost-collections",
+          "target": "tests/contracts_facade.rs",
+          "selector": "test:facade_w2_persistent_int_set_exports",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-collections/tests/contracts_facade.rs",
+          "oracle_and_bound": "Facade frost::persistent::PersistentIntSet preserves snapshot isolation across branching copy-on-write updates",
+          "features": [],
+          "cfg": "cfg (feature = \"persistent-int-set\")",
+          "run_receipt": "verified via cargo test -p frost-collections --test contracts_facade (isolated features and --all-features)"
+        },
+        {
+          "case_id": "T-CONTRACTS_FACADE-017",
+          "package": "frost-collections",
+          "target": "tests/contracts_facade.rs",
+          "selector": "test:facade_w2_int_set_expr_exports",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-collections/tests/contracts_facade.rs",
+          "oracle_and_bound": "Facade frost::integer::IntSetExpr intersection count and elements match exact set intersection",
+          "features": [],
+          "cfg": "cfg (feature = \"int-set\")",
+          "run_receipt": "verified via cargo test -p frost-collections --test contracts_facade (isolated features and --all-features)"
+        },
+        {
+          "case_id": "T-CONTRACTS_FACADE-018",
+          "package": "frost-collections",
+          "target": "tests/contracts_facade.rs",
+          "selector": "test:facade_w2_interval_align_with_exports",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-collections/tests/contracts_facade.rs",
+          "oracle_and_bound": "Facade FrozenIntervalMap::align_with aligns disjoint and overlapping ranges via frost::map::Aligned",
+          "features": [],
+          "cfg": "cfg (feature = \"interval\")",
+          "run_receipt": "verified via cargo test -p frost-collections --test contracts_facade (isolated features and --all-features)"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-FACADE-019",
+      "item_path": "frost::{adapters::{hashers, Rapid*, Fold*, Rpds*}, backend::rpds}",
+      "implementation_path": "crates/frost-collections/src/lib.rs",
+      "promise": "Facade forwards rapidhash-4, foldhash-0_2, and rpds-1 opt-in adapters cleanly while keeping rapidhash and foldhash dependencies private per ADR-0033 Rule A4.",
+      "category": "facade-w2-stored-backends",
+      "contract_id": "C-ADAPTERS-W2-BACKENDS",
+      "contract_source": "crates/frost-collections/src/lib.rs; docs/design/adr/0033-high-performance-external-crate-backends.md",
+      "profile": "rapidhash-4, foldhash-0_2, rpds-1, all-features",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-CONTRACTS_FACADE-019",
+          "package": "frost-collections",
+          "target": "tests/contracts_facade.rs",
+          "selector": "test:facade_w2_stored_backends_exports",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-collections/tests/contracts_facade.rs",
+          "oracle_and_bound": "Facade frost::adapters::{RapidBuildHasher, FoldBuildHasher, Rpds*} and frost::backend::rpds freeze and answer lookups accurately",
+          "features": [],
+          "cfg": "cfg (all (feature = \"rapidhash-4\" , feature = \"foldhash-0_2\" , feature = \"rpds-1\"))",
+          "run_receipt": "verified via cargo test -p frost-collections --test contracts_facade --all-features"
+        },
+        {
+          "case_id": "T-CONTRACTS_FACADE-022",
+          "package": "frost-collections",
+          "target": "tests/contracts_facade.rs",
+          "selector": "test:facade_w2_rapidhash_independent_feature_export",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-collections/tests/contracts_facade.rs",
+          "oracle_and_bound": "Independent rapidhash-4 facade import and determinism check with --no-default-features --features rapidhash-4",
+          "features": [],
+          "cfg": "cfg (feature = \"rapidhash-4\")",
+          "run_receipt": "verified via cargo test -p frost-collections --no-default-features --features rapidhash-4 --test contracts_facade"
+        },
+        {
+          "case_id": "T-CONTRACTS_FACADE-023",
+          "package": "frost-collections",
+          "target": "tests/contracts_facade.rs",
+          "selector": "test:facade_w2_foldhash_independent_feature_export",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-collections/tests/contracts_facade.rs",
+          "oracle_and_bound": "Independent foldhash-0_2 facade import and determinism check with --no-default-features --features foldhash-0_2",
+          "features": [],
+          "cfg": "cfg (feature = \"foldhash-0_2\")",
+          "run_receipt": "verified via cargo test -p frost-collections --no-default-features --features foldhash-0_2 --test contracts_facade"
+        },
+        {
+          "case_id": "T-CONTRACTS_FACADE-024",
+          "package": "frost-collections",
+          "target": "tests/contracts_facade.rs",
+          "selector": "test:facade_w2_rpds_independent_feature_export",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-collections/tests/contracts_facade.rs",
+          "oracle_and_bound": "Independent rpds-1 facade import and snapshot freeze check with --no-default-features --features rpds-1",
+          "features": [],
+          "cfg": "cfg (feature = \"rpds-1\")",
+          "run_receipt": "verified via cargo test -p frost-collections --no-default-features --features rpds-1 --test contracts_facade"
+        }
+      ],
+      "gap": null,
       "waiver": null
     }
   ]

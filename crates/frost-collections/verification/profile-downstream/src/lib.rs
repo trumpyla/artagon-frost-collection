@@ -1580,3 +1580,195 @@ mod __probe_e0277_forge_eligible {
     use super::LocalSnapshot;
     impl frost::Eligible for LocalSnapshot {} //^ TARGET(e0277_forge_eligible)
 }
+
+// --- 9. Wave W2 core-only views, alloc exports, and no_std hasher consumers -
+
+/// Exercises core-only (`no_std`, zero `alloc`) `frost::seq` and
+/// `frost::computed` exports from a facade-only downstream consumer.
+///
+/// ```
+/// assert_eq!(frost_profile_downstream::probe_core_w2_views(), 12);
+/// ```
+#[inline(never)]
+pub fn probe_core_w2_views() -> u32 {
+    use frost::computed::{
+        Completeness, ContextBound, EmptySet, Knowledge, PairRelation, SetFacts, empty_known_view,
+    };
+    use frost::seq::seq_view;
+
+    let left = [1_u32, 2, 3];
+    let right = [4_u32, 2];
+    let mut sum = 0_u32;
+    for &x in seq_view(&left).concat(seq_view(&right)).iter() {
+        sum += x;
+    }
+    let ek = empty_known_view::<u32>();
+    assert_eq!(ek.classify(&1), Knowledge::NonMember);
+    assert_eq!(ek.facts(), SetFacts::empty());
+    assert_eq!(
+        PairRelation::prove_from_ordered_sets(&EmptySet::<u32>::default(), &EmptySet::<u32>::default()),
+        PairRelation::Equal
+    );
+    let ctx = ContextBound::complete(1_u8, sum);
+    assert_eq!(ctx.get(&1_u8), Some((&sum, Completeness::Complete)));
+    sum
+}
+
+/// Exercises `frost::adapters::RapidBuildHasher` and `RapidQualityBuildHasher`
+/// from a `#![no_std]` facade-only downstream consumer (compiled on both
+/// `thumbv6m-none-eabi` and `thumbv7em-none-eabihf` in `make embedded`).
+#[cfg(feature = "rapidhash-4")]
+#[inline(never)]
+pub fn probe_rapidhash_no_std(seed: u64, x: u64) -> u64 {
+    use core::hash::BuildHasher;
+    use frost::adapters::{RapidBuildHasher, RapidQualityBuildHasher};
+
+    let fast = RapidBuildHasher::with_seed(seed);
+    let qual = RapidQualityBuildHasher::with_seed(seed);
+    fast.hash_one(x) ^ qual.hash_one(x)
+}
+
+/// Exercises `frost::adapters::FoldBuildHasher` and `FoldQualityBuildHasher`
+/// from a `#![no_std]` facade-only downstream consumer (compiled on
+/// `thumbv7em-none-eabihf` in `make embedded`).
+#[cfg(feature = "foldhash-0_2")]
+#[inline(never)]
+pub fn probe_foldhash_no_std(seed: u64, x: u64) -> u64 {
+    use core::hash::BuildHasher;
+    use frost::adapters::{FoldBuildHasher, FoldQualityBuildHasher};
+
+    let fast = FoldBuildHasher::with_seed(seed);
+    let qual = FoldQualityBuildHasher::with_seed(seed);
+    fast.hash_one(x) ^ qual.hash_one(x)
+}
+
+/// Exercises Wave W2 `alloc`-profile facade exports and negative `E0277`
+/// firewalls on `SortedSetSource` (`DeltaOverlay::iter`) and withheld
+/// `MapInsert`/`MapRemove` on `RpdsHashMap`/`RpdsOrdMap`.
+///
+/// Negative check: an `OrderedElements`-only custom source that does not
+/// implement `SortedSetSource` cannot call `DeltaOverlay::iter` (`E0277`):
+/// ```compile_fail,E0277
+/// # #[cfg(feature = "alloc")]
+/// # {
+/// extern crate alloc;
+/// use frost::computed::{DeltaOverlay, SetEvent};
+/// use frost::read::{ElementType, Elements, Len, OrderedElements, SetContains};
+/// use frost::set::SetSource;
+/// struct DescSet([u32; 2]);
+/// impl ElementType for DescSet { type Item = u32; }
+/// impl SetSource for DescSet {}
+/// impl Len for DescSet { fn len(&self) -> usize { 2 } }
+/// impl SetContains<u32> for DescSet { fn contains(&self, q: &u32) -> bool { self.0.contains(q) } }
+/// impl Elements for DescSet {
+///     type Iter<'a> = core::slice::Iter<'a, u32>;
+///     fn elements(&self) -> Self::Iter<'_> { self.0.iter() }
+/// }
+/// impl OrderedElements for DescSet {
+///     fn first_element(&self) -> Option<&u32> { Some(&self.0[1]) }
+///     fn last_element(&self) -> Option<&u32> { Some(&self.0[0]) }
+/// }
+/// let base = DescSet([2, 1]);
+/// let overlay = DeltaOverlay::try_new(&base, 0, [(1, SetEvent::Delete(1))]).unwrap();
+/// let _ = overlay.iter();
+/// # }
+/// # #[cfg(not(feature = "alloc"))]
+/// # {
+/// #     fn need_sorted<T: frost::set::SortedSetSource>() {}
+/// #     need_sorted::<u32>();
+/// # }
+/// ```
+///
+/// Negative check: `RpdsHashMap` deliberately withholds `MapInsert` (`E0277`):
+/// ```compile_fail,E0277
+/// # #[cfg(feature = "rpds-1")]
+/// # {
+/// use frost::adapters::RpdsHashMap;
+/// use frost::write::MapInsert;
+/// fn need_insert<M: MapInsert>() {}
+/// need_insert::<RpdsHashMap<u32, u32>>();
+/// # }
+/// # #[cfg(not(feature = "rpds-1"))]
+/// # {
+/// #     fn need_insert<M: frost::write::MapInsert>() {}
+/// #     need_insert::<u32>();
+/// # }
+/// ```
+///
+/// Negative check: `RpdsOrdMap` deliberately withholds `MapRemove` (`E0277`):
+/// ```compile_fail,E0277
+/// # #[cfg(feature = "rpds-1")]
+/// # {
+/// use frost::adapters::RpdsOrdMap;
+/// use frost::write::MapRemove;
+/// fn need_remove<M: MapRemove<u32>>() {}
+/// need_remove::<RpdsOrdMap<u32, u32>>();
+/// # }
+/// # #[cfg(not(feature = "rpds-1"))]
+/// # {
+/// #     fn need_remove<M: frost::write::MapRemove<u32>>() {}
+/// #     need_remove::<u32>();
+/// # }
+/// ```
+#[cfg(feature = "alloc")]
+pub fn probe_alloc_w2_exports() -> usize {
+    use frost::computed::{
+        BoundedSymmetricDifference, BoundedUnboundedDifference, ComputedPlanBuilder,
+        ComputedSetPlan, ComputedSetPlanIter, DeltaError, DeltaOverlay, DeltaOverlayIter,
+        DeltaOverlayUnorderedIter, EmptySet, ObservationProfile, PlanNodeId, REWRITE_CONTRACTS,
+        RewriteContract, RewriteReceipt, RewriteRule, SetEvent, SimplifiedView, SimplifiedViewIter,
+        simplify_difference, simplify_intersection, simplify_symmetric_difference, simplify_union,
+    };
+    use frost::family::FrozenOrderedSet;
+    use frost::seq::{SeqViewMaterializeExt, seq_view};
+    use frost::set::{
+        DEFAULT_MAX_LEAVES, DEFAULT_MAX_NODES, IntoSetDifference, IntoSetIntersection,
+        IntoSetSymmetricDifference, IntoSetUnion, NodeId, PrepareNode, PreparedExprError,
+        PreparedExprLimits, PreparedSetExpr, PreparedSetExprBuilder, PreparedSetExprIter,
+        SortedSetSource,
+    };
+
+    type EmptyLeaf = frost::set::Leaf<'static, EmptySet<u32>>;
+    fn assert_sorted<S: SortedSetSource>() {}
+    fn assert_prepare<'a, P: PrepareNode<'a, u32>>() {}
+    assert_sorted::<FrozenOrderedSet<u32>>();
+    assert_prepare::<frost::set::Leaf<'_, FrozenOrderedSet<u32>>>();
+
+    let s: FrozenOrderedSet<u32> = seq_view(&[2_u32, 1]).to_ordered_set();
+    let limits = PreparedExprLimits::new(DEFAULT_MAX_NODES, DEFAULT_MAX_LEAVES);
+    let mut pb = PreparedSetExprBuilder::<u32>::with_limits(limits);
+    let leaf: NodeId = pb.try_leaf(&s).expect("leaf");
+    let expr: PreparedSetExpr<'_, u32> = pb.try_build(&leaf).expect("build");
+    let set_iter: PreparedSetExprIter<'_, '_, u32> = expr.iter();
+
+    let overlay = DeltaOverlay::try_new(&s, 0, [(1, SetEvent::Insert(3))]).unwrap();
+    let iter: DeltaOverlayUnorderedIter<'_, FrozenOrderedSet<u32>, u32> = overlay.iter_unordered();
+
+    let _: Option<PreparedExprError> = None;
+    let _: Option<IntoSetUnion<u32>> = None;
+    let _: Option<IntoSetIntersection<u32>> = None;
+    let _: Option<IntoSetDifference<u32>> = None;
+    let _: Option<IntoSetSymmetricDifference<u32>> = None;
+    let _: Option<ComputedPlanBuilder<'_, u32>> = None;
+    let _: Option<ComputedSetPlan<'_, u32>> = None;
+    let _: Option<ComputedSetPlanIter<'_, '_, u32>> = None;
+    let _: Option<DeltaError> = None;
+    let _: Option<DeltaOverlayIter<'_, FrozenOrderedSet<u32>, u32>> = None;
+    let _: Option<ObservationProfile> = None;
+    let _: Option<PlanNodeId> = None;
+    let _: Option<RewriteContract> = None;
+    let _: Option<RewriteReceipt> = None;
+    let _: Option<RewriteRule> = None;
+    let _: Option<SimplifiedView<EmptyLeaf, EmptyLeaf, EmptyLeaf>> = None;
+    let _: Option<SimplifiedViewIter<'_, EmptyLeaf, EmptyLeaf, EmptyLeaf>> = None;
+    let _: Option<BoundedSymmetricDifference<EmptyLeaf, EmptyLeaf, EmptyLeaf, EmptyLeaf>> = None;
+    let _: Option<BoundedUnboundedDifference<EmptyLeaf, EmptyLeaf, EmptyLeaf>> = None;
+    let _ = (
+        REWRITE_CONTRACTS.len(),
+        simplify_union::<EmptyLeaf, EmptyLeaf>,
+        simplify_intersection::<EmptyLeaf, EmptyLeaf>,
+        simplify_difference::<EmptyLeaf, EmptyLeaf>,
+        simplify_symmetric_difference::<EmptyLeaf, EmptyLeaf>,
+    );
+    set_iter.count() + iter.count()
+}

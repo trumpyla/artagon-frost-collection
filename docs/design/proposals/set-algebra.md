@@ -1,19 +1,21 @@
 ---
 id: FROST-DOC-PROPOSAL-SET-ALGEBRA
 kind: proposal
-status: proposed
+status: active
 owner_crate: frost-stored
 superseded_by: null
-updated: 2026-12-07
+updated: 2026-12-11
 ---
 
 # Set algebra across all Frost set families
 
-Status: **design proposal, not an implemented API** (deferred `2026-12-07` under
-[ADR-0017](../adr/0017-pre-e2-proposal-scope-and-gat-map-join.md) to post-`E4`
-backlog epic `frost-6am`; `T21`/`T22` preserve non-blocking capability and
-Option A profile compatibility without implementing `SetView`, `SetSource`,
-`PreparedSetExpr`, or consuming set algebra). Review date: **2026-11-08,
+Status: **implemented in Wave W2** under amended
+[ADR-0022](../adr/0022-borrowed-views-and-frost-6am-workspace-placement.md)
+(`crates/frost-core/src/set_view.rs` for core `SetView`, `SetSource`,
+`SortedSetSource`, and `alloc`-gated `PreparedSetExpr`;
+`crates/frost-stored/src/set_view.rs` for consuming set algebra `into_union`,
+`into_intersection`, `into_difference`, `into_symmetric_difference`;
+re-exported at `frost::set`). Historical proposal review date: **2026-11-08,
 America/New_York**. Target remains **Rust 1.99.1, edition 2024**.
 
 This iteration broadens the scope from integer expressions to all supported set

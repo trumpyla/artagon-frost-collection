@@ -1,5 +1,91 @@
 # Changelog
 
+## Unreleased — Wave W2 algebra views, computed sets, persistent integer sets, and opt-in stored backends (`frost-6am`)
+
+### Breaking changes
+
+- **Renamed `FrozenIntervalMap::merge_with` to `FrozenIntervalMap::align_with` (`ADR-0008`, `ADR-0027`, Maintainer Decision `M2`):**
+  Replaced `FrozenIntervalMap::merge_with(&self, other, FnMut(Option<&T>, Option<&U>) -> Option<W>)`
+  with `FrozenIntervalMap::align_with(&self, other, FnMut(Aligned<&T, &U>) -> Option<W>)`
+  (plus fallible `try_align_with`) over shared `frost::map::Aligned<&T, &U>`.
+  Callbacks are no longer invoked on `(None, None)` gaps, and input payloads no
+  longer require `Clone` or `Eq`. Crate-private `lift_with` preserves gap
+  synthesis for `ProductSet::complement`. Zero `fn merge_with` declarations
+  remain under `crates/`.
+
+### Added
+
+- **Core policy, algebra, and internal hash seams (`frost::policy`, `frost::algebra`, `crates/frost-core/src/{policy,algebra,hash}.rs`):**
+  Added allocation-free `OptimizeFor`, `MemoryBudget`, `TargetFpr`,
+  `Eligibility`, `PolicyReason`, `Availability`, `Candidate`, and
+  `SelectionReceipt` / `SelectionExplain`; open algebraic traits (`Semigroup`,
+  `Monoid`, `Band`, `FibredSemigroup`, `FibredBand`, `LinearSketch`,
+  `ParamMismatch`) with canonical combinators (`Sum`, `CheckedSum`, `Min`,
+  `Max`, `BitOr`, `BitAnd`, `BitXor`, `First`, `Last`); and pure-core internal
+  `SipHash-1-3` / `SplitMix64` primitives.
+- **Borrowed set views, `PreparedSetExpr`, and consuming stored set algebra (`frost::set`, `crates/frost-core/src/set_view.rs`, `crates/frost-stored/src/set_view.rs`):**
+  Added zero-`alloc` `#![no_std]` `SetSource`, `view`, `SetView`, `CountBounds`,
+  `CountOverflow`, and (`alloc`) iterative arena `PreparedSetExpr` /
+  `PreparedSetExprBuilder`, plus zero-`Clone` consuming `into_union`,
+  `into_intersection`, `into_difference`, and `into_symmetric_difference` across
+  `FrozenOrderedSet` and `FrozenHashSet` (benchmarked in `set_views`).
+- **Borrowed sequence views, bag-fiber multimaps, and terminating closures (`frost::seq`, `crates/frost-core/src/seq_view.rs`, `crates/frost-stored/src/{seq_view.rs,family/bag_multimap.rs}`):**
+  Added `#![no_std]` zero-`alloc` `SeqSource`, `seq_view`, `empty_seq`, `SeqView`
+  (`Concat`, `Slice`, `Reverse`, `Zip`, `ZipExact`, `StableMerge`) in
+  `frost-core`, stored-family `SeqSource` impls and `SeqViewMaterializeExt` in
+  `frost-stored`, and ordered/hashed bag-fiber multimaps
+  (`FrozenOrderedBagMultimap`, `MutableOrderedBagMultimap`,
+  `FrozenHashBagMultimap`, `MutableHashBagMultimap`) with checked `u64`
+  multiplicities, `u128` wide totals, weighted composition, and admitted
+  terminating closures (benchmarked in `bag_multimaps`).
+- **Core borrowed map views and stored map algebra (`frost::map`, `crates/frost-core/src/map_view.rs`, `crates/frost-stored/src/map_algebra.rs`):**
+  Added zero-`alloc` `#![no_std]` `Aligned<L, R>`, `MapSource`, `map_view`,
+  `MapView`, and fused lazy iterators (`MapEntries`, `InnerJoin`, `LeftJoin`,
+  `FullJoin`, `KeyIntersection`, `KeyDifference`, `AlignWith`, `TryAlignWith`)
+  with independent probe lifetimes (`ValueRef` probe-side bounds supporting
+  `FrozenIntervalMap` and `BTreeMap`/`HashMap`) and `[MAP-REP]` left-key
+  representative retention; plus borrowed and zero-`Clone` consuming map
+  algebra (`merge_left`, `merge_right`, `union_with`, `union_with_partial`,
+  `try_union_with`, `try_union_with_partial`, `align_with`, `try_align_with`,
+  `inner_join`, `left_join`, `full_join`, `intersection_by_key`,
+  `difference_by_key`, and zero-drop `into_*` recovery) across
+  `FrozenOrderedMap` and `FrozenHashMap` (benchmarked in `map_algebra`).
+- **Computed-set execution substrate (`frost::computed`, core primitives in `crates/frost-core/src/computed.rs` + allocating overlays and plans in `crates/frost-stored/src/computed/`):**
+  Added `#![no_std]` zero-`alloc` strong Kleene `Knowledge`, `SetFacts`,
+  `PairRelation`, `KnownSetView`, and `ContextBound` / `Completeness`
+  (`[CTX-KEY]`), plus `alloc`-gated contiguous `[DELTA-REPLAY]` `DeltaOverlay` /
+  `SetEvent` / `DeltaError` (requiring `SortedSetSource` for ascending linear
+  merge and providing `compact_unordered_into_ordered_set` for general
+  enumerable bases) and closed static audited `REWRITE_CONTRACTS` (`20`
+  `REWRITE-SET-*` rules registered in `docs/design/algebra/catalog.json` under
+  `ObservationProfile`) with builder-bound `PlanNodeId` handles in iterative
+  `ComputedPlanBuilder` / `ComputedSetPlan` / `RewriteReceipt` (benchmarked in
+  `computed_sets`).
+- **Persistent integer sets (`frost::persistent`, feature `persistent-int-set`, `crates/frost-integer/src/persistent/`):**
+  Added structural-sharing B+ tree `PersistentIntSet` with `O(1)` root cloning,
+  copy-on-write point updates, canonical 16-bit chunks, transactional
+  `PersistentIntSetLimits`, and `FrozenIntSet` interop without pulling
+  `roaring` (benchmarked in `persistent_int_set`).
+- **Fused integer set expressions (`frost::integer::IntSetExpr`, feature `int-set`, `crates/frost-integer/src/expr/`):**
+  Added borrowed iterative `IntSetExpr`, `IntSetCardinalityBounds`, and
+  `IntSetExprIter` with cursor/windowed execution over `FrozenIntSet`
+  (benchmarked in `integer_expr`).
+- **`ADR-0033` opt-in stored backends (`rapidhash-4`, `foldhash-0_2`, `rpds-1`, `hashbrown =0.17.2`):**
+  Added `#![no_std]` zero-`alloc` private wrappers `Rapid{,Quality}{BuildHasher,Hasher}`
+  and `Fold{,Quality}{BuildHasher,Hasher}`, MIT `Sync` persistent adapters
+  `Rpds{HashMap,OrdMap,HashSet,OrdSet,Vector}` (`frost::backend::rpds`;
+  `MapInsert`/`MapRemove` deliberately withheld on map adapters to uphold Frost
+  ownership contracts), `deny.toml` feature bans for `rapidhash`/`foldhash`,
+  and `verification/backend-features.json` evaluation metadata (benchmarked in
+  `w2_backends`, with matched-hasher `rpds` vs `imbl` comparisons).
+- **Verification metadata and documentation:**
+  Added `7` curated Wave W2 benchmark targets (`445` cases -> `29` targets /
+  `6,261` cases total), expanded curated catalog coverage to `1,433` cases
+  across `67` contracts (`0` scaffolds), added explicit owner obligations across
+  `verification/crate-standards-validation/api-obligations/` (`155` obligations
+  total / `149` public-library obligations, `0` uncovered), and recorded Wave
+  W2 benchmark results and trade-offs in [docs/benchmarks.md](docs/benchmarks.md).
+
 ## Unreleased — Performance optimization wave (`frost-9fn`)
 
 - **Benchmark tagging, scaling sweeps, profiler filtering, BAAB lock, and offline visualization (`frost-9fn.9`):**

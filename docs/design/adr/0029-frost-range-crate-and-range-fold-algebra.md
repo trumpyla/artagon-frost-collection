@@ -4,7 +4,7 @@ kind: adr
 status: active
 owner_crate: workspace
 superseded_by: null
-updated: 2026-12-09
+updated: 2026-12-10
 ---
 
 # ADR-0029: Standalone `frost-range` crate and range-fold algebra
@@ -14,11 +14,12 @@ Decision date: 2026-12-09. Indexed in
 
 Ratifies Maintainer Decision `M1`: authorizes adding standalone Tier 2 package
 `crates/frost-range` (the 13th library package in `Layout F1a`, exposed as
-`frost::range` behind additive feature `range`) owning algebraic range-fold
-traits (`Semigroup`, `Monoid`, `Band`), `FrozenSegmentTree`,
+`frost::range` behind additive feature `range`) owning `FrozenSegmentTree`,
 `FrozenSparseTable`, dedicated `FrozenRmq`, `AdaptiveBandFold`,
-`RangeFoldPolicy`, and spike-gated `vers-vecs-1` RMQ acceleration. Workspace
-layout follows [CRATES.md](../../../CRATES.md) and
+`RangeFoldPolicy`, and spike-gated `vers-vecs-1` RMQ acceleration, and
+re-exporting the open algebraic traits (`Semigroup`, `Monoid`, `Band`) from
+Tier 1 `frost-core::algebra`. Workspace layout follows
+[CRATES.md](../../../CRATES.md) and
 [ADR-0015](0015-unified-option-a-profiles-layout-f1a-and-intervals.md).
 
 ## Context
@@ -29,9 +30,13 @@ layout follows [CRATES.md](../../../CRATES.md) and
   algebra traits outside Frost's core key-space collection traits.
 - `[verified]` Folding sequence positions differs fundamentally from
   `frost-interval` (key-space `IntervalKey` sets/maps) and `frost-stored`
-  (Option A collection profiles, which depend on Tier 0 `frost-buf`). Placing
-  `Semigroup`/`Monoid`/`Band` in Tier 1 `frost-core` would expand the core
-  surface for all consumers who never use range folds.
+  (Option A collection profiles, which depend on Tier 0 `frost-buf`).
+  However, both range-fold structures (`frost-range`) and mergeable
+  probabilistic sketches (`frost-sketch`) require shared open algebra traits
+  (`Semigroup`, `Monoid`, `Band`, `FibredSemigroup`, `FibredBand`,
+  `LinearSketch`). Defining those zero-`alloc`, unsealed traits in Tier 1
+  `frost-core::algebra` avoids any lateral Tier 2 dependency between
+  `frost-range` and `frost-sketch`.
 - `[verified]` A sparse table answers range `[l, r)` from two overlapping
   power-of-two blocks; without idempotence (`combine(x, x) == x`), non-idempotent
   operations such as sums silently double-count the overlap.
@@ -63,20 +68,28 @@ layout follows [CRATES.md](../../../CRATES.md) and
      non-glob `frost::range` module and `#[cfg(feature = "range")]` prelude
      block. Never enters bare `no_std`, `domain`, `alloc`, `default`, or
      `advanced`.
-2. **Open algebra traits and `E0277` idempotence firewall:**
-   - Define open, unsealed traits in `frost-range` (preserving Tier 1
-     `frost-core` minimalism and the `22`-trait seal inventory):
-     - `Semigroup` (`type Value: Clone; fn combine(&Self::Value, &Self::Value) -> Self::Value`, associative).
-     - `Monoid: Semigroup` (`fn identity() -> Self::Value`).
-     - **`Band: Semigroup`** (idempotent semigroup, `combine(a, a) == a`, with
+2. **Open algebra traits in Tier 1 `frost-core::algebra` and `E0277` idempotence firewall:**
+   - Define open, unsealed, pure-`core` algebraic traits in
+     `crates/frost-core/src/algebra.rs` (explicitly re-exported by
+     `frost::algebra` and re-exported by `frost-range`, preserving zero `alloc`,
+     zero `cfg`, zero Tier 2 lateral edges, and the `22`-trait seal inventory):
+     - `Semigroup` (`fn combine(&self, other: &Self) -> Self`, associative).
+     - `Monoid: Semigroup` (`fn identity() -> Self`).
+     - **`Band: Semigroup`** (idempotent semigroup, `a.combine(&a) == a`, with
        `#[diagnostic::on_unimplemented]` guiding non-idempotent callers to
-       `FrozenSegmentTree`). One name per concept (`Band`, no alias).
-   - Provide zero-overhead type wrappers: `Min<T: Ord + Clone>`,
-     `Max<T: Ord + Clone>`, unsigned `Gcd<T>`, `BitAnd<T>`, `BitOr<T>` (all
-     `Band`), `WrappingAdd<T>`, unsigned-only `SaturatingAdd<T>`, and
-     **unsigned-only `CheckedAdd<T>`** (all `Semigroup + Monoid`, `!Band`).
-     Omit bare `Add`, signed `Gcd`, signed `SaturatingAdd`, signed `CheckedAdd`,
-     and floating-point wrappers.
+       non-overlapping structures such as `FrozenSegmentTree`). One name per
+       concept (`Band`, no alias).
+     - `FibredSemigroup`, `FibredBand`, `LinearSketch`, and `ParamMismatch` for
+       runtime-parameterized mergeable sketches sharing Tier 1 algebra without
+       lateral Tier 2 edges.
+   - Provide zero-overhead canonical combinators in `frost-core::algebra`:
+     `Sum<T>` (wrapping addition), **unsigned-only `CheckedSum<T>`** (absorbing
+     overflow `None`), `Min<T: Ord + Clone>`, `Max<T: Ord + Clone>`, `BitOr<T>`,
+     `BitAnd<T>`, `BitXor<T>`, `First<T>`, `Last<T>`, and lifted `Option<S>`.
+     `frost-range` re-exports these traits/combinators and may add range-specific
+     unsigned helpers (`Gcd<T>`, `SaturatingAdd<T>`). Omit bare `Add`, signed
+     `Gcd`, signed `SaturatingAdd`, signed `CheckedSum`, and floating-point
+     wrappers.
    - Bind `S: Band` directly on `FrozenSparseTable<S: Band>` and
      `AdaptiveBandFold<B: Band>` struct definitions so non-idempotent operations
      fail with `E0277` at type mention.
@@ -115,7 +128,7 @@ layout follows [CRATES.md](../../../CRATES.md) and
 | Option | Summary | Reason not selected |
 | --- | --- | --- |
 | Place range folds in `frost-interval` | Add `range` feature to `frost-interval` | Mixes sequence-position algebra with key-space `IntervalKey` collections and pulls `frost-domain` unnecessarily |
-| Place `Semigroup`/`Monoid`/`Band` in `frost-core` | Expose algebraic fold traits in Tier 1 `frost-core` | Expands Tier 1 surface for every Frost consumer who does not opt into range folds |
+| Keep `Semigroup`/`Monoid`/`Band` exclusively in `frost-range` | Define algebraic fold traits in Tier 2 `frost-range` instead of Tier 1 `frost-core::algebra` | Forces Tier 2 mergeable-sketch packages (`frost-sketch`) to add a forbidden lateral Tier 2 dependency on `frost-range` (violating `Layout F1a`) or duplicate incompatible algebra traits; amended 2026-12-10 to define the shared pure-`core` algebra traits (`Semigroup`, `Monoid`, `Band`, `FibredSemigroup`, `FibredBand`, `LinearSketch`) in Tier 1 `frost-core::algebra` and re-export them from `frost-range` |
 | Allow signed `CheckedAdd` / `SaturatingAdd` | Implement checked and saturating addition for signed integers | Both violate associativity on signed overflow boundaries (`(100 + 100) + (-100) != 100 + (100 + (-100))`), breaking segment-tree fold laws |
 
 ## Consequences and verification

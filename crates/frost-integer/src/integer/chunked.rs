@@ -23,12 +23,9 @@ use core::marker::PhantomData;
 use core::ops::ControlFlow;
 
 use super::storage::{Operation, Word};
+use crate::layout::{ARRAY_MAX, LOW_BITS, SPAN, WORDS};
 use frost_core::__private::set_ops;
 
-const LOW_BITS: u32 = 16;
-const SPAN: u32 = 1 << LOW_BITS;
-const ARRAY_MAX: usize = 4096;
-const WORDS: usize = 1024;
 const INLINE_SCRATCH_CAP: usize = 256;
 
 /// Heap-initialize a boxed 1,024-word bitmap without placing an 8 KiB array on

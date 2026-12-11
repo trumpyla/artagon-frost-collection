@@ -252,6 +252,12 @@ if [[ $1 == tree ]]; then
         printf '2frost-domain v0.4.0 (/work/domain) [alloc]\n'
         printf '1frost-integer v0.4.0 (/work/int) [succinct]\n'
         ;;
+      persistent-int-set)
+        printf '0frost-collections v0.4.0 (/work/facade) [domain,persistent-int-set]\n'
+        printf '1frost-core v0.4.0 (/work/core) [alloc,domain]\n'
+        printf '2frost-domain v0.4.0 (/work/domain) [alloc]\n'
+        printf '1frost-integer v0.4.0 (/work/int) [persistent-int-set]\n'
+        ;;
       interval)
         printf '0frost-collections v0.4.0 (/work/facade) [domain,interval]\n'
         printf '1frost-core v0.4.0 (/work/core) [alloc,domain]\n'
@@ -336,6 +342,18 @@ if [[ $1 == tree ]]; then
         printf '2arrayvec v0.7.8 []\n'
         printf '2frost-core v0.4.0 (/work/core) []\n'
         ;;
+      rapidhash-4)
+        printf '0frost-collections v0.4.0 (/work/facade) [rapidhash-4]\n'
+        printf '1frost-adapters v0.4.0 (/work/adapters) [rapidhash-4]\n'
+        printf '2rapidhash v4.4.0 []\n'
+        printf '2frost-core v0.4.0 (/work/core) []\n'
+        ;;
+      foldhash-0_2)
+        printf '0frost-collections v0.4.0 (/work/facade) [foldhash-0_2]\n'
+        printf '1frost-adapters v0.4.0 (/work/adapters) [foldhash-0_2]\n'
+        printf '2foldhash v0.2.0 []\n'
+        printf '2frost-core v0.4.0 (/work/core) []\n'
+        ;;
       imbl-7)
         printf '0frost-collections v0.4.0 (/work/facade) [alloc,domain,imbl-7,std]\n'
         printf '1frost-concurrent v0.4.0 (/work/conc) []\n'
@@ -345,6 +363,16 @@ if [[ $1 == tree ]]; then
         printf '2frost-buf v0.4.0 (/work/buf) []\n'
         printf '1frost-adapters v0.4.0 (/work/adapters) [alloc,imbl-7,std]\n'
         printf '2imbl v7.0.2 []\n'
+        ;;
+      rpds-1)
+        printf '0frost-collections v0.4.0 (/work/facade) [alloc,domain,rpds-1,std]\n'
+        printf '1frost-concurrent v0.4.0 (/work/conc) []\n'
+        printf '2frost-core v0.4.0 (/work/core) [alloc,domain,std]\n'
+        printf '3frost-domain v0.4.0 (/work/domain) [alloc,std]\n'
+        printf '1frost-stored v0.4.0 (/work/stored) [std]\n'
+        printf '2frost-buf v0.4.0 (/work/buf) []\n'
+        printf '1frost-adapters v0.4.0 (/work/adapters) [alloc,rpds-1,std]\n'
+        printf '2rpds v1.2.1 [std]\n'
         ;;
       fst-0_4)
         printf '0frost-collections v0.4.0 (/work/facade) [alloc,domain,fst-0_4,std]\n'
@@ -423,6 +451,11 @@ if [[ $1 == tree ]]; then
         ;;
       integer-succinct)
         printf '0frost-integer v0.4.0 (/work/int) [succinct]\n'
+        printf '1frost-core v0.4.0 (/work/core) [alloc,domain]\n'
+        printf '2frost-domain v0.4.0 (/work/domain) [alloc]\n'
+        ;;
+      integer-persistent-int-set)
+        printf '0frost-integer v0.4.0 (/work/int) [persistent-int-set]\n'
         printf '1frost-core v0.4.0 (/work/core) [alloc,domain]\n'
         printf '2frost-domain v0.4.0 (/work/domain) [alloc]\n'
         ;;
@@ -864,12 +897,13 @@ SEEDS
 @test "feature isolation passes across all profiles when closures match roster" {
   run_make feature-isolation
   [ "$status" -eq 0 ]
-  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 36 ]
+  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 41 ]
   [[ "$(<"$FROST_TEST_LOG")" == *'CALL <metadata> <--format-version> <1> <--no-deps> <--locked>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<tree> <--color> <never> <-p> <frost-collections> <-e> <normal,no-proc-macro> <--prefix> <depth> <-f> <{p} [{f}]> <--locked> <--no-default-features>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<tree> <--color> <never> <-p> <frost-collections> <-e> <normal,no-proc-macro> <--prefix> <depth> <-f> <{p} [{f}]> <--locked>'$'\n'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <domain>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <succinct>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <persistent-int-set>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <interval>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <int-set,interval>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <lpm>'* ]]
@@ -883,7 +917,10 @@ SEEDS
   [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <jiff-0_2>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <time-0_3>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <arrayvec-0_7>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <rapidhash-4>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <foldhash-0_2>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <imbl-7>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <rpds-1>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <fst-0_4>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <roaring-0_12>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<--all-features>'* ]]
@@ -947,7 +984,7 @@ SEEDS
 @test "feature isolation disables cargo tree color under CARGO_TERM_COLOR=always" {
   CARGO_TERM_COLOR=always FROST_TEST_TREE_ANSI_IF_UNSUPPRESSED=1 run_make feature-isolation
   [ "$status" -eq 0 ]
-  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 36 ]
+  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 41 ]
   tree_lines=0
   while IFS= read -r call_line; do
     if [[ $call_line == *'<tree>'* ]]; then
@@ -955,7 +992,7 @@ SEEDS
       tree_lines=$((tree_lines + 1))
     fi
   done <"$FROST_TEST_LOG"
-  [ "$tree_lines" -eq 35 ]
+  [ "$tree_lines" -eq 40 ]
   FROST_TEST_TREE_INJECT_PROFILE=all \
     FROST_TEST_TREE_INJECT=$'1frost-core v0.4.0 (/work/core) [all] \033[2m(*)\033[0m' \
     run_make feature-isolation
@@ -1330,13 +1367,27 @@ STUB
 }
 
 @test "embedded builds both Cortex-M targets across core domain alloc integer interval exotic and temporal profiles" {
+  mkdir -p "$frost_fixture/scripts"
+  cat >"$frost_fixture/scripts/check-embedded-link.sh" <<'STUB'
+#!/usr/bin/env bash
+set -euo pipefail
+printf 'EMBEDDED_LINK <%s> <%s> <%s>\n' "$1" "$2" "$3" >>"$FROST_TEST_LOG"
+STUB
+  chmod +x "$frost_fixture/scripts/check-embedded-link.sh"
   run_make embedded
   [ "$status" -eq 0 ]
-  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 33 ]
+  [ "$(wc -l <"$FROST_TEST_LOG")" -eq 40 ]
   [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <domain> <--target> <thumbv6m-none-eabi>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <domain> <--target> <thumbv7em-none-eabihf>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <succinct> <--target> <thumbv6m-none-eabi>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <succinct> <--target> <thumbv7em-none-eabihf>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <persistent-int-set> <--target> <thumbv6m-none-eabi>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <persistent-int-set> <--target> <thumbv7em-none-eabihf>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <rapidhash-4> <--target> <thumbv6m-none-eabi>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <rapidhash-4> <--target> <thumbv7em-none-eabihf>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'EMBEDDED_LINK <thumbv6m-none-eabi> <rapidhash-4> <probe_rapidhash_no_std>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'EMBEDDED_LINK <thumbv7em-none-eabihf> <rapidhash-4> <probe_rapidhash_no_std>'* ]]
+  [[ "$(<"$FROST_TEST_LOG")" == *'EMBEDDED_LINK <thumbv7em-none-eabihf> <foldhash-0_2> <probe_foldhash_no_std>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <interval> <--target> <thumbv6m-none-eabi>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <interval> <--target> <thumbv7em-none-eabihf>'* ]]
   [[ "$(<"$FROST_TEST_LOG")" == *'<--features> <lpm> <--target> <thumbv6m-none-eabi>'* ]]

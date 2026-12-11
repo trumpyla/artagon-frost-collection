@@ -52708,6 +52708,2292 @@
           "scaling"
         ]
       }
+    ],
+    "benches/persistent_int_set.rs": [
+      {
+        "name": "persistent_int_set.c64.frost.clone",
+        "family": "persistent_int_set",
+        "crate": "frost-integer",
+        "op": "clone",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "integer",
+          "persistent_int_set"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c64.frozen_chunked.clone",
+        "family": "persistent_int_set",
+        "crate": "frost-integer",
+        "op": "clone",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "integer",
+          "persistent_int_set"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c64.btree.clone",
+        "family": "persistent_int_set",
+        "crate": "frost-integer",
+        "op": "clone",
+        "size": null,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "integer",
+          "persistent_int_set"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c64.frost.point_insert",
+        "family": "persistent_int_set",
+        "crate": "frost-integer",
+        "op": "point_insert",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "integer",
+          "persistent_int_set"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c64.frozen_chunked.point_insert",
+        "family": "persistent_int_set",
+        "crate": "frost-integer",
+        "op": "point_insert",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "integer",
+          "persistent_int_set"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c64.btree.point_insert",
+        "family": "persistent_int_set",
+        "crate": "frost-integer",
+        "op": "point_insert",
+        "size": null,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "integer",
+          "persistent_int_set"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c64.frost.point_remove",
+        "family": "persistent_int_set",
+        "crate": "frost-integer",
+        "op": "point_remove",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "integer",
+          "persistent_int_set"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c64.frozen_chunked.point_remove",
+        "family": "persistent_int_set",
+        "crate": "frost-integer",
+        "op": "point_remove",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "integer",
+          "persistent_int_set"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c64.btree.point_remove",
+        "family": "persistent_int_set",
+        "crate": "frost-integer",
+        "op": "point_remove",
+        "size": null,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "integer",
+          "persistent_int_set"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c64.frost.history_v32",
+        "family": "persistent_int_set",
+        "crate": "frost-integer",
+        "op": "history_v32",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "integer",
+          "persistent_int_set"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c64.frozen_chunked.history_v32",
+        "family": "persistent_int_set",
+        "crate": "frost-integer",
+        "op": "history_v32",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "integer",
+          "persistent_int_set"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c64.btree.history_v32",
+        "family": "persistent_int_set",
+        "crate": "frost-integer",
+        "op": "history_v32",
+        "size": null,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "integer",
+          "persistent_int_set"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.frost.clone",
+        "family": "persistent_int_set",
+        "crate": "frost-integer",
+        "op": "clone",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "integer",
+          "persistent_int_set"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.frozen_chunked.clone",
+        "family": "persistent_int_set",
+        "crate": "frost-integer",
+        "op": "clone",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "integer",
+          "persistent_int_set"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.btree.clone",
+        "family": "persistent_int_set",
+        "crate": "frost-integer",
+        "op": "clone",
+        "size": null,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "integer",
+          "persistent_int_set"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.frost.point_insert",
+        "family": "persistent_int_set",
+        "crate": "frost-integer",
+        "op": "point_insert",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "integer",
+          "persistent_int_set"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.frozen_chunked.point_insert",
+        "family": "persistent_int_set",
+        "crate": "frost-integer",
+        "op": "point_insert",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "integer",
+          "persistent_int_set"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.btree.point_insert",
+        "family": "persistent_int_set",
+        "crate": "frost-integer",
+        "op": "point_insert",
+        "size": null,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "integer",
+          "persistent_int_set"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.frost.point_remove",
+        "family": "persistent_int_set",
+        "crate": "frost-integer",
+        "op": "point_remove",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "integer",
+          "persistent_int_set"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.frozen_chunked.point_remove",
+        "family": "persistent_int_set",
+        "crate": "frost-integer",
+        "op": "point_remove",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "integer",
+          "persistent_int_set"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.btree.point_remove",
+        "family": "persistent_int_set",
+        "crate": "frost-integer",
+        "op": "point_remove",
+        "size": null,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "integer",
+          "persistent_int_set"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.frost.history_v32",
+        "family": "persistent_int_set",
+        "crate": "frost-integer",
+        "op": "history_v32",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "integer",
+          "persistent_int_set"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.frozen_chunked.history_v32",
+        "family": "persistent_int_set",
+        "crate": "frost-integer",
+        "op": "history_v32",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "integer",
+          "persistent_int_set"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.btree.history_v32",
+        "family": "persistent_int_set",
+        "crate": "frost-integer",
+        "op": "history_v32",
+        "size": null,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "integer",
+          "persistent_int_set"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c1024.frost.clone",
+        "family": "persistent_int_set",
+        "crate": "frost-integer",
+        "op": "clone",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "integer",
+          "persistent_int_set",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c1024.frozen_chunked.clone",
+        "family": "persistent_int_set",
+        "crate": "frost-integer",
+        "op": "clone",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "integer",
+          "persistent_int_set",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c1024.btree.clone",
+        "family": "persistent_int_set",
+        "crate": "frost-integer",
+        "op": "clone",
+        "size": 1024,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "integer",
+          "persistent_int_set",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c1024.frost.point_insert",
+        "family": "persistent_int_set",
+        "crate": "frost-integer",
+        "op": "point_insert",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "integer",
+          "persistent_int_set",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c1024.frozen_chunked.point_insert",
+        "family": "persistent_int_set",
+        "crate": "frost-integer",
+        "op": "point_insert",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "integer",
+          "persistent_int_set",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c1024.btree.point_insert",
+        "family": "persistent_int_set",
+        "crate": "frost-integer",
+        "op": "point_insert",
+        "size": 1024,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "integer",
+          "persistent_int_set",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c1024.frost.point_remove",
+        "family": "persistent_int_set",
+        "crate": "frost-integer",
+        "op": "point_remove",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "integer",
+          "persistent_int_set",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c1024.frozen_chunked.point_remove",
+        "family": "persistent_int_set",
+        "crate": "frost-integer",
+        "op": "point_remove",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "integer",
+          "persistent_int_set",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c1024.btree.point_remove",
+        "family": "persistent_int_set",
+        "crate": "frost-integer",
+        "op": "point_remove",
+        "size": 1024,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "integer",
+          "persistent_int_set",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c1024.frost.history_v32",
+        "family": "persistent_int_set",
+        "crate": "frost-integer",
+        "op": "history_v32",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "integer",
+          "persistent_int_set",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c1024.frozen_chunked.history_v32",
+        "family": "persistent_int_set",
+        "crate": "frost-integer",
+        "op": "history_v32",
+        "size": 1024,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "integer",
+          "persistent_int_set",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c1024.btree.history_v32",
+        "family": "persistent_int_set",
+        "crate": "frost-integer",
+        "op": "history_v32",
+        "size": 1024,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "integer",
+          "persistent_int_set",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.frost.lookup.hit_50",
+        "family": "persistent_int_set",
+        "crate": "frost-integer",
+        "op": "lookup",
+        "size": null,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "integer",
+          "persistent_int_set"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.frozen_chunked.lookup.hit_50",
+        "family": "persistent_int_set",
+        "crate": "frost-integer",
+        "op": "lookup",
+        "size": null,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "integer",
+          "persistent_int_set"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.btree.lookup.hit_50",
+        "family": "persistent_int_set",
+        "crate": "frost-integer",
+        "op": "lookup",
+        "size": null,
+        "role": "control",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "integer",
+          "persistent_int_set"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.frost.iter",
+        "family": "persistent_int_set",
+        "crate": "frost-integer",
+        "op": "iter",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "integer",
+          "persistent_int_set"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.frozen_chunked.iter",
+        "family": "persistent_int_set",
+        "crate": "frost-integer",
+        "op": "iter",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "integer",
+          "persistent_int_set"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.btree.iter",
+        "family": "persistent_int_set",
+        "crate": "frost-integer",
+        "op": "iter",
+        "size": null,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "integer",
+          "persistent_int_set"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.frost.union_disjoint",
+        "family": "persistent_int_set",
+        "crate": "frost-integer",
+        "op": "union_disjoint",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "integer",
+          "persistent_int_set"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.frozen_chunked.union_disjoint",
+        "family": "persistent_int_set",
+        "crate": "frost-integer",
+        "op": "union_disjoint",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "integer",
+          "persistent_int_set"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.btree.union_disjoint",
+        "family": "persistent_int_set",
+        "crate": "frost-integer",
+        "op": "union_disjoint",
+        "size": null,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "integer",
+          "persistent_int_set"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.frost.union_overlap",
+        "family": "persistent_int_set",
+        "crate": "frost-integer",
+        "op": "union_overlap",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "integer",
+          "persistent_int_set"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.frozen_chunked.union_overlap",
+        "family": "persistent_int_set",
+        "crate": "frost-integer",
+        "op": "union_overlap",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "integer",
+          "persistent_int_set"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.btree.union_overlap",
+        "family": "persistent_int_set",
+        "crate": "frost-integer",
+        "op": "union_overlap",
+        "size": null,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "integer",
+          "persistent_int_set"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.frost.intersection_overlap",
+        "family": "persistent_int_set",
+        "crate": "frost-integer",
+        "op": "intersection_overlap",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "integer",
+          "persistent_int_set"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.frozen_chunked.intersection_overlap",
+        "family": "persistent_int_set",
+        "crate": "frost-integer",
+        "op": "intersection_overlap",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "integer",
+          "persistent_int_set"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.btree.intersection_overlap",
+        "family": "persistent_int_set",
+        "crate": "frost-integer",
+        "op": "intersection_overlap",
+        "size": null,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "integer",
+          "persistent_int_set"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.frost.difference_overlap",
+        "family": "persistent_int_set",
+        "crate": "frost-integer",
+        "op": "difference_overlap",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "integer",
+          "persistent_int_set"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.frozen_chunked.difference_overlap",
+        "family": "persistent_int_set",
+        "crate": "frost-integer",
+        "op": "difference_overlap",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "integer",
+          "persistent_int_set"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.btree.difference_overlap",
+        "family": "persistent_int_set",
+        "crate": "frost-integer",
+        "op": "difference_overlap",
+        "size": null,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "integer",
+          "persistent_int_set"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.frost.build",
+        "family": "persistent_int_set",
+        "crate": "frost-integer",
+        "op": "build",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "integer",
+          "persistent_int_set"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.frozen_chunked.build",
+        "family": "persistent_int_set",
+        "crate": "frost-integer",
+        "op": "build",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "integer",
+          "persistent_int_set"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.btree.build",
+        "family": "persistent_int_set",
+        "crate": "frost-integer",
+        "op": "build",
+        "size": null,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "integer",
+          "persistent_int_set"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.frost.convert_from_frozen",
+        "family": "persistent_int_set",
+        "crate": "frost-integer",
+        "op": "convert_from_frozen",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "integer",
+          "persistent_int_set"
+        ]
+      },
+      {
+        "name": "persistent_int_set.c256.frost.convert_to_frozen",
+        "family": "persistent_int_set",
+        "crate": "frost-integer",
+        "op": "convert_to_frozen",
+        "size": null,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "integer",
+          "persistent_int_set"
+        ]
+      }
+    ],
+    "benches/integer_expr.rs": [
+      {
+        "name": "int_expr.dense_three_way.n4096.expr.count_wide",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "count_wide",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.dense_three_way.n4096.eager.count_wide",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "count_wide",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.dense_three_way.n4096.btree_set.count_wide",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "count_wide",
+        "size": 4096,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.dense_three_way.n4096.expr.first",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "first",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.dense_three_way.n4096.eager.first",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "first",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.dense_three_way.n4096.btree_set.first",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "first",
+        "size": 4096,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.dense_three_way.n4096.expr.window_take20",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "window_take20",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.dense_three_way.n4096.eager.window_take20",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "window_take20",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.dense_three_way.n4096.btree_set.window_take20",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "window_take20",
+        "size": 4096,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.dense_three_way.n4096.expr.materialize",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "materialize",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.dense_three_way.n4096.eager.materialize",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "materialize",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.dense_three_way.n4096.btree_set.materialize",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "materialize",
+        "size": 4096,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.skewed_and.n4096.expr.count_wide",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "count_wide",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.skewed_and.n4096.eager.count_wide",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "count_wide",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.skewed_and.n4096.btree_set.count_wide",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "count_wide",
+        "size": 4096,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.skewed_and.n4096.expr.first",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "first",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.skewed_and.n4096.eager.first",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "first",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.skewed_and.n4096.btree_set.first",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "first",
+        "size": 4096,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.skewed_and.n4096.expr.window_take20",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "window_take20",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.skewed_and.n4096.eager.window_take20",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "window_take20",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.skewed_and.n4096.btree_set.window_take20",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "window_take20",
+        "size": 4096,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.clustered_mixed.n4096.expr.count_wide",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "count_wide",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.clustered_mixed.n4096.eager.count_wide",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "count_wide",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.clustered_mixed.n4096.btree_set.count_wide",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "count_wide",
+        "size": 4096,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.clustered_mixed.n4096.expr.range_window",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "range_window",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.clustered_mixed.n4096.eager.range_window",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "range_window",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.clustered_mixed.n4096.btree_set.range_window",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "range_window",
+        "size": 4096,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.clustered_mixed.n4096.expr.materialize",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "materialize",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.clustered_mixed.n4096.eager.materialize",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "materialize",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.clustered_mixed.n4096.btree_set.materialize",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "materialize",
+        "size": 4096,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.sparse_leapfrog.n4096.expr.count_wide",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "count_wide",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.sparse_leapfrog.n4096.eager.count_wide",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "count_wide",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.sparse_leapfrog.n4096.btree_set.count_wide",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "count_wide",
+        "size": 4096,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.sparse_leapfrog.n4096.expr.first",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "first",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.sparse_leapfrog.n4096.eager.first",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "first",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.sparse_leapfrog.n4096.btree_set.first",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "first",
+        "size": 4096,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.sparse_leapfrog.n4096.expr.window_take20",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "window_take20",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.sparse_leapfrog.n4096.eager.window_take20",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "window_take20",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.sparse_leapfrog.n4096.btree_set.window_take20",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "window_take20",
+        "size": 4096,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.dense_three_way.n65536.expr.count_wide",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "count_wide",
+        "size": 65536,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.dense_three_way.n65536.eager.count_wide",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "count_wide",
+        "size": 65536,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.dense_three_way.n65536.btree_set.count_wide",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "count_wide",
+        "size": 65536,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.dense_three_way.n65536.expr.first",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "first",
+        "size": 65536,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.dense_three_way.n65536.eager.first",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "first",
+        "size": 65536,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.dense_three_way.n65536.btree_set.first",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "first",
+        "size": 65536,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.dense_three_way.n65536.expr.window_take20",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "window_take20",
+        "size": 65536,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.dense_three_way.n65536.eager.window_take20",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "window_take20",
+        "size": 65536,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.dense_three_way.n65536.btree_set.window_take20",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "window_take20",
+        "size": 65536,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.dense_three_way.n65536.expr.materialize",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "materialize",
+        "size": 65536,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.dense_three_way.n65536.eager.materialize",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "materialize",
+        "size": 65536,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.dense_three_way.n65536.btree_set.materialize",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "materialize",
+        "size": 65536,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.skewed_and.n65536.expr.count_wide",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "count_wide",
+        "size": 65536,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.skewed_and.n65536.eager.count_wide",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "count_wide",
+        "size": 65536,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.skewed_and.n65536.btree_set.count_wide",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "count_wide",
+        "size": 65536,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.skewed_and.n65536.expr.first",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "first",
+        "size": 65536,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.skewed_and.n65536.eager.first",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "first",
+        "size": 65536,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.skewed_and.n65536.btree_set.first",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "first",
+        "size": 65536,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.skewed_and.n65536.expr.window_take20",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "window_take20",
+        "size": 65536,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.skewed_and.n65536.eager.window_take20",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "window_take20",
+        "size": 65536,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.skewed_and.n65536.btree_set.window_take20",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "window_take20",
+        "size": 65536,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.clustered_mixed.n65536.expr.count_wide",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "count_wide",
+        "size": 65536,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.clustered_mixed.n65536.eager.count_wide",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "count_wide",
+        "size": 65536,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.clustered_mixed.n65536.btree_set.count_wide",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "count_wide",
+        "size": 65536,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.clustered_mixed.n65536.expr.range_window",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "range_window",
+        "size": 65536,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.clustered_mixed.n65536.eager.range_window",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "range_window",
+        "size": 65536,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.clustered_mixed.n65536.btree_set.range_window",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "range_window",
+        "size": 65536,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.clustered_mixed.n65536.expr.materialize",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "materialize",
+        "size": 65536,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.clustered_mixed.n65536.eager.materialize",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "materialize",
+        "size": 65536,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.clustered_mixed.n65536.btree_set.materialize",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "materialize",
+        "size": 65536,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.sparse_leapfrog.n65536.expr.count_wide",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "count_wide",
+        "size": 65536,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.sparse_leapfrog.n65536.eager.count_wide",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "count_wide",
+        "size": 65536,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.sparse_leapfrog.n65536.btree_set.count_wide",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "count_wide",
+        "size": 65536,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.sparse_leapfrog.n65536.expr.first",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "first",
+        "size": 65536,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.sparse_leapfrog.n65536.eager.first",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "first",
+        "size": 65536,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.sparse_leapfrog.n65536.btree_set.first",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "first",
+        "size": 65536,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.sparse_leapfrog.n65536.expr.window_take20",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "window_take20",
+        "size": 65536,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.sparse_leapfrog.n65536.eager.window_take20",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "window_take20",
+        "size": 65536,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      },
+      {
+        "name": "int_expr.sparse_leapfrog.n65536.btree_set.window_take20",
+        "family": "int_expr",
+        "crate": "frost-integer",
+        "op": "window_take20",
+        "size": 65536,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "int_expr",
+          "integer",
+          "pow2_scaling"
+        ]
+      }
     ]
   }
 }

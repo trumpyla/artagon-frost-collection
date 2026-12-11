@@ -195,6 +195,79 @@
         "ordered_search::candidate_ref_and_index",
         "ordered_search::rank_by"
       ]
+    },
+    {
+      "id": "C-STORED-SET-VIEWS",
+      "title": "Stored SetSource bindings, borrowed SetView, PreparedSetExpr, and consuming set algebra preserve SET-BOOLEAN, SET-REP, zero-Clone ownership, zero-copy fast paths, and hasher policies",
+      "source": "src/set_view.rs; docs/design/proposals/set-algebra.md; openspec/changes/extend-borrowed-views/proposal.md",
+      "obligations": [
+        "SetSource for FrozenOrderedSet, MutableOrderedSet, FrozenHashSet, and MutableHashSet",
+        "SetView and PreparedSetExpr BTreeSet truth-oracle parity and SET-REP provenance counterexamples",
+        "FrozenOrderedSet::into_{union,intersection,difference,symmetric_difference} and into_*_iter zero-Clone ownership, zero-copy fast paths, and unwind safety",
+        "MutableOrderedSet, FrozenHashSet, and MutableHashSet consuming set algebra with left-representative and hasher preservation"
+      ]
+    },
+    {
+      "id": "C-STORED-SEQ-VIEW",
+      "title": "Borrowed SeqView preserves positional order, duplicates, free-monoid concatenation [SEQ-MONOID], checked slicing, reversal, zip/zip_exact, and key-sorted stable merge [SEQ-EFFECT] without cloning",
+      "source": "docs/design/algebra/sequences.md; docs/design/adr/0022-borrowed-views-and-frost-6am-workspace-placement.md; src/seq_view.rs",
+      "obligations": [
+        "SeqSource",
+        "SeqView",
+        "seq_view",
+        "empty_seq",
+        "SliceOutOfBounds",
+        "Zip",
+        "ZipExact",
+        "StableMerge"
+      ]
+    },
+    {
+      "id": "C-STORED-BAG-MULTIMAP-CLOSURE",
+      "title": "Ordered and hashed bag-fiber multimaps enforce empty-fiber absence [MM-SUPPORT], checked u64 multiplicities with u128 wide totals, 0-drop rejection, left-representative retention, weighted composition [BAGREL-COMP], and admitted terminating closures [CLOSURE-STABLE]",
+      "source": "docs/design/algebra/multimaps.md; docs/design/adr/0025-bag-fiber-multimaps-and-weighted-closure.md; src/family/bag_multimap.rs",
+      "obligations": [
+        "FrozenOrderedBagMultimap",
+        "MutableOrderedBagMultimap",
+        "FrozenHashBagMultimap",
+        "MutableHashBagMultimap",
+        "BagFibers",
+        "ClosureError",
+        "ClosureStop",
+        "FrozenOrderedSetMultimap::transitive_closure"
+      ]
+    },
+    {
+      "id": "C-STORED-COMPUTED-SETS",
+      "title": "Computed-set substrate enforces strong Kleene [KNOW-BOUNDS] three-valued membership, O(1) SetFacts/PairRelation short-circuits, [CTX-KEY] context-bound results, contiguous [DELTA-REPLAY] overlays with stacking and compaction, and closed audited REWRITE-SET-* simplification preserving [SET-REP]",
+      "source": "docs/design/algebra/execution-and-computed-sets.md; docs/design/algebra/rewrite-contracts.md; docs/design/adr/0026-computed-set-substrate-and-non-authz-boundary.md; src/computed/mod.rs",
+      "obligations": [
+        "Knowledge",
+        "SetFacts",
+        "PairRelation",
+        "KnownSetView",
+        "ContextBound",
+        "Completeness",
+        "DeltaOverlay",
+        "SetEvent",
+        "DeltaError",
+        "REWRITE_CONTRACTS",
+        "RewriteRule",
+        "ObservationProfile",
+        "SimplifiedView",
+        "ComputedPlanBuilder",
+        "ComputedSetPlan"
+      ]
+    },
+    {
+      "id": "C-STORED-MAP-ALGEBRA",
+      "title": "Stored MapSource bindings, borrowed and consuming map algebra (merge, union_with, align_with, joins, key restrictions) preserve MAP-LIFT, MAP-REP left-key retention, hasher policies, and !Clone zero-drop error recovery",
+      "source": "src/map_algebra.rs; docs/design/algebra/maps.md; docs/design/adr/0027-stored-map-algebra-and-interval-align-with-rename.md; openspec/changes/stored-map-algebra/proposal.md",
+      "obligations": [
+        "MapSource for FrozenOrderedMap, MutableOrderedMap, AdaptiveOrderedMap, FrozenHashMap, MutableHashMap, AdaptiveFrozenHashMap, and AdaptiveHashMap",
+        "FrozenOrderedMap and FrozenHashMap merge_left, merge_right, union_with, union_with_partial, try_union_with, try_union_with_partial, align_with, try_align_with, inner_join, left_join, full_join, intersection_by_key, and difference_by_key",
+        "Consuming zero-Clone into_union_with, into_try_union_with, into_try_union_with_partial, into_align_with, into_try_align_with, into_inner_join, into_left_join, and into_full_join with zero-drop Rejected recovery"
+      ]
     }
   ],
   "targets": [
@@ -412,6 +485,54 @@
         "rayon-1",
         "arbitrary-1"
       ]
+    },
+    {
+      "path": "benches/set_views.rs",
+      "kind": "bench",
+      "features": [
+        "std"
+      ]
+    },
+    {
+      "path": "tests/contracts_set_views.rs",
+      "kind": "test",
+      "features": []
+    },
+    {
+      "path": "benches/bag_multimaps.rs",
+      "kind": "bench",
+      "features": [
+        "std"
+      ]
+    },
+    {
+      "path": "tests/contracts_seq_bag_multimap.rs",
+      "kind": "test",
+      "features": []
+    },
+    {
+      "path": "benches/computed_sets.rs",
+      "kind": "bench",
+      "features": [
+        "std"
+      ]
+    },
+    {
+      "path": "tests/contracts_computed_sets.rs",
+      "kind": "test",
+      "features": []
+    },
+    {
+      "path": "benches/map_algebra.rs",
+      "kind": "bench",
+      "features": [
+        "std"
+      ]
+    },
+    {
+      "path": "tests/contracts_map_algebra.rs",
+      "kind": "test",
+      "features": []
     }
   ],
   "cases": [
@@ -7830,6 +7951,925 @@
       "seed": "none",
       "target": "src/lib.rs",
       "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
+      "cost": "fast"
+    },
+    {
+      "id": "B-SET_VIEWS-001",
+      "file": "benches/set_views.rs",
+      "selector": "bench",
+      "status": "curated",
+      "tags": [
+        "benchmark",
+        "ordered",
+        "set-algebra",
+        "iterator",
+        "native-control"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "openspec/changes/extend-borrowed-views/proposal.md",
+      "kind": "benchmark",
+      "contracts": [
+        "C-STORED-SET-VIEWS",
+        "C-ORDERED-SET-ALGEBRA"
+      ],
+      "oracle": "std::collections::BTreeSet union, intersection, difference, symmetric_difference, and chain membership answers validated before timing",
+      "scenario": "Compare borrowed SetView, runtime PreparedSetExpr, and consuming FrozenOrderedSet::into_* algebra against std BTreeSet across N in {64, 4096}",
+      "seed": "fixed",
+      "cost": "timed",
+      "timing": "operation",
+      "control": "std::collections::BTreeSet",
+      "target": "benches/set_views.rs",
+      "cfg": "none"
+    },
+    {
+      "id": "T-CONTRACTS_SET_VIEWS-001",
+      "file": "tests/contracts_set_views.rs",
+      "selector": "test:consuming_hash_set_algebra_laws_hasher_preservation_and_drops",
+      "status": "curated",
+      "tags": [
+        "hash",
+        "set-algebra",
+        "ownership",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "src/set_view.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-STORED-SET-VIEWS"
+      ],
+      "oracle": "assert_frost_set_laws! against BTreeSet oracle, left-representative TaggedKey checks, non-Default hasher identity preservation, DropTracker exact counts, and PanicProbe unwind checks",
+      "scenario": "Verify FrozenHashSet and MutableHashSet consuming set algebra under collision-heavy and cross-hasher fixtures with non-Clone DropTracked keys and unwind safety",
+      "seed": "none",
+      "target": "tests/contracts_set_views.rs",
+      "cfg": "cfg (feature = \"std\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_SET_VIEWS-002",
+      "file": "tests/contracts_set_views.rs",
+      "selector": "test:consuming_ordered_set_algebra_laws_zero_copy_drops_and_unwind",
+      "status": "curated",
+      "tags": [
+        "ordered",
+        "set-algebra",
+        "iterator",
+        "ownership",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "src/set_view.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-STORED-SET-VIEWS"
+      ],
+      "oracle": "assert_frost_set_laws! and assert_frost_iter! against BTreeSet oracle, slice pointer-identity zero-copy checks, exact DropTracker counts across partial drops, and PanicProbe unwind checks",
+      "scenario": "Verify FrozenOrderedSet and MutableOrderedSet consuming algebra and into_*_iter lazy iterators preserve SET-BOOLEAN, SET-REP, zero-copy paths, drop counts, and unwind safety",
+      "seed": "none",
+      "target": "tests/contracts_set_views.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_SET_VIEWS-003",
+      "file": "tests/contracts_set_views.rs",
+      "selector": "test:prepared_set_expr_laws_limits_deep_trees_and_errors",
+      "status": "curated",
+      "tags": [
+        "ordered",
+        "set-algebra",
+        "iterator",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "src/set_view.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-STORED-SET-VIEWS"
+      ],
+      "oracle": "assert_frost_set_laws! against BTreeSet oracle across heterogeneous leaves, 96-level iterative chains, CountBounds soundness, partial size_hint checks, and atomic PreparedExprError cap enforcement",
+      "scenario": "Verify PreparedSetExpr and PreparedSetExprBuilder Boolean laws, n-ary folds, deep heap-fallback evaluation, bounds shortcuts, and error isolation",
+      "seed": "none",
+      "target": "tests/contracts_set_views.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_SET_VIEWS-004",
+      "file": "tests/contracts_set_views.rs",
+      "selector": "test:set_view_and_prepared_representative_retention_provenance",
+      "status": "curated",
+      "tags": [
+        "ordered",
+        "set-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "src/set_view.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-STORED-SET-VIEWS"
+      ],
+      "oracle": "assert_frost_rep! over TaggedKey pairs plus exact representative provenance verification on (A\\B)\u222aC, (A\u25b3B)\u25b3C, A\u25b3(B\u25b3C), (A\u25b3B)\u25b3A, and (B\u2229A)\u222aA for both SetView and PreparedSetExpr",
+      "scenario": "Verify SET-REP left-representative retention and non-reassociable provenance counterexamples across SetView and PreparedSetExpr",
+      "seed": "none",
+      "target": "tests/contracts_set_views.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_SET_VIEWS-005",
+      "file": "tests/contracts_set_views.rs",
+      "selector": "test:set_view_laws_and_mixed_backend_differential_parity",
+      "status": "curated",
+      "tags": [
+        "ordered",
+        "hash",
+        "set-algebra",
+        "iterator",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "src/set_view.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-STORED-SET-VIEWS"
+      ],
+      "oracle": "assert_frost_set_laws! and direct BTreeSet truth-oracle parity over 0/1/2/3/17 boundaries, exhaustive small-universe pairs, nested mixed-backend expressions, and partial size_hint bounds",
+      "scenario": "Verify SetView Boolean algebra, mixed ordered/hash/native backend composition, repeated independent traversal, and CountBounds soundness",
+      "seed": "none",
+      "target": "tests/contracts_set_views.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_SET_VIEWS-006",
+      "file": "tests/contracts_set_views.rs",
+      "selector": "test:set_view_non_clone_zero_drop_nonstatic_and_minimal_key_bounds",
+      "status": "curated",
+      "tags": [
+        "ordered",
+        "hash",
+        "set-algebra",
+        "ownership",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "src/set_view.rs",
+      "kind": "ownership",
+      "contracts": [
+        "C-STORED-SET-VIEWS"
+      ],
+      "oracle": "Compile-pass minimal-bound checks (Ord-only, Hash-only, !Clone, !Default, non-static &str), DropTracker zero-drop invariant on borrowed views, and borrowed &str lookup across String sets",
+      "scenario": "Verify SetView and PreparedSetExpr impose no extraneous Clone/Default/Ord/Hash/'static bounds and cause zero element drops while borrowed",
+      "seed": "none",
+      "target": "tests/contracts_set_views.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "B-BAG_MULTIMAPS-001",
+      "file": "benches/bag_multimaps.rs",
+      "selector": "bench",
+      "status": "curated",
+      "kind": "benchmark",
+      "tags": [
+        "benchmark",
+        "ordered",
+        "hash",
+        "bag-algebra",
+        "multimap-algebra",
+        "freeze-thaw",
+        "iterator",
+        "native-control"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "docs/design/adr/0025-bag-fiber-multimaps-and-weighted-closure.md",
+      "contracts": [
+        "C-STORED-BAG-MULTIMAP-CLOSURE",
+        "C-FREEZE-THAW-PARTNERS",
+        "C-ITERATOR-PROPERTIES"
+      ],
+      "oracle": "std BTreeMap<u64, BTreeMap<u64, u64>> and HashMap<u64, HashMap<u64, u64>> exact counts, sums, and compositions validated outside timing loops",
+      "scenario": "Normal ordered and hash bag-fiber multimap build, freeze, lookup (0/50/100% hits), iter, thaw, pointwise sum, and weighted composition benchmarks with std controls",
+      "seed": "fixed",
+      "cost": "timed",
+      "timing": "operation",
+      "control": "std BTreeMap/HashMap nested count maps",
+      "target": "benches/bag_multimaps.rs",
+      "cfg": "none"
+    },
+    {
+      "id": "T-CONTRACTS_SEQ_BAG_MULTIMAP-001",
+      "file": "tests/contracts_seq_bag_multimap.rs",
+      "selector": "test:closure_admitted_forms_and_oracle_contracts",
+      "status": "curated",
+      "kind": "differential",
+      "tags": [
+        "ordered",
+        "bag-algebra",
+        "multimap-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "docs/design/adr/0025-bag-fiber-multimaps-and-weighted-closure.md",
+      "contracts": [
+        "C-STORED-BAG-MULTIMAP-CLOSURE"
+      ],
+      "oracle": "Independent iterative capped fixed-point expansion, Boolean transitive closure idempotence, and DAG path-sum oracle across 32 seeded graphs plus adversarial cycle and overflow cases",
+      "scenario": "Verify admitted terminating closure forms (Boolean transitive_closure, DAG try_closure_acyclic with cycle witness and overflow detection, budget-checked try_closure_checked, and Kleene closure_capped including cap=0, cap=1, and cap=u64::MAX on cycles)",
+      "seed": "fixed",
+      "cost": "fast",
+      "target": "tests/contracts_seq_bag_multimap.rs",
+      "cfg": "none"
+    },
+    {
+      "id": "T-CONTRACTS_SEQ_BAG_MULTIMAP-002",
+      "file": "tests/contracts_seq_bag_multimap.rs",
+      "selector": "test:hash_bag_multimap_contracts::hash_bag_multimap_algebra_composition_and_ordered_parity_contracts",
+      "status": "curated",
+      "kind": "differential",
+      "tags": [
+        "hash",
+        "bag-algebra",
+        "multimap-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "docs/design/adr/0025-bag-fiber-multimaps-and-weighted-closure.md",
+      "contracts": [
+        "C-STORED-BAG-MULTIMAP-CLOSURE"
+      ],
+      "oracle": "Exact differential parity between FrozenHashBagMultimap and FrozenOrderedBagMultimap across 32 seeded pairs for all 5 pointwise ops, try_compose, support, and overflow detection",
+      "scenario": "Verify hash bag-fiber multimap pointwise sum, max_union, intersection, difference (monus), absolute_difference, weighted composition, support relation interop, and u64/u128 overflow handling",
+      "seed": "fixed",
+      "cost": "fast",
+      "target": "tests/contracts_seq_bag_multimap.rs",
+      "cfg": "cfg (feature = \"std\")"
+    },
+    {
+      "id": "T-CONTRACTS_SEQ_BAG_MULTIMAP-003",
+      "file": "tests/contracts_seq_bag_multimap.rs",
+      "selector": "test:hash_bag_multimap_contracts::hash_bag_multimap_boundary_oracle_and_mutations_contracts",
+      "status": "curated",
+      "kind": "contract",
+      "tags": [
+        "hash",
+        "bag-algebra",
+        "multimap-algebra",
+        "freeze-thaw",
+        "iterator",
+        "snapshot",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "docs/design/adr/0025-bag-fiber-multimaps-and-weighted-closure.md",
+      "contracts": [
+        "C-STORED-BAG-MULTIMAP-CLOSURE",
+        "C-FREEZE-THAW-PARTNERS",
+        "C-STORED-BATCH-QUERIES"
+      ],
+      "oracle": "BTreeMap<K, BTreeMap<V, u64>> truth oracle across boundary sizes {0, 1, 2, 3, 17}, ConstantBuildHasher collisions, assert_frost_batch!, assert_frost_round_trip!, and assert_frost_value!",
+      "scenario": "Verify MutableHashBagMultimap and FrozenHashBagMultimap CRUD, zero-deletion [MM-SUPPORT], free-slot reuse, BatchMultimapSliceRef parity, freeze/thaw round-trips, SnapshotValue, and order-independent equality",
+      "seed": "none",
+      "cost": "fast",
+      "target": "tests/contracts_seq_bag_multimap.rs",
+      "cfg": "cfg (feature = \"std\")"
+    },
+    {
+      "id": "T-CONTRACTS_SEQ_BAG_MULTIMAP-004",
+      "file": "tests/contracts_seq_bag_multimap.rs",
+      "selector": "test:hash_bag_multimap_contracts::hash_bag_multimap_representatives_and_rejection_contracts",
+      "status": "curated",
+      "kind": "ownership",
+      "tags": [
+        "hash",
+        "bag-algebra",
+        "multimap-algebra",
+        "ownership",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "docs/design/adr/0025-bag-fiber-multimaps-and-weighted-closure.md",
+      "contracts": [
+        "C-STORED-BAG-MULTIMAP-CLOSURE",
+        "C-FIRST-KEY-LAST-VALUE"
+      ],
+      "oracle": "DropTracker 0-drop rejection recovery via assert_frost_rejected! on non-Clone DropTracked inputs and TaggedKey provenance retention",
+      "scenario": "Verify hash bag-fiber multimap preserves input intact with zero drops on multiplicity overflow in try_from_counts/try_add/try_insert and retains first/left key and value representatives",
+      "seed": "none",
+      "cost": "fast",
+      "target": "tests/contracts_seq_bag_multimap.rs",
+      "cfg": "cfg (feature = \"std\")"
+    },
+    {
+      "id": "T-CONTRACTS_SEQ_BAG_MULTIMAP-005",
+      "file": "tests/contracts_seq_bag_multimap.rs",
+      "selector": "test:ordered_bag_multimap_algebra_and_composition_oracle_contracts",
+      "status": "curated",
+      "kind": "differential",
+      "tags": [
+        "ordered",
+        "bag-algebra",
+        "multimap-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "docs/design/adr/0025-bag-fiber-multimaps-and-weighted-closure.md",
+      "contracts": [
+        "C-STORED-BAG-MULTIMAP-CLOSURE"
+      ],
+      "oracle": "BTreeMap<K, BTreeMap<V, u64>> pointwise and weighted double-sum composition oracle across 48 seeded instances plus algebraic law identities and overflow checks",
+      "scenario": "Verify FrozenOrderedBagMultimap try_sum, max_union, intersection, difference (monus), absolute_difference, try_compose associativity/distributivity, support MultimapSliceRef interop, and checked overflow refusal",
+      "seed": "fixed",
+      "cost": "fast",
+      "target": "tests/contracts_seq_bag_multimap.rs",
+      "cfg": "none"
+    },
+    {
+      "id": "T-CONTRACTS_SEQ_BAG_MULTIMAP-006",
+      "file": "tests/contracts_seq_bag_multimap.rs",
+      "selector": "test:ordered_bag_multimap_boundary_oracle_and_mutations_contracts",
+      "status": "curated",
+      "kind": "contract",
+      "tags": [
+        "ordered",
+        "bag-algebra",
+        "multimap-algebra",
+        "freeze-thaw",
+        "iterator",
+        "snapshot",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "docs/design/adr/0025-bag-fiber-multimaps-and-weighted-closure.md",
+      "contracts": [
+        "C-STORED-BAG-MULTIMAP-CLOSURE",
+        "C-FREEZE-THAW-PARTNERS",
+        "C-STORED-BATCH-QUERIES",
+        "C-ITERATOR-PROPERTIES"
+      ],
+      "oracle": "BTreeMap<K, BTreeMap<V, u64>> truth oracle across boundary sizes {0, 1, 2, 3, 17}, assert_frost_iter!, assert_frost_batch!, assert_frost_round_trip!, and assert_frost_value!",
+      "scenario": "Verify MutableOrderedBagMultimap and FrozenOrderedBagMultimap CRUD, zero-count omission [MM-SUPPORT], double-ended fiber iterators, BatchMultimapSliceRef parity, wide u128 totals exceeding u64::MAX, freeze/thaw round-trips, and SnapshotValue",
+      "seed": "none",
+      "cost": "fast",
+      "target": "tests/contracts_seq_bag_multimap.rs",
+      "cfg": "none"
+    },
+    {
+      "id": "T-CONTRACTS_SEQ_BAG_MULTIMAP-007",
+      "file": "tests/contracts_seq_bag_multimap.rs",
+      "selector": "test:ordered_bag_multimap_representatives_ownership_and_rejection_contracts",
+      "status": "curated",
+      "kind": "ownership",
+      "tags": [
+        "ordered",
+        "bag-algebra",
+        "multimap-algebra",
+        "ownership",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "docs/design/adr/0025-bag-fiber-multimaps-and-weighted-closure.md",
+      "contracts": [
+        "C-STORED-BAG-MULTIMAP-CLOSURE",
+        "C-FIRST-KEY-LAST-VALUE"
+      ],
+      "oracle": "DropTracker 0-drop rejection recovery via assert_frost_rejected! on non-Clone DropTracked inputs and assert_frost_rep! TaggedKey provenance verification",
+      "scenario": "Verify ordered bag-fiber multimap preserves input intact with zero drops on overflow in try_from_counts/try_add/try_insert, maintains exact drop counts across non-Clone freeze/thaw, and retains first/left representatives across build, algebra, and composition",
+      "seed": "none",
+      "cost": "fast",
+      "target": "tests/contracts_seq_bag_multimap.rs",
+      "cfg": "none"
+    },
+    {
+      "id": "T-CONTRACTS_SEQ_BAG_MULTIMAP-008",
+      "file": "tests/contracts_seq_bag_multimap.rs",
+      "selector": "test:seq_view_sources_monoid_slice_and_reverse_contracts",
+      "status": "curated",
+      "kind": "contract",
+      "tags": [
+        "vec",
+        "inline",
+        "list-algebra",
+        "iterator",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "docs/design/adr/0022-borrowed-views-and-frost-6am-workspace-placement.md",
+      "contracts": [
+        "C-STORED-SEQ-VIEW",
+        "C-ITERATOR-PROPERTIES"
+      ],
+      "oracle": "Positional Vec<T> model across boundary sizes {0, 1, 2, 3, 17}, all 10 built-in SeqSource types, assert_frost_iter!, and bag/set homomorphism checks",
+      "scenario": "Verify SeqView across slices, arrays, Vec, Box<[T]>, VecDeque, Frozen, FrozenVec, MutableVec, InlineFrozenVec, and InlineVec for [SEQ-MONOID] identity/associativity, reverse anti-homomorphism, validated nested try_slice bounds, and bag/set projection homomorphisms",
+      "seed": "none",
+      "cost": "fast",
+      "target": "tests/contracts_seq_bag_multimap.rs",
+      "cfg": "none"
+    },
+    {
+      "id": "T-CONTRACTS_SEQ_BAG_MULTIMAP-009",
+      "file": "tests/contracts_seq_bag_multimap.rs",
+      "selector": "test:seq_view_zip_stable_merge_non_clone_and_effect_contracts",
+      "status": "curated",
+      "kind": "contract",
+      "tags": [
+        "vec",
+        "inline",
+        "list-algebra",
+        "ownership",
+        "iterator",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "docs/design/adr/0022-borrowed-views-and-frost-6am-workspace-placement.md",
+      "contracts": [
+        "C-STORED-SEQ-VIEW",
+        "C-ITERATOR-PROPERTIES"
+      ],
+      "oracle": "TaggedKey tie-order model, Cell callback frequency probe [SEQ-EFFECT], DropTracker non-Clone conservation, and custom SeqSource boundary probes",
+      "scenario": "Verify SeqView zip misalignment counterexample, try_zip_exact LengthMismatch, left-biased key-sorted stable_merge_by_key callback count and early-exit laziness, non-Clone DropTracked preservation, and wide/dishonest SeqSource boundary handling",
+      "seed": "none",
+      "cost": "fast",
+      "target": "tests/contracts_seq_bag_multimap.rs",
+      "cfg": "none"
+    },
+    {
+      "id": "B-COMPUTED_SETS-001",
+      "file": "benches/computed_sets.rs",
+      "selector": "bench",
+      "status": "curated",
+      "kind": "benchmark",
+      "tags": [
+        "benchmark",
+        "ordered",
+        "set-algebra",
+        "iterator",
+        "native-control"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "openspec/changes/computed-set-substrate/proposal.md",
+      "contracts": [
+        "C-STORED-COMPUTED-SETS",
+        "C-STORED-SET-VIEWS"
+      ],
+      "oracle": "std::collections::BTreeSet fold replay, point membership, ascending scan, and set-expression cardinality answers validated before timing",
+      "scenario": "Compare DeltaOverlay batch apply, point lookup, ordered scan, stacked overlay lookup, and compaction plus KnownSetView/ComputedSetPlan REWRITE-* short-circuits against full FrozenOrderedSet clones, raw views/plans, and std BTreeSet across N in {64, 4096}",
+      "seed": "fixed",
+      "cost": "timed",
+      "timing": "operation",
+      "control": "std::collections::BTreeSet",
+      "target": "benches/computed_sets.rs",
+      "cfg": "none"
+    },
+    {
+      "id": "T-CONTRACTS_COMPUTED_SETS-001",
+      "file": "tests/contracts_computed_sets.rs",
+      "selector": "test:computed_plan_boundaries_deep_stack_and_errors_contracts",
+      "status": "curated",
+      "kind": "contract",
+      "tags": [
+        "ordered",
+        "set-algebra",
+        "iterator",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "docs/design/adr/0026-computed-set-substrate-and-non-authz-boundary.md",
+      "contracts": [
+        "C-STORED-COMPUTED-SETS",
+        "C-STORED-BATCH-QUERIES",
+        "C-ITERATOR-PROPERTIES"
+      ],
+      "oracle": "BTreeSet truth oracle across boundary sizes {0, 1, 2, 3, 17}, 40-deep iterative evaluation check, PreparedExprError limit/node checks, and borrowed str query domain parity",
+      "scenario": "Verify ComputedPlanBuilder and ComputedSetPlan across boundary sizes, deep >32-frame heap fallback evaluation, PreparedExprLimits and InvalidNode rejections, BatchContains parity, and DeltaOverlay str-query composition",
+      "seed": "none",
+      "cost": "fast",
+      "target": "tests/contracts_computed_sets.rs",
+      "cfg": "none"
+    },
+    {
+      "id": "T-CONTRACTS_COMPUTED_SETS-002",
+      "file": "tests/contracts_computed_sets.rs",
+      "selector": "test:computed_plan_every_rewrite_rule_oracle_contracts",
+      "status": "curated",
+      "kind": "differential",
+      "tags": [
+        "ordered",
+        "set-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "docs/design/algebra/rewrite-contracts.md",
+      "contracts": [
+        "C-STORED-COMPUTED-SETS"
+      ],
+      "oracle": "Exact differential parity between unoptimized ComputedSetPlan, optimized ComputedSetPlan, and BTreeSet oracle before and after every one of the 20 REWRITE-SET-* rules plus multi-step cascading plans",
+      "scenario": "Trigger and verify every single audited REWRITE-SET-* rule in RewriteReceipt (empty, idempotent, self, disjoint, subset, superset, left absorption, difference fusion, and membership-only rules) plus derived structural disjointness and containment",
+      "seed": "none",
+      "cost": "fast",
+      "target": "tests/contracts_computed_sets.rs",
+      "cfg": "none"
+    },
+    {
+      "id": "T-CONTRACTS_COMPUTED_SETS-003",
+      "file": "tests/contracts_computed_sets.rs",
+      "selector": "test:computed_plan_representative_retention_and_counterexamples_contracts",
+      "status": "curated",
+      "kind": "contract",
+      "tags": [
+        "ordered",
+        "set-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "docs/design/algebra/rewrite-contracts.md",
+      "contracts": [
+        "C-STORED-COMPUTED-SETS",
+        "C-FIRST-KEY-LAST-VALUE"
+      ],
+      "oracle": "TaggedKey (key, tag) provenance parity against unoptimized plans and explicit [SET-REP] counterexamples for right-biased absorption, subset-union, superset-intersection, and three-way XOR reassociation",
+      "scenario": "Verify RepresentativePreserving preserves exact stored representatives and refuses representative-changing rewrites ((B\u2229A)\u222aA, (B\u222aA)\u2229A, A\u222aB with A\u2286B, 3-way XOR reassociation) while MembershipOnly enables explicit membership-only simplifications",
+      "seed": "none",
+      "cost": "fast",
+      "target": "tests/contracts_computed_sets.rs",
+      "cfg": "none"
+    },
+    {
+      "id": "T-CONTRACTS_COMPUTED_SETS-004",
+      "file": "tests/contracts_computed_sets.rs",
+      "selector": "test:context_bound_and_completeness_contracts",
+      "status": "curated",
+      "kind": "contract",
+      "tags": [
+        "set-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "docs/design/algebra/execution-and-computed-sets.md",
+      "contracts": [
+        "C-STORED-COMPUTED-SETS"
+      ],
+      "oracle": "Exhaustive 3x3 Completeness meet lattice, multi-field CX-CTX-CACHE-KEY context mutation probe, and Cell callback guard verifying empty operands never skip context validation",
+      "scenario": "Verify ContextBound and Completeness enforce [CTX-KEY] exact context equality, never upgrade Incomplete or Conditional status across get/map/try_combine, and reject mismatched contexts before invoking combinator closures",
+      "seed": "none",
+      "cost": "fast",
+      "target": "tests/contracts_computed_sets.rs",
+      "cfg": "none"
+    },
+    {
+      "id": "T-CONTRACTS_COMPUTED_SETS-005",
+      "file": "tests/contracts_computed_sets.rs",
+      "selector": "test:delta_overlay_boundary_oracle_and_replay_contracts",
+      "status": "curated",
+      "kind": "differential",
+      "tags": [
+        "ordered",
+        "set-algebra",
+        "iterator",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "docs/design/algebra/execution-and-computed-sets.md",
+      "contracts": [
+        "C-STORED-COMPUTED-SETS",
+        "C-STORED-BATCH-QUERIES",
+        "C-ITERATOR-PROPERTIES"
+      ],
+      "oracle": "BTreeSet fold oracle across boundary sizes {0, 1, 2, 3, 17}, exhaustive 4-event replay over all 4 two-key bases with compaction at every intermediate cut, and assert_frost_iter! double-ended/fused check",
+      "scenario": "Verify DeltaOverlay insert/delete/re-insert/disjoint/empty/full-delete semantics, exact O(1) cardinality, double-ended ascending merge-join and unordered iterators, borrowed str queries, BatchContains, and [DELTA-REPLAY] compaction cuts",
+      "seed": "none",
+      "cost": "fast",
+      "target": "tests/contracts_computed_sets.rs",
+      "cfg": "none"
+    },
+    {
+      "id": "T-CONTRACTS_COMPUTED_SETS-006",
+      "file": "tests/contracts_computed_sets.rs",
+      "selector": "test:delta_overlay_errors_stacking_compaction_and_representatives_contracts",
+      "status": "curated",
+      "kind": "ownership",
+      "tags": [
+        "ordered",
+        "set-algebra",
+        "ownership",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "docs/design/adr/0026-computed-set-substrate-and-non-authz-boundary.md",
+      "contracts": [
+        "C-STORED-COMPUTED-SETS",
+        "C-FIRST-KEY-LAST-VALUE"
+      ],
+      "oracle": "DeltaError contiguity/overflow checks, transactional rollback state checks, 3-layer try_overlay stacking parity, DropTracker exact drop conservation on non-Clone try_compact_owned, and TaggedKey representative checks",
+      "scenario": "Verify DeltaOverlay rejects OutOfOrder, Gap, and WatermarkOverflow transactionally, composes 3 zero-copy stacked overlays with SetView, compacts owned FrozenOrderedSet without Clone or drop leaks, and preserves [SET-REP] representatives",
+      "seed": "none",
+      "cost": "fast",
+      "target": "tests/contracts_computed_sets.rs",
+      "cfg": "none"
+    },
+    {
+      "id": "T-CONTRACTS_COMPUTED_SETS-007",
+      "file": "tests/contracts_computed_sets.rs",
+      "selector": "test:knowledge_three_valued_logic_and_bounded_views_contracts",
+      "status": "curated",
+      "kind": "differential",
+      "tags": [
+        "ordered",
+        "set-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "docs/design/algebra/execution-and-computed-sets.md",
+      "contracts": [
+        "C-STORED-COMPUTED-SETS"
+      ],
+      "oracle": "Exhaustive 3x3 strong Kleene truth tables and exhaustive 27x27 [KNOW-BOUNDS] interval realizations on 3 keys plus InvalidKnowledgeBounds rejection and Unbounded difference checks",
+      "scenario": "Verify Knowledge strong Kleene connectives, checked finite KnownSetView construction rejecting L not subset of U, opaque and Unbounded view combinators (collapsing difference against Unbounded to empty lower bound), and EmptySet capabilities",
+      "seed": "none",
+      "cost": "fast",
+      "target": "tests/contracts_computed_sets.rs",
+      "cfg": "none"
+    },
+    {
+      "id": "T-CONTRACTS_COMPUTED_SETS-008",
+      "file": "tests/contracts_computed_sets.rs",
+      "selector": "test:rewrite_contracts_catalog_and_simplified_view_contracts",
+      "status": "curated",
+      "kind": "contract",
+      "tags": [
+        "ordered",
+        "set-algebra",
+        "iterator",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "docs/design/algebra/rewrite-contracts.md",
+      "contracts": [
+        "C-STORED-COMPUTED-SETS",
+        "C-ITERATOR-PROPERTIES"
+      ],
+      "oracle": "Static REWRITE_CONTRACTS 1-to-1 invariant audit over all 20 RewriteRule variants and BTreeSet oracle across every branch of zero-allocation SimplifiedView combinators",
+      "scenario": "Verify static REWRITE_CONTRACTS completeness, unique REWRITE-SET-* IDs, ObservationProfile gating, and every branch of zero-allocation simplify_union, simplify_intersection, simplify_difference, and simplify_symmetric_difference",
+      "seed": "none",
+      "cost": "fast",
+      "target": "tests/contracts_computed_sets.rs",
+      "cfg": "none"
+    },
+    {
+      "id": "T-CONTRACTS_COMPUTED_SETS-009",
+      "file": "tests/contracts_computed_sets.rs",
+      "selector": "test:set_facts_pair_relation_and_known_view_short_circuit_contracts",
+      "status": "curated",
+      "kind": "contract",
+      "tags": [
+        "ordered",
+        "set-algebra",
+        "iterator",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "docs/design/adr/0026-computed-set-substrate-and-non-authz-boundary.md",
+      "contracts": [
+        "C-STORED-COMPUTED-SETS",
+        "C-STORED-BATCH-QUERIES",
+        "C-FIRST-KEY-LAST-VALUE"
+      ],
+      "oracle": "Instrumented CountingSet zero-probe assertions, boundary {0, 1, 2, 3, 17} PairRelation proving, SetFacts propagation across all 5 relations, and TaggedKey [SET-REP] checks",
+      "scenario": "Verify SetFacts propagation and narrowing, PairRelation endpoint/ordered/view proving, O(1) zero-probe short-circuiting on KnownSetView<L, ExactUpper>, BatchContains parity, and left-representative retention",
+      "seed": "none",
+      "cost": "fast",
+      "target": "tests/contracts_computed_sets.rs",
+      "cfg": "none"
+    },
+    {
+      "id": "B-MAP_ALGEBRA-001",
+      "file": "benches/map_algebra.rs",
+      "selector": "bench",
+      "status": "curated",
+      "tags": [
+        "ordered",
+        "hash",
+        "map-algebra",
+        "benchmark",
+        "native-control"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "docs/design/adr/0027-stored-map-algebra-and-interval-align-with-rename.md",
+      "kind": "benchmark",
+      "contracts": [
+        "C-STORED-MAP-ALGEBRA"
+      ],
+      "oracle": "Exact per-case checksum validation against FrozenOrderedMap/FrozenHashMap and std BTreeMap/HashMap native controls across n64 and n4096",
+      "scenario": "Benchmark FrozenOrderedMap and FrozenHashMap union_with, align_with, inner_join, left_join, full_join, and MapView joins against std BTreeMap and HashMap",
+      "seed": "fixed",
+      "target": "benches/map_algebra.rs",
+      "cfg": "none",
+      "cost": "timed",
+      "timing": "operation",
+      "control": "std::collections::BTreeMap and std::collections::HashMap"
+    },
+    {
+      "id": "T-CONTRACTS_MAP_ALGEBRA-001",
+      "file": "tests/contracts_map_algebra.rs",
+      "selector": "test:hash_consuming_fallible_zero_drop_recovery_and_unwind",
+      "status": "curated",
+      "tags": [
+        "hash",
+        "map-algebra",
+        "ownership",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "docs/design/adr/0027-stored-map-algebra-and-interval-align-with-rename.md",
+      "kind": "contract",
+      "contracts": [
+        "C-STORED-MAP-ALGEBRA"
+      ],
+      "oracle": "DropTracker zero-drop Rejected recovery across non-Clone keys, values, and UniqueHasher plus catch_unwind conservation",
+      "scenario": "Verify FrozenHashMap into_try_union_with, into_try_union_with_partial, into_try_align_with, and consuming joins preserve zero input drops on Err and unwind safety",
+      "seed": "none",
+      "target": "tests/contracts_map_algebra.rs",
+      "cfg": "cfg (feature = \"std\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_MAP_ALGEBRA-002",
+      "file": "tests/contracts_map_algebra.rs",
+      "selector": "test:hash_map_algebra_matches_btree_oracle_across_boundaries_and_hashers",
+      "status": "curated",
+      "tags": [
+        "hash",
+        "map-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "docs/design/adr/0027-stored-map-algebra-and-interval-align-with-rename.md",
+      "kind": "differential",
+      "contracts": [
+        "C-STORED-MAP-ALGEBRA"
+      ],
+      "oracle": "BTreeMap oracle parity across {0, 1, 2, 3, 17} x {0, 1, 2, 3, 17} pairs with heterogeneous DeterministicBuildHasher and ConstantBuildHasher",
+      "scenario": "Verify all FrozenHashMap borrowed and consuming algebra methods match BTreeMap truth oracles and exact callback counts across boundary cardinalities",
+      "seed": "none",
+      "target": "tests/contracts_map_algebra.rs",
+      "cfg": "cfg (feature = \"std\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_MAP_ALGEBRA-003",
+      "file": "tests/contracts_map_algebra.rs",
+      "selector": "test:map_lift_laws_counterexamples_option_payloads_and_error_short_circuit",
+      "status": "curated",
+      "tags": [
+        "ordered",
+        "hash",
+        "map-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "docs/design/algebra/maps.md",
+      "kind": "contract",
+      "contracts": [
+        "C-STORED-MAP-ALGEBRA"
+      ],
+      "oracle": "[MAP-LIFT] associativity and identity laws, deleting/subtracting non-associativity counterexamples, Option Some(None) vs absent None, and ascending Err short-circuit",
+      "scenario": "Verify MAP-LIFT laws, non-associative deleting and subtracting counterexamples, Option payload fidelity, and short-circuiting fallible combinators",
+      "seed": "none",
+      "target": "tests/contracts_map_algebra.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_MAP_ALGEBRA-004",
+      "file": "tests/contracts_map_algebra.rs",
+      "selector": "test:map_rep_retains_left_key_representative_on_overlap_and_right_on_right_only",
+      "status": "curated",
+      "tags": [
+        "ordered",
+        "hash",
+        "map-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "docs/design/algebra/maps.md",
+      "kind": "contract",
+      "contracts": [
+        "C-STORED-MAP-ALGEBRA"
+      ],
+      "oracle": "TaggedKey provenance inspection verifying left key tag on every overlap (including merge_right) and right key tag on right-only keys",
+      "scenario": "Verify [MAP-REP] left-key representative retention across all borrowed and consuming FrozenOrderedMap and FrozenHashMap combinators",
+      "seed": "none",
+      "target": "tests/contracts_map_algebra.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_MAP_ALGEBRA-005",
+      "file": "tests/contracts_map_algebra.rs",
+      "selector": "test:map_view_heterogeneous_stored_and_stdlib_sources",
+      "status": "curated",
+      "tags": [
+        "ordered",
+        "hash",
+        "map-algebra",
+        "iterator",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "docs/design/adr/0022-borrowed-views-and-frost-6am-workspace-placement.md",
+      "kind": "contract",
+      "contracts": [
+        "C-STORED-MAP-ALGEBRA"
+      ],
+      "oracle": "Expected join and restriction sequences across FrozenOrderedMap, MutableOrderedMap, AdaptiveOrderedMap, BTreeMap, FrozenHashMap, MutableHashMap, AdaptiveHashMap, and HashMap plus Ord-only non-Clone keys",
+      "scenario": "Verify heterogeneous MapView joins across all stored and stdlib MapSource implementations and Ord-only non-Clone consuming union",
+      "seed": "none",
+      "target": "tests/contracts_map_algebra.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_MAP_ALGEBRA-006",
+      "file": "tests/contracts_map_algebra.rs",
+      "selector": "test:ordered_consuming_fallible_zero_drop_recovery_and_unwind",
+      "status": "curated",
+      "tags": [
+        "ordered",
+        "map-algebra",
+        "ownership",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "docs/design/adr/0027-stored-map-algebra-and-interval-align-with-rename.md",
+      "kind": "contract",
+      "contracts": [
+        "C-STORED-MAP-ALGEBRA"
+      ],
+      "oracle": "DropTracker zero-drop Rejected recovery across all Left/Right/Both/tail error positions on !Clone entries plus catch_unwind conservation",
+      "scenario": "Verify FrozenOrderedMap into_try_union_with, into_try_union_with_partial, into_try_align_with, and consuming joins preserve zero input drops on Err and unwind safety",
+      "seed": "none",
+      "target": "tests/contracts_map_algebra.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_MAP_ALGEBRA-007",
+      "file": "tests/contracts_map_algebra.rs",
+      "selector": "test:ordered_map_algebra_matches_btree_oracle_across_boundaries",
+      "status": "curated",
+      "tags": [
+        "ordered",
+        "map-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "docs/design/adr/0027-stored-map-algebra-and-interval-align-with-rename.md",
+      "kind": "differential",
+      "contracts": [
+        "C-STORED-MAP-ALGEBRA"
+      ],
+      "oracle": "BTreeMap oracle parity and strictly ascending callback order across {0, 1, 2, 3, 17} x {0, 1, 2, 3, 17} boundary pairs",
+      "scenario": "Verify all FrozenOrderedMap borrowed and consuming algebra methods match BTreeMap truth oracles and ascending callback order across boundary cardinalities",
+      "seed": "none",
+      "target": "tests/contracts_map_algebra.rs",
+      "cfg": "none",
       "cost": "fast"
     }
   ],

@@ -50,7 +50,7 @@ and verification catalog references remain valid.
 | `ADR-0020` | 2026-12-08 | `active` | `workspace` | [Exotic frozen structures activation for Phase E5 and E6 reservation](adr/0020-exotic-frozen-structures-activation.md) |
 | `ADR-0020` (`T61`) | 2026-12-08 | `active` | `frost-filter` | [Phase E6 T61 frost-filter activation](#phase-e6-t61-frost-filter-activation-2026-12-08) (`crates/frost-filter`: `#![no_std]+alloc`, `#![forbid(unsafe_code)]`, `publish.workspace = true`, `frost-core` sole normal dep, isolated `filter` facade feature, `MayContain`/`StaticFunction` in `frost-core::read`, `CR-META-7` tags `filter`/`static-func` and area `filter`, rollback-isolated `FrozenStaticFunc` module in `frost-mphf`) |
 | `ADR-0021` | 2026-12-09 | `active` | `workspace` | [Retain adaptive engines in `frost-stored`](adr/0021-retain-adaptive-engines-in-frost-stored.md) (`frost-adp = KEEP`; resolves `ADR-0015` row `(d)`) |
-| `ADR-0022` | 2026-12-09 | `active` | `workspace` | [Borrowed views and post-E4 workspace placement](adr/0022-borrowed-views-and-frost-6am-workspace-placement.md) (`0` new crates for `frost-6am`; `SetView`/`SeqView`/`MapView`; `22` cross-crate seals unchanged) |
+| `ADR-0022` | 2026-12-09 (amended 2026-12-11) | `active` | `workspace` | [Borrowed views and post-E4 workspace placement](adr/0022-borrowed-views-and-frost-6am-workspace-placement.md) (`0` new crates for `frost-6am`; core-only `SetView`/`SeqView`/`MapView`/`computed`; `SortedSetSource`; `alloc`-gated `PreparedSetExpr` and consuming set algebra admitted; `22` cross-crate seals unchanged) |
 | `ADR-0023` | 2026-12-09 | `active` | `frost-integer` | [Integer expression arena and private leaf protocol](adr/0023-integer-expression-arena-and-private-leaf-protocol.md) (`IntSetExpr`, `u128` `count_wide`, target-selected `DynLeaf`/`DynCursor`, reference-only `From`) |
 | `ADR-0024` | 2026-12-09 | `active` | `frost-integer` | [`PersistentIntSet` admission and feature boundary](adr/0024-persistent-int-set-admission.md) (prototype + admission benchmark first; opt-in `persistent-int-set`, separate `PersistentIntSetError`, hoisted `Shared`) |
 | `ADR-0025` | 2026-12-09 | `active` | `frost-stored` | [Bag-fiber multimaps and admitted weighted closure forms](adr/0025-bag-fiber-multimaps-and-weighted-closure.md) (`difference` monus subtraction, `[BAGREL-COMP]`, `[CLOSURE-STABLE]`, no v1 profile alias) |
@@ -321,12 +321,17 @@ types) inside `#![forbid(unsafe_code)]` `crates/frost-stored`, with all
 
 ## Borrowed views and post-E4 workspace placement, 2026-12-09
 
-Decision date: 2026-12-09. Canonical record:
+Decision date: 2026-12-09 (amended 2026-12-11 during Wave W2 delivery).
+Canonical record:
 [ADR-0022](adr/0022-borrowed-views-and-frost-6am-workspace-placement.md).
 Authorizes Wave W2 (`frost-6am.1`–`.6`) with `0` new crates, core-only
-`SetView`/`SeqView`/`MapView`/`computed` modules in `frost-core`, preserved
-`22`-trait cross-crate seal inventory plus named crate-local node seals, and
-deferral of `PreparedSetExpr` and consuming set algebra.
+`set_view`/`seq_view`/`map_view`/`computed` modules in `frost-core` (exposed
+unconditionally at `frost::{set,seq,map,computed}`), open `SortedSetSource`
+distinguishing ascending traversal from `OrderedElements`, preserved `22`-trait
+cross-crate seal inventory plus named crate-local node seals, and Wave W2
+admission of `alloc`-gated `PreparedSetExpr` (with builder-bound `NodeId`
+handles) and consuming set algebra (`into_union`, `into_intersection`,
+`into_difference`, `into_symmetric_difference`).
 
 ## Integer expression arena and private leaf protocol, 2026-12-09
 

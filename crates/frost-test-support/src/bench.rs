@@ -491,9 +491,13 @@ fn is_control_segment(seg: &str) -> bool {
             | "native_roaring"
             | "raw_arc_swap_guard"
             | "raw_arc_swap_owned"
+            | "imbl_ord"
+            | "imbl_hash"
+            | "imbl_hash_rapid"
     ) || seg.starts_with("std_")
         || seg.starts_with("native_")
         || seg.starts_with("raw_")
+        || seg.ends_with("_control")
 }
 
 /// Deterministically derive typed benchmark case metadata from `case_name`

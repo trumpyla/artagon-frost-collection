@@ -157,9 +157,10 @@ states.
 ## Operation spellings in this refinement
 
 - Sets retain union, intersection, difference, symmetric_difference.
-- Maps distinguish collision-only merge_with, all-key align_with, joins, and
-  the recommended difference_by_key/intersection_by_key names. These are
-  proposed names; difference_keys/intersection_keys are historical alternatives.
+- Maps distinguish collision-only `union_with`, all-key `align_with` (over
+  `Aligned<&V, &U>`), `merge_left`/`merge_right`, joins, and
+  `difference_by_key`/`intersection_by_key` (`ADR-0027`; `difference_keys`/
+  `intersection_keys` are historical alternatives).
 - Bags distinguish sum, max_union, intersection, difference, absolute_difference.
   Historical bag symmetric_difference means absolute difference, not XOR laws.
   These five are the implemented method names.
@@ -167,8 +168,10 @@ states.
   and checked try_union from eviction/replacement. `try_union`,
   `try_union_owned` and `inverse` are implemented; the others are proposed.
 - Sequence concat is not set union; fiber concat is not relation pair union.
-- Interval maps name the pointwise lift `merge_with` and the right-biased
-  union `overlay`; `compose` on a set multimap is Boolean relation composition.
+- Interval maps name three-way alignment `align_with` (keeping crate-private
+  `lift_with` for `ProductSet::complement`), collision-only aggregation
+  `union_with`, and right-biased union `overlay` (`ADR-0027`); `compose` on a
+  set multimap is Boolean relation composition.
 
 No universal Algebra<Collection> interface is implied. A public method needs a
 signature and observation contract, not merely the same English verb elsewhere.

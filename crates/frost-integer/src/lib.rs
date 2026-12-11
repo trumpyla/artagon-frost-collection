@@ -14,8 +14,20 @@
 #![forbid(unsafe_code)]
 #![cfg_attr(docsrs, feature(doc_cfg))]
 
-#[cfg(any(feature = "int-set", feature = "succinct"))]
+#[cfg(any(
+    feature = "int-set",
+    feature = "succinct",
+    feature = "persistent-int-set"
+))]
 extern crate alloc;
+
+pub(crate) mod layout;
+#[cfg(any(
+    feature = "int-set",
+    feature = "succinct",
+    feature = "persistent-int-set"
+))]
+pub(crate) mod shared;
 
 #[doc(no_inline)]
 pub use frost_core::{
@@ -28,10 +40,16 @@ pub use frost_core::{
 pub use frost_domain as domain;
 
 #[cfg(feature = "int-set")]
+pub(crate) mod expr;
+
+#[cfg(feature = "int-set")]
 pub mod integer;
 
 #[cfg(feature = "succinct")]
 pub mod succinct;
+
+#[cfg(feature = "persistent-int-set")]
+pub mod persistent;
 
 /// Workspace-internal encoded run streaming entry point for `frost-interval`.
 ///

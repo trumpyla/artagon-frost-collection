@@ -42,6 +42,10 @@ proptest = "=1.12.0"
 stats_alloc = "=0.1.10"
 
 [[test]]
+name = "align_with"
+required-features = ["interval"]
+
+[[test]]
 name = "disjoint"
 required-features = ["interval"]
 

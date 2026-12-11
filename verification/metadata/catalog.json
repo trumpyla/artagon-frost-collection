@@ -709,6 +709,29 @@
       "cost": "fast",
       "target": "verification/catalog/src/main.rs",
       "cfg": "cfg (test)"
+    },
+    {
+      "id": "T-MAIN-022",
+      "file": "verification/catalog/src/main.rs",
+      "selector": "test:tests::rewrite_catalog_parity_validates_fields_and_rejects_adjacent_mutations",
+      "status": "curated",
+      "kind": "contract",
+      "tags": [
+        "catalog",
+        "root-contract"
+      ],
+      "features": "inherit",
+      "area": "verification",
+      "provenance": "docs/design/algebra/catalog.json",
+      "contracts": [
+        "C-VERIFICATION-CATALOG"
+      ],
+      "oracle": "AST-plus-JSON rewrite-catalog validator enforces 1-to-1 ID bijection and per-field equality across equation, observation_profile, preconditions, proof_summary, counterexample, and fallback while rejecting adjacent-record mutations, duplicates, and extra IDs",
+      "scenario": "Run validate_rewrite_catalog_contents against valid and mutated REWRITE_CONTRACTS / algebra catalog fixtures including adjacent-record precondition corruption, duplicate IDs, extra IDs, and per-field drift",
+      "seed": "none",
+      "cost": "fast",
+      "target": "verification/catalog/src/main.rs",
+      "cfg": "cfg (test)"
     }
   ]
 }

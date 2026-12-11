@@ -1,0 +1,1192 @@
+{
+  "schema": "frost-bench-tags/1",
+  "package": "frost-adapters",
+  "targets": {
+    "benches/w2_backends.rs": [
+      {
+        "name": "w2_backends.hash_map.n64.std_random.build",
+        "family": "w2_backends",
+        "crate": "frost-adapters",
+        "op": "build",
+        "size": 64,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "pow2_scaling",
+          "w2_backends"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_map.n64.rapidhash.build",
+        "family": "w2_backends",
+        "crate": "frost-adapters",
+        "op": "build",
+        "size": 64,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "pow2_scaling",
+          "w2_backends"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_map.n64.foldhash.build",
+        "family": "w2_backends",
+        "crate": "frost-adapters",
+        "op": "build",
+        "size": 64,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "pow2_scaling",
+          "w2_backends"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_map.n64.hashbrown_rapid.build",
+        "family": "w2_backends",
+        "crate": "frost-adapters",
+        "op": "build",
+        "size": 64,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "pow2_scaling",
+          "w2_backends"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_map.n64.hashbrown_fold.build",
+        "family": "w2_backends",
+        "crate": "frost-adapters",
+        "op": "build",
+        "size": 64,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "pow2_scaling",
+          "w2_backends"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_map.n64.std_random.lookup.hit_50",
+        "family": "w2_backends",
+        "crate": "frost-adapters",
+        "op": "lookup",
+        "size": 64,
+        "role": "control",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "pow2_scaling",
+          "w2_backends"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_map.n64.rapidhash.lookup.hit_50",
+        "family": "w2_backends",
+        "crate": "frost-adapters",
+        "op": "lookup",
+        "size": 64,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "pow2_scaling",
+          "w2_backends"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_map.n64.foldhash.lookup.hit_50",
+        "family": "w2_backends",
+        "crate": "frost-adapters",
+        "op": "lookup",
+        "size": 64,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "pow2_scaling",
+          "w2_backends"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_map.n64.hashbrown_rapid.lookup.hit_50",
+        "family": "w2_backends",
+        "crate": "frost-adapters",
+        "op": "lookup",
+        "size": 64,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "pow2_scaling",
+          "w2_backends"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_map.n64.hashbrown_fold.lookup.hit_50",
+        "family": "w2_backends",
+        "crate": "frost-adapters",
+        "op": "lookup",
+        "size": 64,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "pow2_scaling",
+          "w2_backends"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_map.n64.std_random.lookup.hit_100",
+        "family": "w2_backends",
+        "crate": "frost-adapters",
+        "op": "lookup",
+        "size": 64,
+        "role": "control",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "pow2_scaling",
+          "w2_backends"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_map.n64.rapidhash.lookup.hit_100",
+        "family": "w2_backends",
+        "crate": "frost-adapters",
+        "op": "lookup",
+        "size": 64,
+        "role": "frost",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "pow2_scaling",
+          "w2_backends"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_map.n64.foldhash.lookup.hit_100",
+        "family": "w2_backends",
+        "crate": "frost-adapters",
+        "op": "lookup",
+        "size": 64,
+        "role": "frost",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "pow2_scaling",
+          "w2_backends"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_map.n64.hashbrown_rapid.lookup.hit_100",
+        "family": "w2_backends",
+        "crate": "frost-adapters",
+        "op": "lookup",
+        "size": 64,
+        "role": "frost",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "pow2_scaling",
+          "w2_backends"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_map.n64.hashbrown_fold.lookup.hit_100",
+        "family": "w2_backends",
+        "crate": "frost-adapters",
+        "op": "lookup",
+        "size": 64,
+        "role": "frost",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "pow2_scaling",
+          "w2_backends"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_set.n64.std_random.lookup.hit_0",
+        "family": "w2_backends",
+        "crate": "frost-adapters",
+        "op": "lookup",
+        "size": 64,
+        "role": "control",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "pow2_scaling",
+          "w2_backends"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_set.n64.rapidhash.lookup.hit_0",
+        "family": "w2_backends",
+        "crate": "frost-adapters",
+        "op": "lookup",
+        "size": 64,
+        "role": "frost",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "pow2_scaling",
+          "w2_backends"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_set.n64.foldhash.lookup.hit_0",
+        "family": "w2_backends",
+        "crate": "frost-adapters",
+        "op": "lookup",
+        "size": 64,
+        "role": "frost",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "pow2_scaling",
+          "w2_backends"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_set.n64.hashbrown_fold.lookup.hit_0",
+        "family": "w2_backends",
+        "crate": "frost-adapters",
+        "op": "lookup",
+        "size": 64,
+        "role": "frost",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "pow2_scaling",
+          "w2_backends"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_set.n64.std_random.lookup.hit_50",
+        "family": "w2_backends",
+        "crate": "frost-adapters",
+        "op": "lookup",
+        "size": 64,
+        "role": "control",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "pow2_scaling",
+          "w2_backends"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_set.n64.rapidhash.lookup.hit_50",
+        "family": "w2_backends",
+        "crate": "frost-adapters",
+        "op": "lookup",
+        "size": 64,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "pow2_scaling",
+          "w2_backends"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_set.n64.foldhash.lookup.hit_50",
+        "family": "w2_backends",
+        "crate": "frost-adapters",
+        "op": "lookup",
+        "size": 64,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "pow2_scaling",
+          "w2_backends"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_set.n64.hashbrown_fold.lookup.hit_50",
+        "family": "w2_backends",
+        "crate": "frost-adapters",
+        "op": "lookup",
+        "size": 64,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "pow2_scaling",
+          "w2_backends"
+        ]
+      },
+      {
+        "name": "w2_backends.persistent_ord_map.n64.rpds_ord.lookup.hit_50",
+        "family": "w2_backends",
+        "crate": "frost-adapters",
+        "op": "lookup",
+        "size": 64,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "pow2_scaling",
+          "w2_backends"
+        ]
+      },
+      {
+        "name": "w2_backends.persistent_ord_map.n64.imbl_ord.lookup.hit_50",
+        "family": "w2_backends",
+        "crate": "frost-adapters",
+        "op": "lookup",
+        "size": 64,
+        "role": "control",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "pow2_scaling",
+          "w2_backends"
+        ]
+      },
+      {
+        "name": "w2_backends.persistent_ord_map.n64.std_btree.lookup.hit_50",
+        "family": "w2_backends",
+        "crate": "frost-adapters",
+        "op": "lookup",
+        "size": 64,
+        "role": "control",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "pow2_scaling",
+          "w2_backends"
+        ]
+      },
+      {
+        "name": "w2_backends.persistent_ord_map.n64.rpds_ord.snapshot_insert",
+        "family": "w2_backends",
+        "crate": "frost-adapters",
+        "op": "snapshot_insert",
+        "size": 64,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "pow2_scaling",
+          "w2_backends"
+        ]
+      },
+      {
+        "name": "w2_backends.persistent_ord_map.n64.imbl_ord.snapshot_insert",
+        "family": "w2_backends",
+        "crate": "frost-adapters",
+        "op": "snapshot_insert",
+        "size": 64,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "pow2_scaling",
+          "w2_backends"
+        ]
+      },
+      {
+        "name": "w2_backends.persistent_ord_map.n64.std_btree.snapshot_insert",
+        "family": "w2_backends",
+        "crate": "frost-adapters",
+        "op": "snapshot_insert",
+        "size": 64,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "pow2_scaling",
+          "w2_backends"
+        ]
+      },
+      {
+        "name": "w2_backends.persistent_hash_map.n64.rpds_hash_rapid.lookup.hit_50",
+        "family": "w2_backends",
+        "crate": "frost-adapters",
+        "op": "lookup",
+        "size": 64,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "pow2_scaling",
+          "w2_backends"
+        ]
+      },
+      {
+        "name": "w2_backends.persistent_hash_map.n64.imbl_hash_rapid.lookup.hit_50",
+        "family": "w2_backends",
+        "crate": "frost-adapters",
+        "op": "lookup",
+        "size": 64,
+        "role": "control",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "pow2_scaling",
+          "w2_backends"
+        ]
+      },
+      {
+        "name": "w2_backends.persistent_hash_map.n64.rpds_hash_std.lookup.hit_50",
+        "family": "w2_backends",
+        "crate": "frost-adapters",
+        "op": "lookup",
+        "size": 64,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "pow2_scaling",
+          "w2_backends"
+        ]
+      },
+      {
+        "name": "w2_backends.persistent_hash_map.n64.imbl_hash.lookup.hit_50",
+        "family": "w2_backends",
+        "crate": "frost-adapters",
+        "op": "lookup",
+        "size": 64,
+        "role": "control",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "pow2_scaling",
+          "w2_backends"
+        ]
+      },
+      {
+        "name": "w2_backends.persistent_hash_map.n64.rpds_hash_rapid.snapshot_insert",
+        "family": "w2_backends",
+        "crate": "frost-adapters",
+        "op": "snapshot_insert",
+        "size": 64,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "pow2_scaling",
+          "w2_backends"
+        ]
+      },
+      {
+        "name": "w2_backends.persistent_hash_map.n64.imbl_hash_rapid.snapshot_insert",
+        "family": "w2_backends",
+        "crate": "frost-adapters",
+        "op": "snapshot_insert",
+        "size": 64,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "pow2_scaling",
+          "w2_backends"
+        ]
+      },
+      {
+        "name": "w2_backends.persistent_hash_map.n64.rpds_hash_std.snapshot_insert",
+        "family": "w2_backends",
+        "crate": "frost-adapters",
+        "op": "snapshot_insert",
+        "size": 64,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "pow2_scaling",
+          "w2_backends"
+        ]
+      },
+      {
+        "name": "w2_backends.persistent_hash_map.n64.imbl_hash.snapshot_insert",
+        "family": "w2_backends",
+        "crate": "frost-adapters",
+        "op": "snapshot_insert",
+        "size": 64,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "pow2_scaling",
+          "w2_backends"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_map.n4096.std_random.build",
+        "family": "w2_backends",
+        "crate": "frost-adapters",
+        "op": "build",
+        "size": 4096,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "pow2_scaling",
+          "w2_backends"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_map.n4096.rapidhash.build",
+        "family": "w2_backends",
+        "crate": "frost-adapters",
+        "op": "build",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "pow2_scaling",
+          "w2_backends"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_map.n4096.foldhash.build",
+        "family": "w2_backends",
+        "crate": "frost-adapters",
+        "op": "build",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "pow2_scaling",
+          "w2_backends"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_map.n4096.hashbrown_rapid.build",
+        "family": "w2_backends",
+        "crate": "frost-adapters",
+        "op": "build",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "pow2_scaling",
+          "w2_backends"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_map.n4096.hashbrown_fold.build",
+        "family": "w2_backends",
+        "crate": "frost-adapters",
+        "op": "build",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "pow2_scaling",
+          "w2_backends"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_map.n4096.std_random.lookup.hit_50",
+        "family": "w2_backends",
+        "crate": "frost-adapters",
+        "op": "lookup",
+        "size": 4096,
+        "role": "control",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "pow2_scaling",
+          "w2_backends"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_map.n4096.rapidhash.lookup.hit_50",
+        "family": "w2_backends",
+        "crate": "frost-adapters",
+        "op": "lookup",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "pow2_scaling",
+          "w2_backends"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_map.n4096.foldhash.lookup.hit_50",
+        "family": "w2_backends",
+        "crate": "frost-adapters",
+        "op": "lookup",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "pow2_scaling",
+          "w2_backends"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_map.n4096.hashbrown_rapid.lookup.hit_50",
+        "family": "w2_backends",
+        "crate": "frost-adapters",
+        "op": "lookup",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "pow2_scaling",
+          "w2_backends"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_map.n4096.hashbrown_fold.lookup.hit_50",
+        "family": "w2_backends",
+        "crate": "frost-adapters",
+        "op": "lookup",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "pow2_scaling",
+          "w2_backends"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_map.n4096.std_random.lookup.hit_100",
+        "family": "w2_backends",
+        "crate": "frost-adapters",
+        "op": "lookup",
+        "size": 4096,
+        "role": "control",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "pow2_scaling",
+          "w2_backends"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_map.n4096.rapidhash.lookup.hit_100",
+        "family": "w2_backends",
+        "crate": "frost-adapters",
+        "op": "lookup",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "pow2_scaling",
+          "w2_backends"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_map.n4096.foldhash.lookup.hit_100",
+        "family": "w2_backends",
+        "crate": "frost-adapters",
+        "op": "lookup",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "pow2_scaling",
+          "w2_backends"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_map.n4096.hashbrown_rapid.lookup.hit_100",
+        "family": "w2_backends",
+        "crate": "frost-adapters",
+        "op": "lookup",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "pow2_scaling",
+          "w2_backends"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_map.n4096.hashbrown_fold.lookup.hit_100",
+        "family": "w2_backends",
+        "crate": "frost-adapters",
+        "op": "lookup",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": 100,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "pow2_scaling",
+          "w2_backends"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_set.n4096.std_random.lookup.hit_0",
+        "family": "w2_backends",
+        "crate": "frost-adapters",
+        "op": "lookup",
+        "size": 4096,
+        "role": "control",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "pow2_scaling",
+          "w2_backends"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_set.n4096.rapidhash.lookup.hit_0",
+        "family": "w2_backends",
+        "crate": "frost-adapters",
+        "op": "lookup",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "pow2_scaling",
+          "w2_backends"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_set.n4096.foldhash.lookup.hit_0",
+        "family": "w2_backends",
+        "crate": "frost-adapters",
+        "op": "lookup",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "pow2_scaling",
+          "w2_backends"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_set.n4096.hashbrown_fold.lookup.hit_0",
+        "family": "w2_backends",
+        "crate": "frost-adapters",
+        "op": "lookup",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": 0,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "pow2_scaling",
+          "w2_backends"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_set.n4096.std_random.lookup.hit_50",
+        "family": "w2_backends",
+        "crate": "frost-adapters",
+        "op": "lookup",
+        "size": 4096,
+        "role": "control",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "pow2_scaling",
+          "w2_backends"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_set.n4096.rapidhash.lookup.hit_50",
+        "family": "w2_backends",
+        "crate": "frost-adapters",
+        "op": "lookup",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "pow2_scaling",
+          "w2_backends"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_set.n4096.foldhash.lookup.hit_50",
+        "family": "w2_backends",
+        "crate": "frost-adapters",
+        "op": "lookup",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "pow2_scaling",
+          "w2_backends"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_set.n4096.hashbrown_fold.lookup.hit_50",
+        "family": "w2_backends",
+        "crate": "frost-adapters",
+        "op": "lookup",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "pow2_scaling",
+          "w2_backends"
+        ]
+      },
+      {
+        "name": "w2_backends.persistent_ord_map.n4096.rpds_ord.lookup.hit_50",
+        "family": "w2_backends",
+        "crate": "frost-adapters",
+        "op": "lookup",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "pow2_scaling",
+          "w2_backends"
+        ]
+      },
+      {
+        "name": "w2_backends.persistent_ord_map.n4096.imbl_ord.lookup.hit_50",
+        "family": "w2_backends",
+        "crate": "frost-adapters",
+        "op": "lookup",
+        "size": 4096,
+        "role": "control",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "pow2_scaling",
+          "w2_backends"
+        ]
+      },
+      {
+        "name": "w2_backends.persistent_ord_map.n4096.std_btree.lookup.hit_50",
+        "family": "w2_backends",
+        "crate": "frost-adapters",
+        "op": "lookup",
+        "size": 4096,
+        "role": "control",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "pow2_scaling",
+          "w2_backends"
+        ]
+      },
+      {
+        "name": "w2_backends.persistent_ord_map.n4096.rpds_ord.snapshot_insert",
+        "family": "w2_backends",
+        "crate": "frost-adapters",
+        "op": "snapshot_insert",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "pow2_scaling",
+          "w2_backends"
+        ]
+      },
+      {
+        "name": "w2_backends.persistent_ord_map.n4096.imbl_ord.snapshot_insert",
+        "family": "w2_backends",
+        "crate": "frost-adapters",
+        "op": "snapshot_insert",
+        "size": 4096,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "pow2_scaling",
+          "w2_backends"
+        ]
+      },
+      {
+        "name": "w2_backends.persistent_ord_map.n4096.std_btree.snapshot_insert",
+        "family": "w2_backends",
+        "crate": "frost-adapters",
+        "op": "snapshot_insert",
+        "size": 4096,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "pow2_scaling",
+          "w2_backends"
+        ]
+      },
+      {
+        "name": "w2_backends.persistent_hash_map.n4096.rpds_hash_rapid.lookup.hit_50",
+        "family": "w2_backends",
+        "crate": "frost-adapters",
+        "op": "lookup",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "pow2_scaling",
+          "w2_backends"
+        ]
+      },
+      {
+        "name": "w2_backends.persistent_hash_map.n4096.imbl_hash_rapid.lookup.hit_50",
+        "family": "w2_backends",
+        "crate": "frost-adapters",
+        "op": "lookup",
+        "size": 4096,
+        "role": "control",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "pow2_scaling",
+          "w2_backends"
+        ]
+      },
+      {
+        "name": "w2_backends.persistent_hash_map.n4096.rpds_hash_std.lookup.hit_50",
+        "family": "w2_backends",
+        "crate": "frost-adapters",
+        "op": "lookup",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "pow2_scaling",
+          "w2_backends"
+        ]
+      },
+      {
+        "name": "w2_backends.persistent_hash_map.n4096.imbl_hash.lookup.hit_50",
+        "family": "w2_backends",
+        "crate": "frost-adapters",
+        "op": "lookup",
+        "size": 4096,
+        "role": "control",
+        "hit_rate": 50,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "pow2_scaling",
+          "w2_backends"
+        ]
+      },
+      {
+        "name": "w2_backends.persistent_hash_map.n4096.rpds_hash_rapid.snapshot_insert",
+        "family": "w2_backends",
+        "crate": "frost-adapters",
+        "op": "snapshot_insert",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "pow2_scaling",
+          "w2_backends"
+        ]
+      },
+      {
+        "name": "w2_backends.persistent_hash_map.n4096.imbl_hash_rapid.snapshot_insert",
+        "family": "w2_backends",
+        "crate": "frost-adapters",
+        "op": "snapshot_insert",
+        "size": 4096,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "pow2_scaling",
+          "w2_backends"
+        ]
+      },
+      {
+        "name": "w2_backends.persistent_hash_map.n4096.rpds_hash_std.snapshot_insert",
+        "family": "w2_backends",
+        "crate": "frost-adapters",
+        "op": "snapshot_insert",
+        "size": 4096,
+        "role": "frost",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "default",
+          "frost",
+          "pow2_scaling",
+          "w2_backends"
+        ]
+      },
+      {
+        "name": "w2_backends.persistent_hash_map.n4096.imbl_hash.snapshot_insert",
+        "family": "w2_backends",
+        "crate": "frost-adapters",
+        "op": "snapshot_insert",
+        "size": 4096,
+        "role": "control",
+        "hit_rate": null,
+        "tier": "default",
+        "tags": [
+          "control",
+          "default",
+          "pow2_scaling",
+          "w2_backends"
+        ]
+      }
+    ]
+  }
+}

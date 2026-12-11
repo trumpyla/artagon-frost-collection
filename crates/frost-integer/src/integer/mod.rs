@@ -56,23 +56,21 @@
 
 // Keep the allocating profile available on targets without atomic pointers.
 // No manual auto-trait implementations: the chosen pointer's traits apply.
-#[cfg(not(target_has_atomic = "ptr"))]
-use alloc::rc::Rc as Shared;
-#[cfg(target_has_atomic = "ptr")]
-use alloc::sync::Arc as Shared;
+pub(crate) use crate::shared::Shared;
 
 mod bag;
 mod bimap;
-mod chunked;
-mod dense;
+pub(crate) mod chunked;
+pub(crate) mod dense;
 mod key;
 mod map;
 mod multimap;
 mod policy;
 mod profile;
-mod set;
-mod storage;
+pub(crate) mod set;
+pub(crate) mod storage;
 
+pub use crate::expr::{IntSetCardinalityBounds, IntSetExpr, IntSetExprIter};
 pub use bag::{FrozenIntBag, IntBagBuildError, IntBagCountRepr, IntBagIter};
 pub use bimap::EncodedBimapSide;
 pub use frost_core::bag::BagCountOverflow;

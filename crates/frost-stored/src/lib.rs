@@ -16,11 +16,15 @@ extern crate std;
 
 pub mod adapters;
 pub mod adaptive;
+pub mod computed;
 pub mod family;
 pub mod iter;
+pub mod map_algebra;
 pub mod mutable;
 pub mod plan;
 pub mod profile;
+pub mod seq_view;
+pub mod set_view;
 
 pub use frost_core::{
     Eligible, ExactLen, FreezeWith, Frozen, LengthMismatch, Rejected, Retain, SealExt, Shrink,

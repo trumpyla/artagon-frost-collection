@@ -43,6 +43,7 @@ std = [
 # Specialized profiles (no_std + alloc, zero frost-buf / frost-stored).
 int-set = ["domain", "frost-domain/alloc", "frost-core/alloc", "dep:frost-integer", "frost-integer/int-set", "frost-interval?/int-set"]
 succinct = ["domain", "frost-domain/alloc", "frost-core/alloc", "dep:frost-integer", "frost-integer/succinct"]
+persistent-int-set = ["domain", "frost-domain/alloc", "frost-core/alloc", "dep:frost-integer", "frost-integer/persistent-int-set"]
 interval = ["domain", "frost-domain/alloc", "frost-core/alloc", "dep:frost-interval", "frost-interval/interval"]
 lpm = ["domain", "frost-domain/alloc", "frost-core/alloc", "dep:frost-interval", "frost-interval/lpm"]
 ipnet-2 = ["lpm", "frost-interval/ipnet-2"]
@@ -57,6 +58,8 @@ time-0_3 = ["domain", "frost-domain/time-0_3", "frost-interval?/time-0_3"]
 # Core-tier third-party adapters (no_std, zero alloc).
 arrayvec-0_7 = ["dep:frost-adapters", "frost-adapters/arrayvec-0_7"]
 phf-0_14 = ["dep:frost-adapters", "frost-adapters/phf-0_14"]
+rapidhash-4 = ["dep:frost-adapters", "frost-adapters/rapidhash-4"]
+foldhash-0_2 = ["dep:frost-adapters", "frost-adapters/foldhash-0_2"]
 
 # Alloc-tier third-party adapters.
 hashbrown-0_17 = ["alloc", "dep:frost-adapters", "frost-adapters/hashbrown-0_17"]
@@ -67,6 +70,7 @@ slotmap-1 = ["alloc", "dep:frost-adapters", "frost-adapters/slotmap-1"]
 
 # Std-tier third-party adapters.
 imbl-7 = ["std", "dep:frost-adapters", "frost-adapters/imbl-7"]
+rpds-1 = ["std", "dep:frost-adapters", "frost-adapters/rpds-1"]
 roaring-0_12 = ["std", "dep:frost-adapters", "frost-adapters/roaring-0_12"]
 fst-0_4 = ["std", "dep:frost-adapters", "frost-adapters/fst-0_4"]
 

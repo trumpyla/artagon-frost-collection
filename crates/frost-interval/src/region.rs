@@ -399,7 +399,7 @@ impl<V: IntervalKey, R: Region + Eq> ProductSet<V, R> {
         mut f: impl FnMut(Option<&R>, Option<&R>) -> Option<R>,
     ) -> Self {
         Self {
-            fibers: self.fibers.merge_with(&other.fibers, |a, b| {
+            fibers: self.fibers.lift_with(&other.fibers, |a, b| {
                 f(a, b).filter(|fiber| !fiber.is_empty())
             }),
         }
@@ -446,11 +446,12 @@ impl<V: IntervalKey + ExtensionalDomain, R: Region + Eq> Region for ProductSet<V
     }
 
     fn is_superset(&self, other: &Self) -> bool {
+        use frost_core::map_view::Aligned;
         self.fibers
-            .merge_with(&other.fibers, |left, right| {
-                right
-                    .filter(|right| left.is_none_or(|left| !left.is_superset(right)))
-                    .map(|_| ())
+            .align_with(&other.fibers, |slot| match slot {
+                Aligned::Left(_) => None,
+                Aligned::Right(_) => Some(()),
+                Aligned::Both(left, right) => (!left.is_superset(right)).then_some(()),
             })
             .is_empty()
     }

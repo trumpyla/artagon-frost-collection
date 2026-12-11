@@ -113,6 +113,14 @@ impl<W: Word> core::ops::Deref for Native<W> {
     }
 }
 
+/// Read-only view of the physical representation stored inside [`Storage`].
+pub(crate) enum StorageReprRef<'a, W: Word> {
+    Sorted(&'a [W]),
+    Dense(&'a Dense<W>),
+    Roaring(&'a W::Roaring),
+    Chunked(&'a Chunked<W>),
+}
+
 /// Immutable cardinality and bounds are cached for every representation.
 #[derive(Clone)]
 pub(crate) struct Storage<W: Word> {
@@ -317,6 +325,15 @@ impl<W: Word> Storage<W> {
             Repr::Dense(_) => IntSetRepr::Dense,
             Repr::Roaring(_) => IntSetRepr::Roaring,
             Repr::Chunked(_) => IntSetRepr::Chunked,
+        }
+    }
+
+    pub(crate) fn repr_ref(&self) -> StorageReprRef<'_, W> {
+        match &self.repr {
+            Repr::Sorted(words) => StorageReprRef::Sorted(words),
+            Repr::Dense(dense) => StorageReprRef::Dense(dense),
+            Repr::Roaring(roaring) => StorageReprRef::Roaring(&roaring.bitmap),
+            Repr::Chunked(chunked) => StorageReprRef::Chunked(chunked),
         }
     }
 

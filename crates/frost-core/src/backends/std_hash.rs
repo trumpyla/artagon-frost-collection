@@ -11,7 +11,9 @@ use core::ops::Index;
 use std::collections::{HashMap, HashSet, hash_map, hash_set};
 
 use crate::__private::sealed;
-use crate::read::{ElementType, Elements, Entries, Len, LookupRef, MapTypes, SetContains, SetGet};
+use crate::read::{
+    ElementType, Elements, Entries, Len, LookupRef, MapTypes, SetContains, SetGet, ValueRef,
+};
 use crate::{Eligible, FreezeWith, Frozen, Retain};
 
 impl<K, V, S> sealed::Eligible for HashMap<K, V, S> {}
@@ -44,6 +46,19 @@ where
     }
     fn contains_key(&self, query: &Q) -> bool {
         HashMap::contains_key(self, query)
+    }
+}
+
+impl<K, V, S, Q> ValueRef<Q> for HashMap<K, V, S>
+where
+    K: Borrow<Q> + Eq + Hash,
+    Q: Hash + Eq + ?Sized,
+    S: BuildHasher,
+{
+    type Value = V;
+
+    fn get_ref(&self, query: &Q) -> Option<&V> {
+        HashMap::get(self, query)
     }
 }
 

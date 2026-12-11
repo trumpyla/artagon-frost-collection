@@ -13,12 +13,18 @@ start there for what Frost is, the contracts it keeps, the feature catalog,
 and code examples.
 
 Start with the [prelude](crates/frost-collections/README.md#modules-and-prelude)
-for common traits and types. Use `frost::profile` to choose an engine and
-`frost::bimap` for bidirectional maps. Use `frost::domain` and `frost::region`
-for values and regions, `frost::integer` for encoded collections,
-`frost::interval` for disjoint runs and overlapping indexes, and
-`frost::concurrent` for live access and publication. Stored collection
-parallel iterators live at `frost::adapters::rayon` with `rayon-1`.
+for common traits and types. Use `frost::profile` to choose an engine,
+`frost::policy` and `frost::algebra` for shared planning and semigroup/monoid
+traits, `frost::set`, `frost::seq`, and `frost::map` for borrowed lazy views,
+`frost::computed` for three-valued knowledge views, delta overlays, and audited
+rewrite plans, and `frost::bimap` for bidirectional maps. Use `frost::domain`
+and `frost::region` for values and regions, `frost::integer` and
+`frost::persistent` for encoded collections, fused `IntSetExpr` plans, and
+persistent integer sets, `frost::interval` for disjoint runs (`align_with`) and
+overlapping indexes, and `frost::concurrent` for live access and publication.
+Stored collection parallel iterators live at `frost::adapters::rayon` with
+`rayon-1`, and opt-in hashers and MIT persistent adapters live at
+`frost::adapters` under `rapidhash-4`, `foldhash-0_2`, and `rpds-1`.
 
 Use `frost::prefix`, `frost::succinct`, `frost::mphf`, and `frost::lpm` for
 specialized frozen indexes. `frost::mphf::FrozenStaticFunc` evaluates build
@@ -47,10 +53,10 @@ Nothing is published to a registry.
 | `frost-collections` | [`crates/frost-collections`](crates/frost-collections/README.md) | The library and the only supported entry point: explicit re-exports of the packages below, feature forwarding, crate documentation, cross-crate tests/benches, examples |
 | `frost-domain` | [`crates/frost-domain`](crates/frost-domain/README.md) | Internal Tier 0 `#![no_std]` zero-`alloc` `#![forbid(unsafe_code)]` leaf. Unified value domains, order-preserving `WordCodec`, canonical cuts, intervals, Allen algebra, and temporal domains (re-exported as `frost::domain` under feature `domain`) |
 | `frost-buf` | [`crates/frost-buf`](crates/frost-buf/README.md) | Internal Tier 0 `#![no_std]` + `alloc` leaf. Sole workspace crate permitted to contain `unsafe` (`src/buf.rs`) |
-| `frost-core` | [`crates/frost-core`](crates/frost-core/README.md) | Internal Tier 1 `#![no_std]` zero-`alloc` `#![forbid(unsafe_code)]`. Capability traits, freeze plans (`Retain`, `Shrink`, `ExactLen`), `Frozen<B>`, workspace seals, stdlib backends, formal models |
-| `frost-stored` | [`crates/frost-stored`](crates/frost-stored/README.md) | Internal Tier 2 `#![no_std]` + `alloc` `#![forbid(unsafe_code)]`. Mutable/frozen collection families, adaptive profiles, `Compact`/`Sorted` |
-| `frost-adapters` | [`crates/frost-adapters`](crates/frost-adapters/README.md) | Internal Tier 2 `#![no_std]` zero-`alloc` `#![forbid(unsafe_code)]`. Safe `#[repr(transparent)]` `Adapter<T>`/`AdapterRef<'a, T: ?Sized>` wrappers for the ten non-concurrent third-party backends |
-| `frost-integer` | [`crates/frost-integer`](crates/frost-integer/README.md) | Internal Tier 2. Typed integer sets, ranked frozen maps, bags, multimaps, and bimap sides (`int-set`) |
+| `frost-core` | [`crates/frost-core`](crates/frost-core/README.md) | Internal Tier 1 `#![no_std]` zero-`alloc` `#![forbid(unsafe_code)]`. Capability traits, policy/algebra traits, borrowed `SetView`/`SeqView`/`MapView`, core computed-set primitives (`Knowledge`, `SetFacts`, `PairRelation`, `KnownSetView`, `ContextBound`), freeze plans (`Retain`, `Shrink`, `ExactLen`), `Frozen<B>`, workspace seals, stdlib backends, formal models |
+| `frost-stored` | [`crates/frost-stored`](crates/frost-stored/README.md) | Internal Tier 2 `#![no_std]` + `alloc` `#![forbid(unsafe_code)]`. Mutable/frozen collection families (including bag-fiber multimaps), stored set/map algebra, `SeqViewMaterializeExt`, computed-set overlays and audited plans (`DeltaOverlay`, `REWRITE-*`), adaptive profiles, `Compact`/`Sorted` |
+| `frost-adapters` | [`crates/frost-adapters`](crates/frost-adapters/README.md) | Internal Tier 2 `#![no_std]` zero-`alloc` `#![forbid(unsafe_code)]`. Safe `#[repr(transparent)]` `Adapter<T>`/`AdapterRef<'a, T: ?Sized>` wrappers for non-concurrent third-party backends (`imbl-7`, `rpds-1`, `hashbrown-0_17`, `indexmap-2`, etc.) and opt-in `rapidhash-4`/`foldhash-0_2` hashers |
+| `frost-integer` | [`crates/frost-integer`](crates/frost-integer/README.md) | Internal Tier 2. Typed integer sets, fused `IntSetExpr` plans, ranked frozen maps, bags, multimaps, and bimap sides (`int-set`), succinct rank/select and Elias-Fano (`succinct`), and structural-sharing `PersistentIntSet` (`persistent-int-set`) |
 | `frost-concurrent` | [`crates/frost-concurrent`](crates/frost-concurrent/README.md) | Internal Tier 2. Live guarded access and pointer-identity snapshot publication (`arc-swap-1`) |
 | `frost-interval` | [`crates/frost-interval`](crates/frost-interval/README.md) | Internal Tier 2. Disjoint sets and maps, overlapping interval trees, interval-backed regions, and an integer bridge |
 | `frost-trie` | [`crates/frost-trie`](crates/frost-trie/README.md) | Internal Tier 2. Frozen prefix sets, maps, and bimap sides (`prefix`) |
@@ -85,7 +91,7 @@ make help     # list targets; runs nothing
 make check    # formatting, links, Clippy, rustdoc, tests, examples, catalog
 make verify   # check plus profiles, isolated features, integer lanes, examples, package test
 make bench            # run native workspace benchmarks (supports BENCH_PKG, BENCH, BENCH_FILTER, BENCH_TAGS, BENCH_SCALING=1)
-make bench-list       # verify bench inventories & tag sidecars and list all 5,815 workspace cases
+make bench-list       # verify bench inventories & tag sidecars and list all 6,260 workspace cases
 make bench-quick      # run the 7-target non-publishable benchmark smoke roster
 make bench-viz        # generate deterministic offline SVG charts (docs/benchmark-assets/) and HTML dashboard
 make bench-criterion  # run the isolated Criterion 0.5.1 vs native paired pilot
@@ -97,6 +103,19 @@ make bench-callgrind  # capture Callgrind data when Valgrind is installed
 make deny             # audit licenses, crate bans, and sources offline via deny.toml
 ```
 
+Wave W2 (`frost-6am`) adds pure-safe borrowed set, sequence, and map algebra
+views (`frost::set`, `frost::seq`, `frost::map`), core policy and algebraic
+traits (`frost::policy`, `frost::algebra`), ordered/hashed bag-fiber multimaps
+with weighted composition and terminating closures, computed-set execution
+primitives (`frost::computed`: `Knowledge`, `KnownSetView`, `ContextBound`,
+`DeltaOverlay`, and closed audited `REWRITE-SET-*` simplification plans),
+structural-sharing `PersistentIntSet` (`frost::persistent`), fused lazy
+`IntSetExpr` integer plans (`frost::integer`), the `M2` breaking rename
+`FrozenIntervalMap::merge_with -> align_with`, and opt-in `ADR-0033` stored
+backends (`rapidhash-4`, `foldhash-0_2`, `rpds-1`, `hashbrown 0.17.2`) —
+bringing the curated catalog to `1,433` cases across `67` contracts, `155`
+public API obligations (`149` public-library obligations, `0` uncovered), and
+`29` benchmark targets (`6,261` cases).
 The performance optimization wave (`frost-9fn`) adds structured benchmark
 tagging (`BENCH_TAGS`, `bench-tags.json`), opt-in multi-size scaling sweeps,
 pure-stdlib offline SVG/HTML benchmark visualization (`make bench-viz`),

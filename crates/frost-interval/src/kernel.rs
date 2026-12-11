@@ -681,32 +681,41 @@ impl<B: Boundaries, T> RawMap<B, T> {
     }
 }
 
-impl<B: Boundaries, T: Clone + PartialEq> RawMap<B, T> {
-    /// A set as a map: every member maps to `value`.
-    pub(crate) fn from_set(set: &RawSet<B>, value: &T) -> Self {
-        let mut inside = set.starts_inside;
-        let mut out = Builder::<B, T>::new(inside.then(|| value.clone()), set.bounds.len());
-        for i in 0..set.bounds.len() {
-            inside = !inside;
-            out.push_ref(set.bounds.get(i), inside.then(|| value.clone()));
-        }
-        out.finish()
-    }
-
-    /// The general binary operation: one linear pass over both maps.
+impl<B: Boundaries, T> RawMap<B, T> {
+    /// The general binary operation: one linear pass over both maps, including
+    /// `(None, None)` gaps for crate-internal operations such as
+    /// `ProductSet::complement`.
     #[allow(
         clippy::many_single_char_names,
         reason = "merge indices and operands, as in the kernel description"
     )]
-    pub(crate) fn merge_with<U, W: PartialEq>(
+    pub(crate) fn lift_with<U, W: PartialEq>(
         &self,
         o: &RawMap<B, U>,
         mut f: impl FnMut(Option<&T>, Option<&U>) -> Option<W>,
     ) -> RawMap<B, W> {
+        match self.try_lift_with(o, |a, b| Ok::<_, core::convert::Infallible>(f(a, b))) {
+            Ok(map) => map,
+            Err(never) => match never {},
+        }
+    }
+
+    /// Fallible segment-aligned lift over both maps (including `(None, None)`
+    /// gaps), stopping immediately on the first `Err`.
+    #[allow(
+        clippy::many_single_char_names,
+        reason = "merge indices and operands, as in the kernel description"
+    )]
+    pub(crate) fn try_lift_with<U, W: PartialEq, E>(
+        &self,
+        o: &RawMap<B, U>,
+        mut f: impl FnMut(Option<&T>, Option<&U>) -> Result<Option<W>, E>,
+    ) -> Result<RawMap<B, W>, E> {
         let (ka, kb) = (&self.bounds, &o.bounds);
         let (la, lb) = (ka.len(), kb.len());
         let (mut i, mut j) = (0, 0);
-        let mut out = Builder::<B, W>::new(f(self.vals[0].as_ref(), o.vals[0].as_ref()), la + lb);
+        let init = f(self.vals[0].as_ref(), o.vals[0].as_ref())?;
+        let mut out = Builder::<B, W>::new(init, la + lb);
         while i < la || j < lb {
             let ord = match (i < la, j < lb) {
                 (true, true) => ka.get(i).cmp(&kb.get(j)),
@@ -724,7 +733,48 @@ impl<B: Boundaries, T: Clone + PartialEq> RawMap<B, T> {
             if ord != Ordering::Less {
                 j += 1;
             }
-            out.push_ref(b, f(self.vals[i].as_ref(), o.vals[j].as_ref()));
+            out.push_ref(b, f(self.vals[i].as_ref(), o.vals[j].as_ref())?);
+        }
+        Ok(out.finish())
+    }
+
+    /// Three-way alignment over mapped segments; never invokes `f` on
+    /// `(None, None)` gaps.
+    pub(crate) fn align_with<U, W: PartialEq>(
+        &self,
+        o: &RawMap<B, U>,
+        mut f: impl FnMut(frost_core::map_view::Aligned<&T, &U>) -> Option<W>,
+    ) -> RawMap<B, W> {
+        self.lift_with(o, |a, b| {
+            frost_core::map_view::Aligned::from_options(a, b).and_then(&mut f)
+        })
+    }
+
+    /// Fallible three-way alignment over mapped segments; never invokes `f` on
+    /// `(None, None)` gaps and stops immediately on the first `Err`.
+    pub(crate) fn try_align_with<U, W: PartialEq, E>(
+        &self,
+        o: &RawMap<B, U>,
+        mut f: impl FnMut(frost_core::map_view::Aligned<&T, &U>) -> Result<Option<W>, E>,
+    ) -> Result<RawMap<B, W>, E> {
+        self.try_lift_with(
+            o,
+            |a, b| match frost_core::map_view::Aligned::from_options(a, b) {
+                Some(aligned) => f(aligned),
+                None => Ok(None),
+            },
+        )
+    }
+}
+
+impl<B: Boundaries, T: Clone + PartialEq> RawMap<B, T> {
+    /// A set as a map: every member maps to `value`.
+    pub(crate) fn from_set(set: &RawSet<B>, value: &T) -> Self {
+        let mut inside = set.starts_inside;
+        let mut out = Builder::<B, T>::new(inside.then(|| value.clone()), set.bounds.len());
+        for i in 0..set.bounds.len() {
+            inside = !inside;
+            out.push_ref(set.bounds.get(i), inside.then(|| value.clone()));
         }
         out.finish()
     }
@@ -732,12 +782,12 @@ impl<B: Boundaries, T: Clone + PartialEq> RawMap<B, T> {
     /// `o` on top of `self`: where both map a value, `o` wins.
     #[must_use]
     pub(crate) fn overlay(&self, o: &Self) -> Self {
-        self.merge_with(o, |a, b| b.or(a).cloned())
+        self.lift_with(o, |a, b| b.or(a).cloned())
     }
     /// Union with aggregation on overlap.
     #[must_use]
     pub(crate) fn union_with(&self, o: &Self, mut f: impl FnMut(&T, &T) -> T) -> Self {
-        self.merge_with(o, |a, b| match (a, b) {
+        self.lift_with(o, |a, b| match (a, b) {
             (Some(a), Some(b)) => Some(f(a, b)),
             (a, b) => a.or(b).cloned(),
         })
@@ -748,17 +798,17 @@ impl<B: Boundaries, T: Clone + PartialEq> RawMap<B, T> {
         o: &RawMap<B, U>,
         mut f: impl FnMut(&T, &U) -> W,
     ) -> RawMap<B, W> {
-        self.merge_with(o, |a, b| Some(f(a?, b?)))
+        self.lift_with(o, |a, b| Some(f(a?, b?)))
     }
     /// The entries cut down to `set`.
     #[must_use]
     pub(crate) fn restrict(&self, set: &RawSet<B>) -> Self {
-        self.merge_with(&RawMap::from_set(set, &()), |a, b| b.and(a).cloned())
+        self.lift_with(&RawMap::from_set(set, &()), |a, b| b.and(a).cloned())
     }
     /// The entries with `set` removed.
     #[must_use]
     pub(crate) fn remove(&self, set: &RawSet<B>) -> Self {
-        self.merge_with(&RawMap::from_set(set, &()), |a, b| {
+        self.lift_with(&RawMap::from_set(set, &()), |a, b| {
             if b.is_some() { None } else { a.cloned() }
         })
     }

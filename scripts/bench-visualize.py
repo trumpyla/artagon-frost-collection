@@ -338,6 +338,9 @@ def infer_meta_from_case(case_name: str, crate_hint: str = "") -> dict[str, Any]
                 "control_count",
                 "native_count",
                 "control",
+                "imbl_ord",
+                "imbl_hash",
+                "imbl_hash_rapid",
             )
             or p.endswith("_control")
             or p.startswith("std_")

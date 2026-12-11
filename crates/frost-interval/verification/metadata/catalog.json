@@ -238,6 +238,13 @@
       "features": [
         "lpm"
       ]
+    },
+    {
+      "path": "tests/align_with.rs",
+      "kind": "test",
+      "features": [
+        "interval"
+      ]
     }
   ],
   "cases": [
@@ -3744,6 +3751,128 @@
       "seed": "none",
       "target": "tests/contracts_lpm.rs",
       "cfg": "cfg (feature = \"lpm\"); cfg (feature = \"interval\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-ALIGN_WITH-001",
+      "file": "tests/align_with.rs",
+      "selector": "test:align_with_matches_point_oracle_and_never_calls_on_gaps",
+      "status": "curated",
+      "tags": [
+        "interval",
+        "map-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "docs/design/adr/0027-stored-map-algebra-and-interval-align-with-rename.md",
+      "kind": "exhaustive",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "Exhaustive 256-point u8 point-table oracle plus exact mapped-segment callback count",
+      "scenario": "Verify FrozenIntervalMap::align_with agrees with the point-table oracle over 0..=255, supports partial deletion, and never invokes the callback on (None, None) gaps",
+      "seed": "none",
+      "target": "tests/align_with.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-ALIGN_WITH-002",
+      "file": "tests/align_with.rs",
+      "selector": "test:align_with_supports_non_clone_inputs_coalesces_left_rep_and_option_payloads",
+      "status": "curated",
+      "tags": [
+        "interval",
+        "map-algebra",
+        "ownership",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "docs/design/adr/0027-stored-map-algebra-and-interval-align-with-rename.md",
+      "kind": "contract",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "DropTracker non-Clone conservation, TaggedVal left-representative coalescing [IMAP-COALESCE], and Option payload presence vs absence",
+      "scenario": "Verify FrozenIntervalMap::align_with accepts !Clone inputs, coalesces equal adjacent runs retaining the left representative, and distinguishes Some(None) from None",
+      "seed": "none",
+      "target": "tests/align_with.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-ALIGN_WITH-003",
+      "file": "tests/align_with.rs",
+      "selector": "test:map_view_probes_frozen_interval_map_without_entries",
+      "status": "curated",
+      "tags": [
+        "interval",
+        "map-algebra",
+        "iterator",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "docs/design/adr/0022-borrowed-views-and-frost-6am-workspace-placement.md",
+      "kind": "contract",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "Expected inner_join, left_join, intersection_by_key, and difference_by_key outputs probing FrozenIntervalMap via ValueRef",
+      "scenario": "Verify FrozenIntervalMap participates as a ValueRef MapSource probe side in MapView joins without implementing Entries or LookupRef",
+      "seed": "none",
+      "target": "tests/align_with.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-ALIGN_WITH-004",
+      "file": "tests/align_with.rs",
+      "selector": "test:product_set_complement_preserves_gap_synthesis_via_lift_with",
+      "status": "curated",
+      "tags": [
+        "interval",
+        "set-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "docs/design/adr/0027-stored-map-algebra-and-interval-align-with-rename.md",
+      "kind": "contract",
+      "contracts": [
+        "C-INTERVAL-REGION-ALGEBRA"
+      ],
+      "oracle": "Pointwise Boolean complement, double-complement involution, De Morgan laws, and is_superset over ProductSet<u8, FiniteSet<bool>>",
+      "scenario": "Verify ProductSet::complement synthesizes R::all() across unmapped gaps via crate-private lift_with while ProductSet::is_superset uses align_with",
+      "seed": "none",
+      "target": "tests/align_with.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-ALIGN_WITH-005",
+      "file": "tests/align_with.rs",
+      "selector": "test:try_align_with_short_circuits_and_skips_gaps",
+      "status": "curated",
+      "tags": [
+        "interval",
+        "map-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "docs/design/adr/0027-stored-map-algebra-and-interval-align-with-rename.md",
+      "kind": "contract",
+      "contracts": [
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "Exact parity with align_with on Ok and exact ascending callback counts on initial-segment and mid-segment Err short-circuit",
+      "scenario": "Verify FrozenIntervalMap::try_align_with matches align_with on success, skips (None, None) gaps, and short-circuits immediately on the first Err",
+      "seed": "none",
+      "target": "tests/align_with.rs",
+      "cfg": "none",
       "cost": "fast"
     }
   ]

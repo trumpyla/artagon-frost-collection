@@ -311,9 +311,11 @@ schedule and weak-memory exploration. See the [official Miri guide][miri].
 
 ## Embedded integer ownership branches
 
-Install both default bare-metal targets, then run:
+Install both default bare-metal targets and `llvm-tools-preview` (for bundled
+`llvm-nm` and `llvm-readobj` used by `scripts/check-embedded-link.sh`), then run:
 
 ```sh
+rustup component add llvm-tools-preview
 rustup target add thumbv7em-none-eabihf thumbv6m-none-eabi
 make embedded
 ```

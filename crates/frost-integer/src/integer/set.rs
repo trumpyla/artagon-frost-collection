@@ -112,6 +112,14 @@ impl<K: IntKey> FrozenIntSet<K> {
         }
     }
 
+    pub(crate) fn shared_storage(&self) -> &Arc<Storage<K::Word>> {
+        &self.storage
+    }
+
+    pub(crate) fn decode_word(word: K::Word) -> K {
+        decode::<K>(word)
+    }
+
     /// Encode keys, validate their observed codec laws, normalize, and plan storage.
     ///
     /// Duplicates collapse according to the canonical integer code. This profile

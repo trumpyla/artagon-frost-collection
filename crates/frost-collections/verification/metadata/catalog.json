@@ -247,6 +247,11 @@
       "features": []
     },
     {
+      "path": "verification/profile-downstream/bin/embedded_link.rs",
+      "kind": "bin",
+      "features": []
+    },
+    {
       "path": "tests/encoded_gat_join.rs",
       "kind": "test",
       "features": [
@@ -3425,6 +3430,294 @@
       "cost": "fast"
     },
     {
+      "id": "T-CONTRACTS_FACADE-014",
+      "file": "tests/contracts_facade.rs",
+      "selector": "test:facade_w2_core_policy_algebra_set_map_views",
+      "status": "curated",
+      "kind": "contract",
+      "tags": [
+        "set-algebra",
+        "map-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "crates/frost-collections/src/lib.rs",
+      "contracts": [
+        "C-FACADE-API-SURFACE",
+        "C-CORE-POLICY-VOCABULARY",
+        "C-CORE-ALGEBRA-TRAITS",
+        "C-CORE-SET-VIEWS",
+        "C-CORE-MAP-VIEWS"
+      ],
+      "oracle": "Core-only frost::{policy, algebra, set, map} exports compile without alloc and match exact counts and aligned joins",
+      "scenario": "Exercise frost::policy, frost::algebra, frost::set::view, and frost::map::map_view through the no-alloc facade",
+      "seed": "none",
+      "target": "tests/contracts_facade.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_FACADE-015",
+      "file": "tests/contracts_facade.rs",
+      "selector": "test:facade_w2_alloc_views_computed_and_bag_multimap",
+      "status": "curated",
+      "kind": "contract",
+      "tags": [
+        "ordered",
+        "vec",
+        "set-algebra",
+        "list-algebra",
+        "map-algebra",
+        "multimap-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "crates/frost-collections/src/lib.rs",
+      "contracts": [
+        "C-FACADE-API-SURFACE",
+        "C-STORED-SET-VIEWS",
+        "C-STORED-SEQ-VIEW",
+        "C-STORED-BAG-MULTIMAP-CLOSURE",
+        "C-STORED-COMPUTED-SETS",
+        "C-STORED-MAP-ALGEBRA"
+      ],
+      "oracle": "Facade frost::{set, seq, map, computed, family} exports match expected set/sequence/bag-multimap/computed/map outputs",
+      "scenario": "Exercise PreparedSetExpr, SeqView, FrozenOrderedBagMultimap, KnownSetView, DeltaOverlay, ComputedPlanBuilder, and map algebra through frost",
+      "seed": "none",
+      "target": "tests/contracts_facade.rs",
+      "cfg": "cfg (feature = \"alloc\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_FACADE-016",
+      "file": "tests/contracts_facade.rs",
+      "selector": "test:facade_w2_persistent_int_set_exports",
+      "status": "curated",
+      "kind": "contract",
+      "tags": [
+        "integer",
+        "set-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "integer",
+      "provenance": "crates/frost-collections/src/lib.rs",
+      "contracts": [
+        "C-FACADE-API-SURFACE",
+        "C-PERSISTENT-INT-SET"
+      ],
+      "oracle": "Facade frost::persistent::PersistentIntSet preserves snapshot isolation across branching copy-on-write updates",
+      "scenario": "Construct and branch PersistentIntSet through frost::persistent with explicit limits",
+      "seed": "none",
+      "target": "tests/contracts_facade.rs",
+      "cfg": "cfg (feature = \"persistent-int-set\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_FACADE-017",
+      "file": "tests/contracts_facade.rs",
+      "selector": "test:facade_w2_int_set_expr_exports",
+      "status": "curated",
+      "kind": "contract",
+      "tags": [
+        "integer",
+        "set-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "integer",
+      "provenance": "crates/frost-collections/src/lib.rs",
+      "contracts": [
+        "C-FACADE-API-SURFACE",
+        "C-INT-EXPR"
+      ],
+      "oracle": "Facade frost::integer::IntSetExpr intersection count and elements match exact set intersection",
+      "scenario": "Evaluate borrowed IntSetExpr intersection over FrozenIntSet through frost::integer",
+      "seed": "none",
+      "target": "tests/contracts_facade.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_FACADE-018",
+      "file": "tests/contracts_facade.rs",
+      "selector": "test:facade_w2_interval_align_with_exports",
+      "status": "curated",
+      "kind": "contract",
+      "tags": [
+        "interval",
+        "map-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "crates/frost-collections/src/lib.rs",
+      "contracts": [
+        "C-FACADE-API-SURFACE",
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "Facade FrozenIntervalMap::align_with aligns disjoint and overlapping ranges via frost::map::Aligned",
+      "scenario": "Align overlapping FrozenIntervalMap instances through frost::interval and frost::map::Aligned",
+      "seed": "none",
+      "target": "tests/contracts_facade.rs",
+      "cfg": "cfg (feature = \"interval\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_FACADE-019",
+      "file": "tests/contracts_facade.rs",
+      "selector": "test:facade_w2_stored_backends_exports",
+      "status": "curated",
+      "kind": "contract",
+      "tags": [
+        "adapters",
+        "backends",
+        "hash",
+        "ordered",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "adapters",
+      "provenance": "crates/frost-collections/src/lib.rs",
+      "contracts": [
+        "C-FACADE-API-SURFACE",
+        "C-ADAPTERS-W2-BACKENDS"
+      ],
+      "oracle": "Facade frost::adapters::{RapidBuildHasher, FoldBuildHasher, Rpds*} and frost::backend::rpds freeze and answer lookups accurately",
+      "scenario": "Construct seeded rapidhash/foldhash hashers and frozen rpds map/set/vector adapters through frost::adapters and frost::backend::rpds",
+      "seed": "fixed",
+      "target": "tests/contracts_facade.rs",
+      "cfg": "cfg (all (feature = \"rapidhash-4\" , feature = \"foldhash-0_2\" , feature = \"rpds-1\"))",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_FACADE-020",
+      "file": "tests/contracts_facade.rs",
+      "selector": "test:facade_w2_core_seq_and_computed_exports",
+      "status": "curated",
+      "kind": "contract",
+      "tags": [
+        "set-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "crates/frost-collections/src/lib.rs",
+      "contracts": [
+        "C-FACADE-API-SURFACE"
+      ],
+      "oracle": "Core-only (--no-default-features) frost::seq, frost::computed, and frost::set::SortedSetSource exports compile and match exact slice/array views, Kleene algebra, and ContextBound semantics",
+      "scenario": "Exercise core-only frost::seq and frost::computed primitives without alloc",
+      "seed": "none",
+      "target": "tests/contracts_facade.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_FACADE-021",
+      "file": "tests/contracts_facade.rs",
+      "selector": "test:facade_w2_alloc_complete_export_surface_probe",
+      "status": "curated",
+      "kind": "contract",
+      "tags": [
+        "set-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "crates/frost-collections/src/lib.rs",
+      "contracts": [
+        "C-FACADE-API-SURFACE"
+      ],
+      "oracle": "Every Wave W2 alloc-profile facade export (including DeltaOverlayUnorderedIter, BoundedUnboundedDifference, SeqViewMaterializeExt, SortedSetSource, IntoSet*, and ComputedSetPlan*) imports and operates via frost::{set,seq,computed}",
+      "scenario": "Compile and execute full Wave W2 alloc-profile facade export surface probe",
+      "seed": "none",
+      "target": "tests/contracts_facade.rs",
+      "cfg": "cfg (feature = \"alloc\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_FACADE-022",
+      "file": "tests/contracts_facade.rs",
+      "selector": "test:facade_w2_rapidhash_independent_feature_export",
+      "status": "curated",
+      "kind": "contract",
+      "tags": [
+        "adapters",
+        "backends",
+        "hash",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "adapters",
+      "provenance": "crates/frost-collections/src/lib.rs",
+      "contracts": [
+        "C-FACADE-API-SURFACE",
+        "C-ADAPTERS-W2-BACKENDS"
+      ],
+      "oracle": "RapidBuildHasher, RapidHasher, RapidQualityBuildHasher, and RapidQualityHasher resolve and hash deterministically under rapidhash-4 alone",
+      "scenario": "Exercise frost::adapters rapidhash wrappers under independent feature rapidhash-4",
+      "seed": "fixed",
+      "target": "tests/contracts_facade.rs",
+      "cfg": "cfg (feature = \"rapidhash-4\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_FACADE-023",
+      "file": "tests/contracts_facade.rs",
+      "selector": "test:facade_w2_foldhash_independent_feature_export",
+      "status": "curated",
+      "kind": "contract",
+      "tags": [
+        "adapters",
+        "backends",
+        "hash",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "adapters",
+      "provenance": "crates/frost-collections/src/lib.rs",
+      "contracts": [
+        "C-FACADE-API-SURFACE",
+        "C-ADAPTERS-W2-BACKENDS"
+      ],
+      "oracle": "FoldBuildHasher, FoldHasher, FoldQualityBuildHasher, and FoldQualityHasher resolve and hash deterministically under foldhash-0_2 alone",
+      "scenario": "Exercise frost::adapters foldhash wrappers under independent feature foldhash-0_2",
+      "seed": "fixed",
+      "target": "tests/contracts_facade.rs",
+      "cfg": "cfg (feature = \"foldhash-0_2\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_FACADE-024",
+      "file": "tests/contracts_facade.rs",
+      "selector": "test:facade_w2_rpds_independent_feature_export",
+      "status": "curated",
+      "kind": "contract",
+      "tags": [
+        "adapters",
+        "backends",
+        "hash",
+        "ordered",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "adapters",
+      "provenance": "crates/frost-collections/src/lib.rs",
+      "contracts": [
+        "C-FACADE-API-SURFACE",
+        "C-ADAPTERS-W2-BACKENDS"
+      ],
+      "oracle": "RpdsHashMap, RpdsHashSet, RpdsOrdMap, RpdsOrdSet, RpdsVector, and frost::backend::rpds resolve and freeze cleanly under rpds-1 alone",
+      "scenario": "Exercise frost::adapters rpds wrappers under independent feature rpds-1",
+      "seed": "none",
+      "target": "tests/contracts_facade.rs",
+      "cfg": "cfg (feature = \"rpds-1\")",
+      "cost": "fast"
+    },
+    {
       "id": "T-ALLOCATION_ACCOUNTING-001",
       "file": "tests/allocation_accounting.rs",
       "selector": "target",
@@ -3487,6 +3780,30 @@
       "seed": "fixed",
       "target": "tests/exotic_alloc_accounting.rs",
       "cfg": "cfg (all (feature = \"std\" , feature = \"mphf\" , feature = \"filter\" , feature = \"succinct\" , feature = \"int-set\"))",
+      "cost": "fast"
+    },
+    {
+      "id": "T-EMBEDDED_LINK-001",
+      "file": "verification/profile-downstream/bin/embedded_link.rs",
+      "selector": "target",
+      "status": "curated",
+      "kind": "contract",
+      "tags": [
+        "profile",
+        "hash",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "adapters",
+      "provenance": "docs/design/adr/0033-high-performance-external-crate-backends.md",
+      "contracts": [
+        "C-FACADE-API-SURFACE"
+      ],
+      "oracle": "scripts/check-embedded-link.sh discovers the mangled panic-handler entry symbol, proves --fatal-warnings rejects a missing entry decoy, links bare-metal #![no_std] #![forbid(unsafe_code)] ELF images with nonzero entry address, retains #[inline(never)] probe symbols under --gc-sections, and leaves zero undefined symbols",
+      "scenario": "Link embedded_link binary against frost-collections under make embedded on thumbv6m-none-eabi (rapidhash-4) and thumbv7em-none-eabihf (rapidhash-4, foldhash-0_2)",
+      "seed": "none",
+      "target": "verification/profile-downstream/bin/embedded_link.rs",
+      "cfg": "cfg_attr (target_os = \"none\" , no_std); cfg_attr (target_os = \"none\" , no_main)",
       "cost": "fast"
     }
   ],

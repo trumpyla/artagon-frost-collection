@@ -2200,3 +2200,553 @@ fn facade_mixed_profile_bimap_contracts() {
     assert_eq!(pmap.get_by_left("svc/auth"), Some(&443));
     assert_eq!(pmap.decode_by_right(&5432).as_deref(), Some("svc/db"));
 }
+
+#[test]
+fn facade_w2_core_policy_algebra_set_map_views() {
+    use frost::algebra::{Monoid, Semigroup, Sum};
+    use frost::map::{Aligned, MapSource, map_view};
+    use frost::policy::{MemoryBudget, OptimizeFor, TargetFpr};
+    use frost::set::{CountBounds, SetSource, view};
+
+    struct SliceSet<'a>(&'a [u32]);
+    impl ElementType for SliceSet<'_> {
+        type Item = u32;
+    }
+    impl Len for SliceSet<'_> {
+        fn len(&self) -> usize {
+            self.0.len()
+        }
+    }
+    impl SetContains<u32> for SliceSet<'_> {
+        fn contains(&self, query: &u32) -> bool {
+            self.0.binary_search(query).is_ok()
+        }
+    }
+    impl Elements for SliceSet<'_> {
+        type Iter<'a>
+            = core::slice::Iter<'a, u32>
+        where
+            Self: 'a;
+        fn elements(&self) -> Self::Iter<'_> {
+            self.0.iter()
+        }
+    }
+    impl SetSource for SliceSet<'_> {}
+
+    struct SliceMap<'a>(&'a [(u32, u32)]);
+    impl MapTypes for SliceMap<'_> {
+        type Key = u32;
+        type Value = u32;
+    }
+    impl Len for SliceMap<'_> {
+        fn len(&self) -> usize {
+            self.0.len()
+        }
+    }
+    impl ValueRef<u32> for SliceMap<'_> {
+        type Value = u32;
+        fn get_ref(&self, key: &u32) -> Option<&u32> {
+            self.0
+                .binary_search_by_key(key, |(k, _)| *k)
+                .ok()
+                .map(|idx| &self.0[idx].1)
+        }
+    }
+    impl Entries for SliceMap<'_> {
+        type Iter<'a>
+            = core::iter::Map<core::slice::Iter<'a, (u32, u32)>, fn(&(u32, u32)) -> (&u32, &u32)>
+        where
+            Self: 'a;
+        fn entries(&self) -> Self::Iter<'_> {
+            self.0.iter().map(|(k, v)| (k, v))
+        }
+    }
+    impl MapSource for SliceMap<'_> {}
+
+    assert_eq!(OptimizeFor::Latency, OptimizeFor::Latency);
+    assert_eq!(MemoryBudget::bytes(1024).get(), 1024);
+    assert!(TargetFpr::new(0.01).is_ok());
+    assert!(TargetFpr::new(0.0).is_err());
+    assert_eq!(Sum::<u32>::identity().combine(&Sum(5)), Sum(5));
+
+    let a = SliceSet(&[1, 2, 3]);
+    let b = SliceSet(&[2, 3, 4]);
+    let expr = view(&a).union(view(&b));
+    assert_eq!(expr.try_count(), Ok(4));
+    let bounds = expr.bounds();
+    assert!(bounds.lower() <= 4 && bounds.upper().is_none_or(|u| 4 <= u));
+    assert_eq!(CountBounds::exact(4).lower(), 4);
+    assert_eq!(CountBounds::exact(4).upper(), Some(4));
+
+    let ml = SliceMap(&[(1, 10), (2, 20)]);
+    let mr = SliceMap(&[(2, 200), (3, 300)]);
+    let joined: Vec<(u32, Aligned<u32, u32>)> = map_view(&ml)
+        .full_join(map_view(&mr))
+        .map(|(k, v)| (*k, v.copied()))
+        .collect();
+    assert_eq!(
+        joined,
+        vec![
+            (1, Aligned::Left(10)),
+            (2, Aligned::Both(20, 200)),
+            (3, Aligned::Right(300)),
+        ]
+    );
+}
+
+#[cfg(feature = "alloc")]
+#[test]
+#[allow(clippy::too_many_lines)]
+fn facade_w2_alloc_views_computed_and_bag_multimap() {
+    use frost::computed::{
+        ComputedPlanBuilder, DeltaOverlay, EmptySet, Knowledge, KnownSetView, ObservationProfile,
+        PairRelation, REWRITE_CONTRACTS, SetEvent, simplify_intersection, simplify_union,
+    };
+    use frost::family::{
+        FrozenOrderedBagMultimap, FrozenOrderedMap, FrozenOrderedSet, MutableOrderedBagMultimap,
+    };
+    use frost::map::{Aligned, map_view};
+    use frost::seq::{empty_seq, seq_view};
+    use frost::set::{PreparedSetExprBuilder, view};
+
+    fn clone_value<T: Clone>(value: &T) -> T {
+        value.clone()
+    }
+
+    let s1: FrozenOrderedSet<u32> = [1, 2, 3].into_iter().collect();
+    let s2: FrozenOrderedSet<u32> = [2, 3, 4].into_iter().collect();
+    let mut pb = PreparedSetExprBuilder::new();
+    let n1 = pb.try_leaf(&s1).unwrap();
+    let n2 = pb.try_leaf(&s2).unwrap();
+    let root = pb.try_intersection(&n1, &n2).unwrap();
+    let prepared = pb.try_build(&root).unwrap();
+    assert_eq!(prepared.iter().copied().collect::<Vec<_>>(), vec![2, 3]);
+
+    let v1: frost::family::FrozenVec<u32> = [10, 20].into_iter().collect();
+    let v2: frost::family::FrozenVec<u32> = [30].into_iter().collect();
+    let empty_s = empty_seq::<u32>();
+    let empty_s_copy = clone_value(&empty_s);
+    let leaf_v1 = seq_view(&v1);
+    let leaf_v1_copy = clone_value(&leaf_v1);
+    let slice_v1 = leaf_v1_copy.try_slice(0..1).unwrap();
+    assert_ne!(format!("{:?}", slice_v1.iter()), "");
+    assert_eq!(slice_v1.iter().copied().collect::<Vec<_>>(), vec![10]);
+    let seq_items: Vec<u32> = empty_s_copy
+        .concat(leaf_v1)
+        .concat(seq_view(&v2))
+        .iter()
+        .copied()
+        .collect();
+    assert_eq!(seq_items, vec![10, 20, 30]);
+
+    let mut mbm = MutableOrderedBagMultimap::new();
+    mbm.try_insert(1_u32, 10_u32).unwrap();
+    mbm.try_insert(1_u32, 10_u32).unwrap();
+    mbm.try_insert(2_u32, 20_u32).unwrap();
+    let fbm: FrozenOrderedBagMultimap<u32, u32> = mbm.freeze();
+    assert_eq!(fbm.count(&1, &10), 2);
+    assert_eq!(fbm.total_occurrences_wide(), 3);
+
+    let es = EmptySet::<u32>::default();
+    let es_clone = clone_value(&es);
+    assert_eq!(es, es_clone);
+    {
+        use core::hash::{Hash, Hasher};
+        let mut h = std::collections::hash_map::DefaultHasher::new();
+        es.hash(&mut h);
+        let _ = h.finish();
+    }
+    let known = KnownSetView::exact(view(&s1));
+    assert_eq!(known.bounds().lower(), 3);
+    assert_eq!(known.classify(&2), Knowledge::Member);
+    assert_eq!(known.classify(&99), Knowledge::NonMember);
+
+    let overlay = DeltaOverlay::try_new(
+        &s1,
+        10,
+        [(11, SetEvent::Insert(4)), (12, SetEvent::Delete(1))],
+    )
+    .unwrap();
+    assert_eq!(overlay.through(), 12);
+    assert_eq!(overlay.delta_len(), 2);
+    assert_eq!(
+        <DeltaOverlay<'_, FrozenOrderedSet<u32>, u32> as frost::read::SetGet<u32>>::get(
+            &overlay, &2
+        ),
+        Some(&2)
+    );
+    let mut ov_iter = overlay.iter();
+    assert_eq!(ov_iter.by_ref().copied().collect::<Vec<_>>(), vec![2, 3, 4]);
+    assert_eq!(ov_iter.size_hint(), (0, Some(0)));
+
+    let (empty_compacted, empty_wm) = DeltaOverlay::try_compact_owned(
+        FrozenOrderedSet::<u32>::default(),
+        0,
+        core::iter::empty::<(u64, SetEvent<u32>)>(),
+    )
+    .unwrap();
+    assert!(empty_compacted.is_empty());
+    assert_eq!(empty_wm, 0);
+    let (tail_compacted, tail_wm) = DeltaOverlay::try_compact_owned(
+        [10_u32, 20].into_iter().collect::<FrozenOrderedSet<u32>>(),
+        5,
+        [(6, SetEvent::Insert(1))],
+    )
+    .unwrap();
+    assert_eq!(
+        tail_compacted.iter().copied().collect::<Vec<_>>(),
+        vec![1, 10, 20]
+    );
+    assert_eq!(tail_wm, 6);
+
+    let s3: FrozenOrderedSet<u32> = [10, 11].into_iter().collect();
+    let simp_disjoint = simplify_intersection(
+        KnownSetView::exact(view(&s1)),
+        KnownSetView::exact(view(&s3)),
+        PairRelation::Disjoint,
+        ObservationProfile::RepresentativePreserving,
+    );
+    assert!(!simp_disjoint.contains(&1));
+    assert_eq!(simp_disjoint.iter().next(), None);
+    assert!(simp_disjoint.facts().is_known_empty());
+    let simp_union = simplify_union(
+        KnownSetView::exact(view(&s1)),
+        KnownSetView::exact(view(&s1)),
+        PairRelation::Equal,
+        ObservationProfile::RepresentativePreserving,
+    );
+    assert!(simp_union.contains(&2));
+    assert_eq!(simp_union.facts().exact_cardinality(), Some(3));
+
+    assert_eq!(REWRITE_CONTRACTS.len(), 20);
+    let mut cb = ComputedPlanBuilder::new();
+    let c1 = cb.try_leaf(&s1).unwrap();
+    let c2 = cb.try_leaf(&s2).unwrap();
+    let cu = cb.try_union(&c1, &c2).unwrap();
+    let plan = cb
+        .try_optimize(&cu, ObservationProfile::RepresentativePreserving)
+        .unwrap();
+    assert_eq!(plan.iter().copied().collect::<Vec<_>>(), vec![1, 2, 3, 4]);
+    assert_eq!(plan.receipt().applied_rules(), []);
+    assert!(plan.receipt().root_facts().bounds().lower() >= 3);
+    assert!(!plan.receipt().was_simplified());
+
+    let m1: FrozenOrderedMap<u32, u32> = [(1, 10), (2, 20)].into_iter().collect();
+    let m2: FrozenOrderedMap<u32, u32> = [(2, 200), (3, 300)].into_iter().collect();
+    let merged = m1.align_with(&m2, |_k, a| match a {
+        Aligned::Left(&l) => Some(l),
+        Aligned::Right(&r) => Some(r),
+        Aligned::Both(&l, &r) => Some(l + r),
+    });
+    assert_eq!(merged.get(&2), Some(&220));
+    assert_eq!(map_view(&m1).inner_join(map_view(&m2)).count(), 1);
+}
+
+#[cfg(feature = "persistent-int-set")]
+#[test]
+fn facade_w2_persistent_int_set_exports() {
+    use frost::persistent::{PersistentIntSet, PersistentIntSetLimits};
+
+    let base: PersistentIntSet<u32> =
+        PersistentIntSet::try_from_iter([1_u32, 2, 3], PersistentIntSetLimits::default()).unwrap();
+    let branch = base.try_with_inserted(4).unwrap();
+    assert!(!base.contains(&4));
+    assert!(branch.contains(&4));
+    assert_eq!(branch.iter().collect::<Vec<_>>(), vec![1, 2, 3, 4]);
+}
+
+#[cfg(feature = "int-set")]
+#[test]
+fn facade_w2_int_set_expr_exports() {
+    use frost::integer::{FrozenIntSet, IntSetExpr};
+
+    let a: FrozenIntSet<u32> = [1, 2, 3, 5].into_iter().collect();
+    let b: FrozenIntSet<u32> = [2, 3, 4, 5].into_iter().collect();
+    let expr = IntSetExpr::from(&a).and(&b);
+    assert_eq!(expr.count_wide(), 3);
+    assert_eq!(expr.iter().collect::<Vec<_>>(), vec![2, 3, 5]);
+}
+
+#[cfg(feature = "interval")]
+#[test]
+fn facade_w2_interval_align_with_exports() {
+    use frost::interval::{FrozenIntervalMap, Interval};
+    use frost::map::Aligned;
+
+    let left: FrozenIntervalMap<u32, u32> =
+        FrozenIntervalMap::from_iter([(Interval::closed(1, 5), 10)]);
+    let right: FrozenIntervalMap<u32, u32> =
+        FrozenIntervalMap::from_iter([(Interval::closed(3, 7), 20)]);
+    let aligned = left.align_with(&right, |a| match a {
+        Aligned::Left(&l) => Some(l),
+        Aligned::Right(&r) => Some(r),
+        Aligned::Both(&l, &r) => Some(l + r),
+    });
+    assert_eq!(aligned.get(&2), Some(&10));
+    assert_eq!(aligned.get(&4), Some(&30));
+    assert_eq!(aligned.get(&6), Some(&20));
+}
+
+#[cfg(all(feature = "rapidhash-4", feature = "foldhash-0_2", feature = "rpds-1"))]
+#[test]
+fn facade_w2_stored_backends_exports() {
+    use frost::adapters::{
+        FoldBuildHasher, RapidBuildHasher, RpdsHashMap, RpdsOrdMap, RpdsOrdSet, RpdsVector,
+    };
+    use frost::backend::rpds;
+
+    let rapid = RapidBuildHasher::with_seed(42);
+    let fold = FoldBuildHasher::with_seed(42);
+    assert_eq!(rapid.seed(), 42);
+    assert_eq!(fold.seed(), 42);
+
+    let m = RpdsHashMap::new(
+        rpds::HashTrieMapSync::new_with_hasher_and_ptr_kind(rapid).insert(1_u32, 10_u32),
+    )
+    .freeze_with(Retain);
+    assert_eq!(m.get(&1), Some(&10));
+
+    let om = RpdsOrdMap::new(rpds::RedBlackTreeMapSync::new_sync().insert(2_u32, 20_u32))
+        .freeze_with(Retain);
+    assert_eq!(om.get(&2), Some(&20));
+
+    let os =
+        RpdsOrdSet::new(rpds::RedBlackTreeSetSync::new_sync().insert(3_u32)).freeze_with(Retain);
+    assert!(os.contains(&3));
+
+    let v = RpdsVector::new(rpds::VectorSync::new_sync().push_back(7_u32)).freeze_with(Retain);
+    assert_eq!(v.len(), 1);
+}
+
+#[test]
+fn facade_w2_core_seq_and_computed_exports() {
+    use frost::computed::{
+        BoundedSymmetricDifference, BoundedUnboundedDifference, Completeness, ContextBound,
+        ContextMismatch, EmptySet, ExactUpper, InvalidKnowledgeBounds, Knowledge, KnownExactIter,
+        KnownSetView, PairRelation, SetFacts, Unbounded, empty_known_view, empty_view,
+    };
+    use frost::seq::{
+        Concat, Empty, Leaf, Reverse, SeqNode, SeqNodeLen, SeqSource, SeqView, SeqViewIter, Slice,
+        SliceIter, SliceOutOfBounds, StableMerge, StableMergeIter, Zip, ZipExact, ZipIter,
+        empty_seq, seq_view,
+    };
+    use frost::set::SortedSetSource;
+
+    type LeftLeaf<'a> = Leaf<'a, [u32; 3]>;
+    type RightLeaf<'a> = Leaf<'a, [u32; 2]>;
+    type EmptyLeaf = frost::set::Leaf<'static, EmptySet<u32>>;
+    type SliceIterU32<'a> = core::slice::Iter<'a, u32>;
+    type MergeIterProbe<'a> =
+        StableMergeIter<'a, SliceIterU32<'a>, SliceIterU32<'a>, fn(&u32) -> u32, u32, u32>;
+
+    fn assert_seq_source<S: SeqSource + ?Sized>() {}
+    fn assert_sorted_set_source<S: SortedSetSource + ?Sized>() {}
+    fn check_seq_traits<'a, N: SeqNode<'a> + SeqNodeLen>(_v: &SeqView<N>) {}
+    assert_seq_source::<[u32]>();
+    assert_seq_source::<[u32; 3]>();
+    assert_sorted_set_source::<EmptySet<u32>>();
+
+    // Exercise core-only SeqView over arrays/slices with zero alloc required.
+    let left = [1_u32, 3, 5];
+    let right = [2_u32, 4];
+    let cat: SeqView<Concat<LeftLeaf<'_>, RightLeaf<'_>>> =
+        seq_view(&left).concat(seq_view(&right));
+    assert_eq!(cat.len_wide(), 5);
+    let mut out = [0_u32; 5];
+    for (slot, &val) in out.iter_mut().zip(cat.iter()) {
+        *slot = val;
+    }
+    assert_eq!(out, [1, 3, 5, 2, 4]);
+    let sliced: SeqView<Slice<LeftLeaf<'_>>> = seq_view(&left).try_slice(1..3).unwrap();
+    let _: Result<SeqView<Slice<LeftLeaf<'_>>>, SliceOutOfBounds> =
+        seq_view(&left).try_slice(0..10);
+    let rev: SeqView<Reverse<Slice<LeftLeaf<'_>>>> = sliced.rev();
+    let mut rev_out = [0_u32; 2];
+    for (slot, &val) in rev_out.iter_mut().zip(rev.iter()) {
+        *slot = val;
+    }
+    assert_eq!(rev_out, [5, 3]);
+    let _empty: SeqView<Empty<u32>> = empty_seq();
+    let _zip: Zip<_, _> = seq_view(&left).zip(seq_view(&right));
+    let _zip_ex: ZipExact<_, _> = seq_view(&right).try_zip_exact(seq_view(&right)).unwrap();
+    let _merge: StableMerge<_, _, _> =
+        seq_view(&left).stable_merge_by_key(seq_view(&right), |&x| x);
+    let _: Option<SeqViewIter<'_, LeftLeaf<'_>>> = None;
+    let _: Option<SliceIter<SliceIterU32<'_>>> = None;
+    let _: Option<ZipIter<SliceIterU32<'_>, SliceIterU32<'_>>> = None;
+    let _: Option<MergeIterProbe<'_>> = None;
+    check_seq_traits(&cat);
+
+    // Exercise core-only computed primitives with zero alloc required.
+    assert_eq!(
+        Knowledge::Member.and(Knowledge::Possible),
+        Knowledge::Possible
+    );
+    assert_eq!(
+        Knowledge::NonMember.or(Knowledge::Member),
+        Knowledge::Member
+    );
+    let ek: KnownSetView<EmptyLeaf, ExactUpper> = empty_known_view();
+    assert_eq!(ek.classify(&42), Knowledge::NonMember);
+    assert_eq!(ek.facts(), SetFacts::empty());
+    let _ev = empty_view::<u32>();
+    assert_eq!(
+        PairRelation::prove_from_ordered_sets(
+            &EmptySet::<u32>::default(),
+            &EmptySet::<u32>::default()
+        ),
+        PairRelation::Equal
+    );
+    let ctx = ContextBound::complete("tenant-a", 7_u32);
+    assert_eq!(ctx.get(&"tenant-a"), Some((&7_u32, Completeness::Complete)));
+    let mismatch: Result<ContextBound<&str, u32>, ContextMismatch> =
+        ctx.try_combine(ContextBound::complete("tenant-b", 9_u32), |a, b| a + b);
+    assert_eq!(mismatch, Err(ContextMismatch::IncompatibleContext));
+    let _: Option<InvalidKnowledgeBounds> = None;
+    let _: Option<Unbounded> = None;
+    let _: Option<KnownExactIter<'_, EmptyLeaf>> = None;
+    let _: Option<BoundedSymmetricDifference<EmptyLeaf, EmptyLeaf, EmptyLeaf, EmptyLeaf>> = None;
+    let _: Option<BoundedUnboundedDifference<EmptyLeaf, EmptyLeaf, EmptyLeaf>> = None;
+}
+
+#[cfg(feature = "alloc")]
+#[test]
+fn facade_w2_alloc_complete_export_surface_probe() {
+    use frost::computed::{
+        BoundedSymmetricDifference, BoundedUnboundedDifference, ComputedPlanBuilder,
+        ComputedSetPlan, ComputedSetPlanIter, DeltaError, DeltaOverlay, DeltaOverlayIter,
+        DeltaOverlayUnorderedIter, ObservationProfile, PlanNodeId, REWRITE_CONTRACTS,
+        RewriteContract, RewriteReceipt, RewriteRule, SetEvent, SimplifiedView, SimplifiedViewIter,
+        simplify_difference, simplify_intersection, simplify_symmetric_difference, simplify_union,
+    };
+    use frost::family::FrozenOrderedSet;
+    use frost::seq::{SeqViewMaterializeExt, seq_view};
+    use frost::set::{
+        DEFAULT_MAX_LEAVES, DEFAULT_MAX_NODES, IntoSetDifference, IntoSetIntersection,
+        IntoSetSymmetricDifference, IntoSetUnion, NodeId, PrepareNode, PreparedExprError,
+        PreparedExprLimits, PreparedSetExpr, PreparedSetExprBuilder, PreparedSetExprIter,
+        SortedSetSource,
+    };
+
+    type EmptyLeaf = frost::set::Leaf<'static, frost::computed::EmptySet<u32>>;
+
+    fn assert_sorted<S: SortedSetSource>() {}
+    fn assert_prepare_node<'a, P: PrepareNode<'a, u32>>() {}
+    assert_sorted::<FrozenOrderedSet<u32>>();
+    assert_prepare_node::<frost::set::Leaf<'_, FrozenOrderedSet<u32>>>();
+    const {
+        assert!(DEFAULT_MAX_LEAVES > 0);
+        assert!(DEFAULT_MAX_NODES > 0);
+    }
+    let _limits = PreparedExprLimits::new(DEFAULT_MAX_NODES, DEFAULT_MAX_LEAVES);
+    let _: Option<PreparedExprError> = None;
+    let _: Option<NodeId> = None;
+    let _: Option<PreparedSetExpr<'_, u32>> = None;
+    let _: Option<PreparedSetExprBuilder<'_, u32>> = None;
+    let _: Option<PreparedSetExprIter<'_, '_, u32>> = None;
+    let s: FrozenOrderedSet<u32> = seq_view(&[3_u32, 1, 2]).to_ordered_set();
+    let overlay = DeltaOverlay::try_new(&s, 0, [(1, SetEvent::Delete(2))]).unwrap();
+    let mut unord: DeltaOverlayUnorderedIter<'_, FrozenOrderedSet<u32>, u32> =
+        overlay.iter_unordered();
+    assert_eq!(unord.by_ref().count(), 2);
+    let _: Option<DeltaOverlayIter<'_, FrozenOrderedSet<u32>, u32>> = None;
+    let _: Option<DeltaError> = None;
+    let _: Option<ComputedPlanBuilder<'_, u32>> = None;
+    let _: Option<ComputedSetPlan<'_, u32>> = None;
+    let _: Option<ComputedSetPlanIter<'_, '_, u32>> = None;
+    let _: Option<PlanNodeId> = None;
+    let _: Option<RewriteContract> = None;
+    let _: Option<RewriteReceipt> = None;
+    let _: Option<RewriteRule> = None;
+    let _: Option<ObservationProfile> = None;
+    let _: Option<SimplifiedView<EmptyLeaf, EmptyLeaf, EmptyLeaf>> = None;
+    let _: Option<SimplifiedViewIter<'_, EmptyLeaf, EmptyLeaf, EmptyLeaf>> = None;
+    let _: Option<BoundedSymmetricDifference<EmptyLeaf, EmptyLeaf, EmptyLeaf, EmptyLeaf>> = None;
+    let _: Option<BoundedUnboundedDifference<EmptyLeaf, EmptyLeaf, EmptyLeaf>> = None;
+    let _: Option<IntoSetUnion<u32>> = None;
+    let _: Option<IntoSetIntersection<u32>> = None;
+    let _: Option<IntoSetDifference<u32>> = None;
+    let _: Option<IntoSetSymmetricDifference<u32>> = None;
+    let _ = (
+        REWRITE_CONTRACTS.len(),
+        simplify_union::<
+            frost::set::Leaf<'_, FrozenOrderedSet<u32>>,
+            frost::set::Leaf<'_, FrozenOrderedSet<u32>>,
+        >,
+        simplify_intersection::<
+            frost::set::Leaf<'_, FrozenOrderedSet<u32>>,
+            frost::set::Leaf<'_, FrozenOrderedSet<u32>>,
+        >,
+        simplify_difference::<
+            frost::set::Leaf<'_, FrozenOrderedSet<u32>>,
+            frost::set::Leaf<'_, FrozenOrderedSet<u32>>,
+        >,
+        simplify_symmetric_difference::<
+            frost::set::Leaf<'_, FrozenOrderedSet<u32>>,
+            frost::set::Leaf<'_, FrozenOrderedSet<u32>>,
+        >,
+    );
+}
+
+#[cfg(feature = "rapidhash-4")]
+#[test]
+fn facade_w2_rapidhash_independent_feature_export() {
+    use core::hash::BuildHasher;
+    use frost::adapters::{
+        RapidBuildHasher, RapidHasher, RapidQualityBuildHasher, RapidQualityHasher,
+    };
+
+    let fast = RapidBuildHasher::with_seed(11);
+    let qual = RapidQualityBuildHasher::with_seed(11);
+    let _: RapidHasher = fast.build_hasher();
+    let _: RapidQualityHasher = qual.build_hasher();
+    assert_eq!(
+        fast.hash_one(42_u64),
+        RapidBuildHasher::with_seed(11).hash_one(42_u64)
+    );
+    assert_eq!(
+        qual.hash_one(42_u64),
+        RapidQualityBuildHasher::with_seed(11).hash_one(42_u64)
+    );
+}
+
+#[cfg(feature = "foldhash-0_2")]
+#[test]
+fn facade_w2_foldhash_independent_feature_export() {
+    use core::hash::BuildHasher;
+    use frost::adapters::{FoldBuildHasher, FoldHasher, FoldQualityBuildHasher, FoldQualityHasher};
+
+    let fast = FoldBuildHasher::with_seed(23);
+    let qual = FoldQualityBuildHasher::with_seed(23);
+    let _: FoldHasher = fast.build_hasher();
+    let _: FoldQualityHasher = qual.build_hasher();
+    assert_eq!(
+        fast.hash_one(42_u64),
+        FoldBuildHasher::with_seed(23).hash_one(42_u64)
+    );
+    assert_eq!(
+        qual.hash_one(42_u64),
+        FoldQualityBuildHasher::with_seed(23).hash_one(42_u64)
+    );
+}
+
+#[cfg(feature = "rpds-1")]
+#[test]
+fn facade_w2_rpds_independent_feature_export() {
+    use frost::adapters::{RpdsHashMap, RpdsHashSet, RpdsOrdMap, RpdsOrdSet, RpdsVector};
+    use frost::backend::rpds;
+
+    let hm = RpdsHashMap::new(rpds::HashTrieMapSync::new_sync().insert(1_u32, 10_u32))
+        .freeze_with(Retain);
+    assert_eq!(hm.get(&1), Some(&10));
+    let hs = RpdsHashSet::new(rpds::HashTrieSetSync::new_sync().insert(2_u32)).freeze_with(Retain);
+    assert!(hs.contains(&2));
+    let om = RpdsOrdMap::new(rpds::RedBlackTreeMapSync::new_sync().insert(3_u32, 30_u32))
+        .freeze_with(Retain);
+    assert_eq!(om.get(&3), Some(&30));
+    let os =
+        RpdsOrdSet::new(rpds::RedBlackTreeSetSync::new_sync().insert(4_u32)).freeze_with(Retain);
+    assert!(os.contains(&4));
+    let v = RpdsVector::new(rpds::VectorSync::new_sync().push_back(5_u32)).freeze_with(Retain);
+    assert_eq!(v.len(), 1);
+}
