@@ -18,6 +18,10 @@ int-set = ["dep:roaring"]
 # Granular succinct profile (`CR-FEAT-4`, ADR-0020). It is independent of
 # `int-set`, activates no dependency, and never resolves `roaring`.
 succinct = []
+# Granular persistent integer-set profile (`CR-FEAT-4`, ADR-0024). It is
+# independent of `int-set`, activates no dependency, and never resolves
+# `roaring`.
+persistent-int-set = []
 std = ["frost-core/std", "frost-domain/std", "roaring?/std"]
 # Framework compatibility lines forwarded to `frost-core` and `frost-domain`.
 serde-1 = ["frost-core/serde-1", "frost-domain/serde-1"]
@@ -55,6 +59,10 @@ required-features = ["succinct"]
 [[test]]
 name = "rank_select"
 required-features = ["succinct"]
+
+[[test]]
+name = "contracts_persistent_int"
+required-features = ["persistent-int-set"]
 
 [[bench]]
 name = "integer_sets"
@@ -94,6 +102,11 @@ harness = false
 [[bench]]
 name = "exotic_elias_fano"
 required-features = ["succinct"]
+harness = false
+
+[[bench]]
+name = "persistent_int_set"
+required-features = ["persistent-int-set", "int-set"]
 harness = false
 
 [lints]

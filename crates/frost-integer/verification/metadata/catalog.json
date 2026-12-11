@@ -57,6 +57,20 @@
         "ProbeCounts",
         "CapacityExceeded"
       ]
+    },
+    {
+      "id": "C-PERSISTENT-INT-SET",
+      "title": "PersistentIntSet structural-sharing B+ tree directory preserves snapshot isolation, canonical 16-bit chunk thresholds, transactional per-result limits, canonical value laws, and FrozenIntSet interop without roaring",
+      "source": "docs/design/adr/0024-persistent-int-set-admission.md; docs/design/proposals/persistent-integer-storage.md; openspec/changes/persistent-int-set-admission/specs/persistent-int-set/spec.md; crates/frost-integer/src/persistent/mod.rs",
+      "obligations": [
+        "PersistentIntSet",
+        "PersistentIntSetLimits",
+        "PersistentIntSetError",
+        "PersistentIntSetStats",
+        "PersistentIntSetIter",
+        "PersistentEncodedValues",
+        "FrozenIntSet::try_to_persistent"
+      ]
     }
   ],
   "targets": [
@@ -235,6 +249,21 @@
       "kind": "test",
       "features": [
         "succinct"
+      ]
+    },
+    {
+      "path": "benches/persistent_int_set.rs",
+      "kind": "bench",
+      "features": [
+        "persistent-int-set",
+        "int-set"
+      ]
+    },
+    {
+      "path": "tests/contracts_persistent_int.rs",
+      "kind": "test",
+      "features": [
+        "persistent-int-set"
       ]
     }
   ],
@@ -6177,6 +6206,267 @@
       "seed": "none",
       "target": "src/lib.rs",
       "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (feature = \"succinct\"); cfg (test)",
+      "cost": "fast"
+    },
+    {
+      "id": "B-PERSISTENT_INT_SET-001",
+      "file": "benches/persistent_int_set.rs",
+      "selector": "bench",
+      "status": "curated",
+      "tags": [
+        "integer",
+        "set-algebra",
+        "benchmark"
+      ],
+      "features": "inherit",
+      "area": "integer",
+      "provenance": "crates/frost-integer/benches/persistent_int_set.rs",
+      "kind": "benchmark",
+      "contracts": [
+        "C-PERSISTENT-INT-SET"
+      ],
+      "oracle": "Exact BTreeSet cardinality, membership hit-count, XOR digest, and retained-version lifecycle sum validated before timing via frost_test_support::bench",
+      "scenario": "Admission benchmark comparing PersistentIntSet against flat FrozenIntSet::chunked() and std::collections::BTreeSet across clone, point insert/remove, 32-version retained branching history, hit_50 lookup, iteration, disjoint/overlapping set algebra, build, and explicit conversion",
+      "seed": "fixed",
+      "target": "benches/persistent_int_set.rs",
+      "cfg": "none",
+      "cost": "timed",
+      "timing": "operation",
+      "control": "std::collections::BTreeSet<u64>"
+    },
+    {
+      "id": "T-LIB-150",
+      "file": "src/persistent/mod.rs",
+      "selector": "test:persistent::tests::container_thresholds_and_all_nine_pairs_match_oracle",
+      "status": "curated",
+      "tags": [
+        "integer",
+        "bitmap",
+        "set-algebra"
+      ],
+      "features": "inherit",
+      "area": "integer",
+      "provenance": "crates/frost-integer/src/persistent/mod.rs",
+      "kind": "exhaustive",
+      "contracts": [
+        "C-PERSISTENT-INT-SET"
+      ],
+      "oracle": "Exact per-probe Boolean set membership across all 9 canonical Array/Bitmap/Full container pairs, all 4 binary set operations, and 4096<->4097 and 65535<->65536 thresholds",
+      "scenario": "Verify canonical 16-bit chunk container promotion/demotion thresholds, payload-byte accounting, complements, and all nine container-pair binary algebra kernels",
+      "seed": "none",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (feature = \"persistent-int-set\"); cfg (test)",
+      "cost": "fast"
+    },
+    {
+      "id": "T-LIB-151",
+      "file": "src/persistent/mod.rs",
+      "selector": "test:persistent::tests::error_display_and_cardinality_overflow_checks_are_complete",
+      "status": "curated",
+      "tags": [
+        "integer",
+        "set-algebra"
+      ],
+      "features": "inherit",
+      "area": "integer",
+      "provenance": "crates/frost-integer/src/persistent/mod.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-PERSISTENT-INT-SET"
+      ],
+      "oracle": "Exact non-empty Display formatting across all PersistentIntSetError variants, PersistentIntSetLimits builder accessors, empty checked root construction, and Debug iterator formatting",
+      "scenario": "Verify PersistentIntSetError Display formatting, limits builders, checked union/symmetric-difference counts, and iterator Debug output",
+      "seed": "none",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (feature = \"persistent-int-set\"); cfg (test)",
+      "cost": "fast"
+    },
+    {
+      "id": "T-LIB-152",
+      "file": "src/persistent/mod.rs",
+      "selector": "test:persistent::tests::join_disjoint_handles_all_height_and_underfull_combinations",
+      "status": "curated",
+      "tags": [
+        "integer",
+        "set-algebra"
+      ],
+      "features": "inherit",
+      "area": "integer",
+      "provenance": "crates/frost-integer/src/persistent/mod.rs",
+      "kind": "exhaustive",
+      "contracts": [
+        "C-PERSISTENT-INT-SET"
+      ],
+      "oracle": "Complete B+ tree height, MIN_KEYS/MAX_KEYS fill, strict prefix ordering, and subtree metadata invariant verifier across equal-height, underfull, and tall/short disjoint joins",
+      "scenario": "Verify join_disjoint preserves every B+ tree invariant across equal-height merges, leaf/internal underfull rebalancing, and height-increasing left/right spine splits",
+      "seed": "none",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (feature = \"persistent-int-set\"); cfg (test)",
+      "cost": "fast"
+    },
+    {
+      "id": "T-LIB-153",
+      "file": "src/persistent/mod.rs",
+      "selector": "test:persistent::tests::tree_rebalance_split_borrow_merge_and_root_collapse_preserve_invariants",
+      "status": "curated",
+      "tags": [
+        "integer",
+        "set-algebra"
+      ],
+      "features": "inherit",
+      "area": "integer",
+      "provenance": "crates/frost-integer/src/persistent/mod.rs",
+      "kind": "exhaustive",
+      "contracts": [
+        "C-PERSISTENT-INT-SET"
+      ],
+      "oracle": "Complete B+ tree invariant verifier across height-3 growth, front/back/packed deletion rebalancing (borrow-left, borrow-right, merge, root collapse to empty), snapshot preservation, and sibling ptr_eq algebra",
+      "scenario": "Verify persistent B+ tree point insert splits, delete borrow/merge/root-collapse rebalancing, snapshot immutability, and derived-sibling subtree ptr_eq algebra",
+      "seed": "none",
+      "target": "src/lib.rs",
+      "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (feature = \"persistent-int-set\"); cfg (test)",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_PERSISTENT_INT-001",
+      "file": "tests/contracts_persistent_int.rs",
+      "selector": "test:persistent_int_container_boundaries_0_to_65536",
+      "status": "curated",
+      "tags": [
+        "integer",
+        "bitmap",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/contracts_persistent_int.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-PERSISTENT-INT-SET"
+      ],
+      "oracle": "Exact cardinality, bounds, logical payload bytes, transactional Full-to-Bitmap budget rejection, and partial-next/fold equivalence across 0/1/2/3/4095/4096/4097/65535/65536 and u64::MAX",
+      "scenario": "Verify PersistentIntSet container boundary transitions, payload-byte accounting, cross-chunk boundaries, top-of-u64 full chunks, and partial iterator folds",
+      "seed": "none",
+      "target": "tests/contracts_persistent_int.rs",
+      "cfg": "cfg (feature = \"persistent-int-set\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_PERSISTENT_INT-002",
+      "file": "tests/contracts_persistent_int.rs",
+      "selector": "test:persistent_int_frozen_round_trip_and_interop",
+      "status": "curated",
+      "tags": [
+        "integer",
+        "set-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/contracts_persistent_int.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-PERSISTENT-INT-SET"
+      ],
+      "oracle": "Exact bidirectional member-set equality and error propagation between PersistentIntSet and FrozenIntSet across Auto, Sorted, Dense, Roaring, and Chunked policies",
+      "scenario": "Verify try_from_frozen, try_to_frozen, and FrozenIntSet::try_to_persistent round-trips across all five IntSetPolicy modes, empty/4096/4097/65536/signed-extreme sets, and budget rejections",
+      "seed": "none",
+      "target": "tests/contracts_persistent_int.rs",
+      "cfg": "cfg (feature = \"persistent-int-set\"); cfg (feature = \"int-set\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_PERSISTENT_INT-003",
+      "file": "tests/contracts_persistent_int.rs",
+      "selector": "test:persistent_int_limits_inheritance_transactional_errors_and_codecs",
+      "status": "curated",
+      "tags": [
+        "integer",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/contracts_persistent_int.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-PERSISTENT-INT-SET"
+      ],
+      "oracle": "Exact PersistentIntSetLimits inheritance, transactional error rejection on no-op/self/empty paths, and codec-law violation checks across custom WordCodec types",
+      "scenario": "Verify componentwise-min/left limit inheritance, tight limit rejection on shortcuts without mutating retained versions, and InvalidCode/CodecRoundTrip/NonCanonicalCode/NonMonotonicEncoding enforcement",
+      "seed": "none",
+      "target": "tests/contracts_persistent_int.rs",
+      "cfg": "cfg (feature = \"persistent-int-set\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_PERSISTENT_INT-004",
+      "file": "tests/contracts_persistent_int.rs",
+      "selector": "test:persistent_int_read_iter_value_and_signed_unsigned_extremes",
+      "status": "curated",
+      "tags": [
+        "integer",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/contracts_persistent_int.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-PERSISTENT-INT-SET"
+      ],
+      "oracle": "BTreeSet read/iter/value oracle, frost_test_support parameterized read/iter/value runners, SnapshotValue bound check, and byte-identical RecordingHasher event streams across distinct tree histories",
+      "scenario": "Verify PersistentIntSet read, iterator, value, Ord, SnapshotValue, signed/unsigned extremes, and shape-independent canonical Hasher event streams",
+      "seed": "none",
+      "target": "tests/contracts_persistent_int.rs",
+      "cfg": "cfg (feature = \"persistent-int-set\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_PERSISTENT_INT-005",
+      "file": "tests/contracts_persistent_int.rs",
+      "selector": "test:persistent_int_set_algebra_laws_and_multilevel_btree_oracle",
+      "status": "curated",
+      "tags": [
+        "integer",
+        "set-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/contracts_persistent_int.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-PERSISTENT-INT-SET"
+      ],
+      "oracle": "BTreeSet differential oracle and assert_frost_set_laws! exhaustive 2^4 x 2^4 subset-pair and associativity harness plus multi-level height 1/2/3 tree algebra and whole-subtree sharing checks",
+      "scenario": "Verify Boolean set-algebra laws, counts, predicates, multi-level tree union/intersection/difference/XOR, disjoint subtree reuse, and internal borrow-from-left",
+      "seed": "none",
+      "target": "tests/contracts_persistent_int.rs",
+      "cfg": "cfg (feature = \"persistent-int-set\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_PERSISTENT_INT-006",
+      "file": "tests/contracts_persistent_int.rs",
+      "selector": "test:persistent_int_snapshot_isolation_branching_history_and_sharing",
+      "status": "curated",
+      "tags": [
+        "integer",
+        "set-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "integer",
+      "provenance": "crates/frost-integer/tests/contracts_persistent_int.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-PERSISTENT-INT-SET"
+      ],
+      "oracle": "Independent BTreeSet oracle retained for every historical version across a 48-step branching DAG plus exact Shared::ptr_eq root, chunk, and tree-node sharing counts",
+      "scenario": "Verify snapshot isolation across retained multi-version branching insert/remove/bulk/algebra histories and structural sharing of untouched chunks and directory nodes",
+      "seed": "fixed",
+      "target": "tests/contracts_persistent_int.rs",
+      "cfg": "cfg (feature = \"persistent-int-set\")",
       "cost": "fast"
     }
   ]
