@@ -290,12 +290,42 @@ fn knowledge_three_valued_logic_and_bounded_views_contracts() {
                         continue;
                     }
                     let cases = [
-                        (x | y, ku.classify(&0), ku.classify(&1), ku.classify(&2)),
-                        (x & y, ki.classify(&0), ki.classify(&1), ki.classify(&2)),
-                        (x & !y, kd.classify(&0), kd.classify(&1), kd.classify(&2)),
-                        (x ^ y, kx.classify(&0), kx.classify(&1), kx.classify(&2)),
+                        (
+                            x | y,
+                            ku.facts().bounds(),
+                            ku.classify(&0),
+                            ku.classify(&1),
+                            ku.classify(&2),
+                        ),
+                        (
+                            x & y,
+                            ki.facts().bounds(),
+                            ki.classify(&0),
+                            ki.classify(&1),
+                            ki.classify(&2),
+                        ),
+                        (
+                            x & !y,
+                            kd.facts().bounds(),
+                            kd.classify(&0),
+                            kd.classify(&1),
+                            kd.classify(&2),
+                        ),
+                        (
+                            x ^ y,
+                            kx.facts().bounds(),
+                            kx.classify(&0),
+                            kx.classify(&1),
+                            kx.classify(&2),
+                        ),
                     ];
-                    for (actual, c0, c1, c2) in cases {
+                    for (actual, bounds, c0, c1, c2) in cases {
+                        let actual_card = u128::from(actual.count_ones());
+                        assert!(
+                            bounds.lower() <= actual_card
+                                && bounds.upper().is_none_or(|u| actual_card <= u),
+                            "bounds {bounds:?} must contain realized cardinality {actual_card}"
+                        );
                         for (bit, cls) in [c0, c1, c2].into_iter().enumerate() {
                             let present = (actual & (1 << bit)) != 0;
                             match cls {
@@ -319,8 +349,10 @@ fn knowledge_three_valued_logic_and_bounded_views_contracts() {
     assert_eq!(opaque.classify(&3), Knowledge::NonMember);
     assert_eq!(opaque.facts(), SetFacts::unknown());
 
+    // Genuine empty predicate satisfies the empty-facts precondition.
+    let never = PredicateSource(|_: &u32| false);
     let opaque_empty =
-        KnownSetView::from_opaque_bounds_with_facts(view(&mult_4), view(&even), SetFacts::empty());
+        KnownSetView::from_opaque_bounds_with_facts(view(&never), view(&never), SetFacts::empty());
     assert_eq!(opaque_empty.classify(&4), Knowledge::NonMember);
 
     let unb_opaque = KnownSetView::unbounded_opaque(view(&mult_4));
@@ -681,7 +713,7 @@ fn set_facts_pair_relation_and_known_view_short_circuit_contracts() {
 
     let ka = KnownSetView::from_ordered_set(&s_a);
     let kb = KnownSetView::from_ordered_set(&s_b);
-    let km = KnownSetView::from_mutable_ordered_set(&mut_a);
+    let km = KnownSetView::from_ordered_set(&mut_a);
     let kbt = KnownSetView::from_btree_set(&btree_b);
     let k_exact = KnownSetView::exact(view(&s_a));
     assert_eq!(k_exact.as_view().try_count(), Ok(3));
@@ -722,7 +754,7 @@ fn set_facts_pair_relation_and_known_view_short_circuit_contracts() {
     #[cfg(feature = "std")]
     {
         let h: FrozenHashSet<u64> = [1, 2, 3].into_iter().collect();
-        let kh = KnownSetView::from_hash_set(&h);
+        let kh = KnownSetView::from_exact_set(&h);
         assert_eq!(kh.facts(), SetFacts::exact(3, false));
         assert_eq!(kh.try_count(), Ok(3));
         assert!(kh.contains(&2));
@@ -1344,6 +1376,29 @@ fn rewrite_contracts_catalog_and_simplified_view_contracts() {
             rule.preserves_representatives()
         );
     }
+    // Cross-check all 20 REWRITE-SET-* records against docs/design/algebra/catalog.json.
+    let catalog_json = include_str!("../../../docs/design/algebra/catalog.json");
+    for c in REWRITE_CONTRACTS {
+        let id_needle = format!("\"id\": \"{}\"", c.id);
+        let pos = catalog_json
+            .find(&id_needle)
+            .unwrap_or_else(|| panic!("catalog.json missing rewrite entry {}", c.id));
+        let entry_slice = &catalog_json[pos..catalog_json.len().min(pos + 900)];
+        let prof_needle = format!("\"observation_profile\": \"{}\"", c.observation_profile);
+        assert!(
+            entry_slice.contains(&prof_needle),
+            "catalog.json entry {} profile mismatch (expected {})",
+            c.id,
+            c.observation_profile
+        );
+        let pre_escaped = c.preconditions.replace('\\', "\\\\");
+        let pre_needle = format!("\"preconditions\": \"{pre_escaped}\"");
+        assert!(
+            entry_slice.contains(&pre_needle),
+            "catalog.json entry {} preconditions mismatch",
+            c.id
+        );
+    }
     assert_eq!(
         format!("{}", ObservationProfile::default()),
         "RepresentativePreserving"
@@ -1481,6 +1536,28 @@ fn rewrite_contracts_catalog_and_simplified_view_contracts() {
         Some(RewriteRule::SupersetIntersectionMembership)
     );
     assert_eq!(sorted_u64(i_sup_mem.iter()), vec![1, 2]);
+
+    // Mixed-order SupersetIntersectionMembership: ordered {1,2,3} ∩ (lazy {2} ∪ {1})
+    // selects the unsorted right branch and must NOT claim ascending sortedness.
+    let ord_123 = ordered_set([1, 2, 3]);
+    let s_only_2 = ordered_set([2]);
+    let s_only_1 = ordered_set([1]);
+    let unsorted_21 =
+        KnownSetView::from_ordered_set(&s_only_2).union(KnownSetView::from_ordered_set(&s_only_1));
+    assert!(!unsorted_21.facts().is_sorted_ascending());
+    let mixed_inter = simplify_intersection(
+        KnownSetView::from_ordered_set(&ord_123),
+        unsorted_21,
+        PairRelation::Superset,
+        ObservationProfile::MembershipOnly,
+    );
+    assert_eq!(
+        mixed_inter.applied_rule(),
+        Some(RewriteRule::SupersetIntersectionMembership)
+    );
+    assert!(!mixed_inter.facts().is_sorted_ascending());
+    let raw_traversal: Vec<u64> = mixed_inter.iter().copied().collect();
+    assert_eq!(raw_traversal, vec![2, 1]);
 
     let i_unk = simplify_intersection(
         ksub,
@@ -2088,7 +2165,115 @@ fn computed_plan_boundaries_deep_stack_and_errors_contracts() {
         }
     );
 
-    // Invalid node ID from another builder.
+    // Foreign node ID with equal in-range index 0 from another builder must be rejected!
+    let mut foreign_same_idx = ComputedPlanBuilder::<u64>::new();
+    let foreign_0 = foreign_same_idx.try_leaf(&s_odd).unwrap();
+    assert_eq!(foreign_0.index(), 0);
+    assert!(matches!(
+        limited.try_assert_relation(n0, foreign_0, PairRelation::Disjoint),
+        Err(PreparedExprError::InvalidNode {
+            index: 0,
+            node_count: 2
+        })
+    ));
+    assert!(matches!(
+        limited.try_prove_relation(n0, foreign_0),
+        Err(PreparedExprError::InvalidNode {
+            index: 0,
+            node_count: 2
+        })
+    ));
+    assert!(matches!(
+        limited.try_union(n0, foreign_0),
+        Err(PreparedExprError::InvalidNode {
+            index: 0,
+            node_count: 2
+        })
+    ));
+    assert!(matches!(
+        limited.try_intersection(n0, foreign_0),
+        Err(PreparedExprError::InvalidNode {
+            index: 0,
+            node_count: 2
+        })
+    ));
+    assert!(matches!(
+        limited.try_difference(n0, foreign_0),
+        Err(PreparedExprError::InvalidNode {
+            index: 0,
+            node_count: 2
+        })
+    ));
+    assert!(matches!(
+        limited.try_symmetric_difference(n0, foreign_0),
+        Err(PreparedExprError::InvalidNode {
+            index: 0,
+            node_count: 2
+        })
+    ));
+    assert!(matches!(
+        foreign_same_idx.try_build_unoptimized(n0),
+        Err(PreparedExprError::InvalidNode {
+            index: 0,
+            node_count: 1
+        })
+    ));
+
+    // Descending-traversal source that implements OrderedElements (endpoints 1 & 2)
+    // but NOT SortedSetSource: generic DeltaOverlay paths must match BTreeSet exactly.
+    {
+        struct DescEndpointSet(Vec<u64>);
+        impl ElementType for DescEndpointSet {
+            type Item = u64;
+        }
+        impl SetSource for DescEndpointSet {}
+        impl Len for DescEndpointSet {
+            fn len(&self) -> usize {
+                self.0.len()
+            }
+        }
+        impl SetContains<u64> for DescEndpointSet {
+            fn contains(&self, query: &u64) -> bool {
+                self.0.contains(query)
+            }
+        }
+        impl Elements for DescEndpointSet {
+            type Iter<'a> = core::slice::Iter<'a, u64>;
+            fn elements(&self) -> Self::Iter<'_> {
+                self.0.iter()
+            }
+        }
+        impl frost_stored::read::OrderedElements for DescEndpointSet {
+            fn first_element(&self) -> Option<&u64> {
+                self.0.iter().min()
+            }
+            fn last_element(&self) -> Option<&u64> {
+                self.0.iter().max()
+            }
+        }
+        let desc_base = DescEndpointSet(vec![2, 1]);
+        assert_eq!(
+            frost_stored::read::OrderedElements::first_element(&desc_base),
+            Some(&1)
+        );
+        assert_eq!(
+            frost_stored::read::OrderedElements::last_element(&desc_base),
+            Some(&2)
+        );
+        let desc_overlay =
+            DeltaOverlay::try_new(&desc_base, 0, [(1, SetEvent::Delete(1))]).unwrap();
+        assert!(!desc_overlay.contains(&1));
+        assert!(desc_overlay.contains(&2));
+        assert_eq!(desc_overlay.len(), 1);
+        let unordered: BTreeSet<u64> = desc_overlay.iter_unordered().copied().collect();
+        let expected_desc: BTreeSet<u64> = [2_u64].into_iter().collect();
+        assert_eq!(unordered, expected_desc);
+        let (compacted_desc, wm_desc) = desc_overlay.compact_unordered_into_ordered_set();
+        assert_eq!(wm_desc, 1);
+        assert_eq!(compacted_desc.iter().copied().collect::<Vec<_>>(), vec![2]);
+    }
+
+    // Invalid node ID from another builder (out-of-range index).
     let mut other_pb = ComputedPlanBuilder::<u64>::new();
     let _ = other_pb.try_empty().unwrap();
     let _ = other_pb.try_empty().unwrap();

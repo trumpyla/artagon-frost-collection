@@ -888,10 +888,9 @@ fn next_occupied_prefix<W: Word>(storage: &Storage<W>, min_prefix: u64) -> Optio
 /// one leaf is `Dense` or `Chunked`. Returns `false` if the caller should fall
 /// back to cursor execution.
 fn try_windowed_exec<W: Word>(arena: &Arena<'_, W>, mut emit_block: impl FnMut(u64, u64)) -> bool {
-    let (env_lo, env_hi) = arena
-        .root_node()
-        .envelope
-        .expect("arena root always has non-empty envelope");
+    let Some((env_lo, env_hi)) = arena.root_node().envelope else {
+        return false;
+    };
     let mut storages: Vec<&Storage<W>> = Vec::with_capacity(arena.leaves.len());
     let mut has_dense_or_chunked = false;
     for &leaf in &arena.leaves {

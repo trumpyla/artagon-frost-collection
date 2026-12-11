@@ -1104,7 +1104,9 @@ where
     }
 
     /// Consuming three-way alignment without requiring `Clone` on `K`, `V`,
-    /// `U`, or `W`. Preserves `self`'s hashing policy `S`.
+    /// `U`, or `W`. Preserves `self`'s hashing policy `S` (requiring `S: Clone`
+    /// because changing the value type from `V` to `W` allocates a fresh
+    /// `HashMap<K, W, S>` using a cloned `BuildHasher`).
     #[must_use]
     pub fn into_align_with<U, W, S2: BuildHasher>(
         self,
@@ -1121,7 +1123,9 @@ where
     }
 
     /// Fallible consuming three-way alignment with **zero-drop recovery** on
-    /// `!Clone` keys and values. Preserves `self`'s hashing policy `S`.
+    /// `!Clone` keys and values. Preserves `self`'s hashing policy `S`
+    /// (requiring `S: Clone` because changing the value type from `V` to `W`
+    /// allocates the output `HashMap<K, W, S>` using a cloned `BuildHasher`).
     ///
     /// # Errors
     /// Returns [`Rejected`] holding `(self, other)` intact (zero input drops)

@@ -543,7 +543,8 @@
           "benchmark",
           "adapters",
           "backends",
-          "ordered"
+          "ordered",
+          "native-control"
         ],
         "features": "inherit",
         "scenario": "ADR-0033 persistent_ord_map head-to-head (n64, imbl_ord, lookup.hit_50)",
@@ -610,7 +611,8 @@
           "benchmark",
           "adapters",
           "backends",
-          "ordered"
+          "ordered",
+          "native-control"
         ],
         "features": "inherit",
         "scenario": "ADR-0033 persistent_ord_map head-to-head (n64, imbl_ord, snapshot_insert)",
@@ -659,6 +661,51 @@
         ],
         "features": "inherit",
         "scenario": "ADR-0033 persistent_hash_map head-to-head (n64, rpds_hash_rapid, lookup.hit_50)",
+        "control": "w2_backends.persistent_hash_map.n64.imbl_hash_rapid.lookup.hit_50",
+        "area": "backends",
+        "provenance": "benches/w2_backends.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-ADAPTERS-W2-BACKENDS",
+          "C-ADAPTERS-BACKEND-PARITY"
+        ]
+      },
+      {
+        "name": "w2_backends.persistent_hash_map.n64.imbl_hash_rapid.lookup.hit_50",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "adapters",
+          "backends",
+          "hash",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "ADR-0033 persistent_hash_map matched-hasher control (n64, imbl_hash_rapid, lookup.hit_50)",
+        "control": "none",
+        "area": "backends",
+        "provenance": "benches/w2_backends.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-ADAPTERS-W2-BACKENDS",
+          "C-ADAPTERS-BACKEND-PARITY"
+        ]
+      },
+      {
+        "name": "w2_backends.persistent_hash_map.n64.rpds_hash_std.lookup.hit_50",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "adapters",
+          "backends",
+          "hash"
+        ],
+        "features": "inherit",
+        "scenario": "ADR-0033 persistent_hash_map matched-RandomState head-to-head (n64, rpds_hash_std, lookup.hit_50)",
         "control": "w2_backends.persistent_hash_map.n64.imbl_hash.lookup.hit_50",
         "area": "backends",
         "provenance": "benches/w2_backends.rs",
@@ -677,7 +724,8 @@
           "benchmark",
           "adapters",
           "backends",
-          "hash"
+          "hash",
+          "native-control"
         ],
         "features": "inherit",
         "scenario": "ADR-0033 persistent_hash_map head-to-head (n64, imbl_hash, lookup.hit_50)",
@@ -703,6 +751,51 @@
         ],
         "features": "inherit",
         "scenario": "ADR-0033 persistent_hash_map head-to-head (n64, rpds_hash_rapid, snapshot_insert)",
+        "control": "w2_backends.persistent_hash_map.n64.imbl_hash_rapid.snapshot_insert",
+        "area": "backends",
+        "provenance": "benches/w2_backends.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-ADAPTERS-W2-BACKENDS",
+          "C-ADAPTERS-BACKEND-PARITY"
+        ]
+      },
+      {
+        "name": "w2_backends.persistent_hash_map.n64.imbl_hash_rapid.snapshot_insert",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "adapters",
+          "backends",
+          "hash",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "ADR-0033 persistent_hash_map matched-hasher control (n64, imbl_hash_rapid, snapshot_insert)",
+        "control": "none",
+        "area": "backends",
+        "provenance": "benches/w2_backends.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-ADAPTERS-W2-BACKENDS",
+          "C-ADAPTERS-BACKEND-PARITY"
+        ]
+      },
+      {
+        "name": "w2_backends.persistent_hash_map.n64.rpds_hash_std.snapshot_insert",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "adapters",
+          "backends",
+          "hash"
+        ],
+        "features": "inherit",
+        "scenario": "ADR-0033 persistent_hash_map matched-RandomState head-to-head (n64, rpds_hash_std, snapshot_insert)",
         "control": "w2_backends.persistent_hash_map.n64.imbl_hash.snapshot_insert",
         "area": "backends",
         "provenance": "benches/w2_backends.rs",
@@ -721,7 +814,8 @@
           "benchmark",
           "adapters",
           "backends",
-          "hash"
+          "hash",
+          "native-control"
         ],
         "features": "inherit",
         "scenario": "ADR-0033 persistent_hash_map head-to-head (n64, imbl_hash, snapshot_insert)",
@@ -1276,7 +1370,8 @@
           "benchmark",
           "adapters",
           "backends",
-          "ordered"
+          "ordered",
+          "native-control"
         ],
         "features": "inherit",
         "scenario": "ADR-0033 persistent_ord_map head-to-head (n4096, imbl_ord, lookup.hit_50)",
@@ -1343,7 +1438,8 @@
           "benchmark",
           "adapters",
           "backends",
-          "ordered"
+          "ordered",
+          "native-control"
         ],
         "features": "inherit",
         "scenario": "ADR-0033 persistent_ord_map head-to-head (n4096, imbl_ord, snapshot_insert)",
@@ -1392,6 +1488,51 @@
         ],
         "features": "inherit",
         "scenario": "ADR-0033 persistent_hash_map head-to-head (n4096, rpds_hash_rapid, lookup.hit_50)",
+        "control": "w2_backends.persistent_hash_map.n4096.imbl_hash_rapid.lookup.hit_50",
+        "area": "backends",
+        "provenance": "benches/w2_backends.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-ADAPTERS-W2-BACKENDS",
+          "C-ADAPTERS-BACKEND-PARITY"
+        ]
+      },
+      {
+        "name": "w2_backends.persistent_hash_map.n4096.imbl_hash_rapid.lookup.hit_50",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "adapters",
+          "backends",
+          "hash",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "ADR-0033 persistent_hash_map matched-hasher control (n4096, imbl_hash_rapid, lookup.hit_50)",
+        "control": "none",
+        "area": "backends",
+        "provenance": "benches/w2_backends.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-ADAPTERS-W2-BACKENDS",
+          "C-ADAPTERS-BACKEND-PARITY"
+        ]
+      },
+      {
+        "name": "w2_backends.persistent_hash_map.n4096.rpds_hash_std.lookup.hit_50",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "adapters",
+          "backends",
+          "hash"
+        ],
+        "features": "inherit",
+        "scenario": "ADR-0033 persistent_hash_map matched-RandomState head-to-head (n4096, rpds_hash_std, lookup.hit_50)",
         "control": "w2_backends.persistent_hash_map.n4096.imbl_hash.lookup.hit_50",
         "area": "backends",
         "provenance": "benches/w2_backends.rs",
@@ -1410,7 +1551,8 @@
           "benchmark",
           "adapters",
           "backends",
-          "hash"
+          "hash",
+          "native-control"
         ],
         "features": "inherit",
         "scenario": "ADR-0033 persistent_hash_map head-to-head (n4096, imbl_hash, lookup.hit_50)",
@@ -1436,6 +1578,51 @@
         ],
         "features": "inherit",
         "scenario": "ADR-0033 persistent_hash_map head-to-head (n4096, rpds_hash_rapid, snapshot_insert)",
+        "control": "w2_backends.persistent_hash_map.n4096.imbl_hash_rapid.snapshot_insert",
+        "area": "backends",
+        "provenance": "benches/w2_backends.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-ADAPTERS-W2-BACKENDS",
+          "C-ADAPTERS-BACKEND-PARITY"
+        ]
+      },
+      {
+        "name": "w2_backends.persistent_hash_map.n4096.imbl_hash_rapid.snapshot_insert",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "adapters",
+          "backends",
+          "hash",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "ADR-0033 persistent_hash_map matched-hasher control (n4096, imbl_hash_rapid, snapshot_insert)",
+        "control": "none",
+        "area": "backends",
+        "provenance": "benches/w2_backends.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-ADAPTERS-W2-BACKENDS",
+          "C-ADAPTERS-BACKEND-PARITY"
+        ]
+      },
+      {
+        "name": "w2_backends.persistent_hash_map.n4096.rpds_hash_std.snapshot_insert",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "adapters",
+          "backends",
+          "hash"
+        ],
+        "features": "inherit",
+        "scenario": "ADR-0033 persistent_hash_map matched-RandomState head-to-head (n4096, rpds_hash_std, snapshot_insert)",
         "control": "w2_backends.persistent_hash_map.n4096.imbl_hash.snapshot_insert",
         "area": "backends",
         "provenance": "benches/w2_backends.rs",
@@ -1454,7 +1641,8 @@
           "benchmark",
           "adapters",
           "backends",
-          "hash"
+          "hash",
+          "native-control"
         ],
         "features": "inherit",
         "scenario": "ADR-0033 persistent_hash_map head-to-head (n4096, imbl_hash, snapshot_insert)",

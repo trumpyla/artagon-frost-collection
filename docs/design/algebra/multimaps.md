@@ -1,10 +1,10 @@
 ---
 id: FROST-ALG-MULTIMAPS
 kind: spec
-status: partial
+status: active
 owner_crate: workspace
 superseded_by: null
-updated: 2026-12-08
+updated: 2026-12-11
 ---
 
 # Multimap fibers and relation algebra
@@ -14,9 +14,12 @@ This chapter uses three logical names for the fiber kinds: **SetMultiMap**,
 2026-11-09 and stay in the formal text as carrier names. The Rust names follow
 the 2026-12-01 ADR: `FrozenMultimap`/`MutableMultimap` for sequence fibers and
 `FrozenSetMultimap`/`MutableSetMultimap` for set fibers. Phase `E2`
-implemented those two families; section 7 gives the landed contract. The
-bag-fiber family (**BagMultiMap**) and its weighted composition are deferred
-and have no implementation. The older MutableSeqMultiMap/ListMultiMap
+implemented those two families; section 7 gives the landed contract. Wave W2
+(`ADR-0025`) landed the bag-fiber family (`FrozenOrderedBagMultimap`,
+`MutableOrderedBagMultimap`, and under `std` `FrozenHashBagMultimap`,
+`MutableHashBagMultimap` in `crates/frost-stored/src/family/bag_multimap.rs`),
+its checked weighted composition (`[BAGREL-COMP]`), and admitted closure forms
+(`[CLOSURE-STABLE]`). The older MutableSeqMultiMap/ListMultiMap
 spellings stay historical.
 
 The logical carrier is MultiMap(K,F): finite-support maps into a fiber F with
@@ -190,6 +193,10 @@ verified by `T-RANKED_MULTIMAP-001`..`017`). They share `IntRankedKeys` and
 `MultimapSliceRef` right operand, and return non-`Clone` inputs intact on
 codec or budget rejection.
 
-Not implemented: pointwise fiber union, intersection, difference and XOR as
-multimap methods; the reverse relation; and bag fibers (`BagMultiMap` /
-`BAGREL-COMP` deferred).
+Not implemented on `FrozenSetMultimap`/`FrozenMultimap`: pointwise fiber
+union, intersection, difference, and XOR as multimap methods, and the reverse
+relation. Bag-fiber multimaps (`FrozenOrderedBagMultimap`,
+`MutableOrderedBagMultimap`, `FrozenHashBagMultimap`, `MutableHashBagMultimap`),
+checked weighted composition (`[BAGREL-COMP]`), and admitted closure forms
+(`[CLOSURE-STABLE]`) landed in Wave W2 (`crates/frost-stored/src/family/bag_multimap.rs`,
+verified by `crates/frost-stored/tests/contracts_seq_bag_multimap.rs`).

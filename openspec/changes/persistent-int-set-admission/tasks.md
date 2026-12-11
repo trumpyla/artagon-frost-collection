@@ -13,4 +13,4 @@
 
 ## Phase 3: Wave W2 Serial Facade Integration (Deferred to Integrator)
 
-- [ ] `P3-FACADE` Forward `persistent-int-set` in `crates/frost-collections/Cargo.toml`, re-export `frost::persistent::{DEFAULT_MAX_CHUNKS, DEFAULT_MAX_PAYLOAD_BYTES, PersistentEncodedValues, PersistentIntSet, PersistentIntSetError, PersistentIntSetIter, PersistentIntSetLimits, PersistentIntSetStats}` in `crates/frost-collections/src/lib.rs`, and add `persistent-int-set` lanes to `Makefile` (`feature-forwarding`, `feature-isolation`, `embedded`) and `verification/crate-standards-validation/api-obligations/frost-integer.json`.
+- [x] `P3-FACADE` Forward `persistent-int-set` in `crates/frost-collections/Cargo.toml`, re-export `frost::persistent::{DEFAULT_MAX_CHUNKS, DEFAULT_MAX_PAYLOAD_BYTES, PersistentEncodedValues, PersistentIntSet, PersistentIntSetError, PersistentIntSetIter, PersistentIntSetLimits, PersistentIntSetStats}` in `crates/frost-collections/src/lib.rs`, and add `persistent-int-set` lanes to `Makefile` (`feature-forwarding`, `feature-isolation`, `embedded`) and `verification/crate-standards-validation/api-obligations/frost-integer.json`.

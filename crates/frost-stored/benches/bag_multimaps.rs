@@ -280,20 +280,29 @@ fn bench_ordered_bag_multimap(n: usize) {
         frozen_left.try_total_occurrences().unwrap(),
         fx.total_occ_left
     );
+    // Verify complete normalized fibers (not only total multiplicity) against BTreeMap oracle.
+    let ordered_to_btree =
+        |mm: &FrozenOrderedBagMultimap<u64, u64>| -> BTreeMap<u64, BTreeMap<u64, u64>> {
+            let mut out: BTreeMap<u64, BTreeMap<u64, u64>> = BTreeMap::new();
+            for k in mm.keys() {
+                let fiber: BTreeMap<u64, u64> = mm.fiber(k).map(|(&v, c)| (v, c)).collect();
+                out.insert(*k, fiber);
+            }
+            out
+        };
+    assert_eq!(ordered_to_btree(&frozen_left), std_left);
+    let frozen_sum = frozen_left.try_sum(&frozen_right).unwrap();
+    let expected_sum_oracle = btree_sum(&std_left, &std_right);
+    assert_eq!(ordered_to_btree(&frozen_sum), expected_sum_oracle);
     assert_eq!(
-        frozen_left
-            .try_sum(&frozen_right)
-            .unwrap()
-            .try_total_occurrences()
-            .unwrap(),
+        frozen_sum.try_total_occurrences().unwrap(),
         fx.sum_total_occ
     );
+    let frozen_comp = frozen_left.try_compose(&frozen_comp_rhs).unwrap();
+    let expected_comp_oracle = btree_compose(&std_left, &std_comp_rhs);
+    assert_eq!(ordered_to_btree(&frozen_comp), expected_comp_oracle);
     assert_eq!(
-        frozen_left
-            .try_compose(&frozen_comp_rhs)
-            .unwrap()
-            .try_total_occurrences()
-            .unwrap(),
+        frozen_comp.try_total_occurrences().unwrap(),
         fx.compose_total_occ
     );
 
@@ -475,20 +484,34 @@ fn bench_hash_bag_multimap(n: usize) {
         fx.total_occ_left
     );
     assert_eq!(hash_total_occ(&std_left), fx.total_occ_left);
+    let hash_to_btree =
+        |mm: &FrozenHashBagMultimap<u64, u64, RandomState>| -> BTreeMap<u64, BTreeMap<u64, u64>> {
+            let mut out: BTreeMap<u64, BTreeMap<u64, u64>> = BTreeMap::new();
+            for (&k, fiber) in mm {
+                let norm: BTreeMap<u64, u64> = fiber.map(|(&v, c)| (v, c)).collect();
+                out.insert(k, norm);
+            }
+            out
+        };
+    let oracle_right = build_btree_oracle(&fx.triples_right);
+    let oracle_compose_rhs = build_btree_oracle(&fx.triples_compose_rhs);
+    assert_eq!(hash_to_btree(&frozen_left), fx.oracle_left);
+    let frozen_sum = frozen_left.try_sum(&frozen_right).unwrap();
     assert_eq!(
-        frozen_left
-            .try_sum(&frozen_right)
-            .unwrap()
-            .try_total_occurrences()
-            .unwrap(),
-        fx.sum_total_occ
+        hash_to_btree(&frozen_sum),
+        btree_sum(&fx.oracle_left, &oracle_right)
     );
     assert_eq!(
-        frozen_left
-            .try_compose(&frozen_comp_rhs)
-            .unwrap()
-            .try_total_occurrences()
-            .unwrap(),
+        frozen_sum.try_total_occurrences().unwrap(),
+        fx.sum_total_occ
+    );
+    let frozen_comp = frozen_left.try_compose(&frozen_comp_rhs).unwrap();
+    assert_eq!(
+        hash_to_btree(&frozen_comp),
+        btree_compose(&fx.oracle_left, &oracle_compose_rhs)
+    );
+    assert_eq!(
+        frozen_comp.try_total_occurrences().unwrap(),
         fx.compose_total_occ
     );
 

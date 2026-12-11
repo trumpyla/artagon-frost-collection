@@ -32,12 +32,13 @@ pub(crate) trait LeafSource<W: Word> {
     /// Create an independent seekable cursor positioned at `BeforeFirst`.
     fn cursor(&self) -> Box<DynCursor<'_, W>>;
 
-    /// Stable identity token for safe pointer-equality rewrites
-    /// (`A & A -> A`, `A | A -> A`, `A - A -> Empty`, `A ^ A -> Empty`).
+    /// Stable `(base_address, span)` identity token for safe identity
+    /// rewrites (`A & A -> A`, `A | A -> A`, `A - A -> Empty`, `A ^ A -> Empty`).
     ///
     /// Equal tokens guarantee identical logical sets; unequal tokens imply
-    /// nothing.
-    fn identity_ptr(&self) -> usize;
+    /// nothing. Including the span prevents sub-slice views that share a start
+    /// pointer (such as `&buf[0..3]` and `&buf[0..5]`) from colliding.
+    fn identity_key(&self) -> (usize, usize);
 
     /// Relative per-probe cost hint (`1` = cheapest, `4` = binary search).
     fn probe_cost(&self) -> u8 {
@@ -137,8 +138,11 @@ impl<W: Word> LeafSource<W> for Shared<Storage<W>> {
     }
 
     #[inline]
-    fn identity_ptr(&self) -> usize {
-        Shared::as_ptr(self) as usize
+    fn identity_key(&self) -> (usize, usize) {
+        (
+            Shared::as_ptr(self) as usize,
+            core::mem::size_of::<Storage<W>>(),
+        )
     }
 
     #[inline]
@@ -179,8 +183,11 @@ impl<W: Word> LeafSource<W> for Storage<W> {
     }
 
     #[inline]
-    fn identity_ptr(&self) -> usize {
-        core::ptr::from_ref(self) as usize
+    fn identity_key(&self) -> (usize, usize) {
+        (
+            core::ptr::from_ref(self) as usize,
+            core::mem::size_of::<Storage<W>>(),
+        )
     }
 
     #[inline]
@@ -594,8 +601,8 @@ mod tests {
         fn cursor(&self) -> Box<DynCursor<'_, u32>> {
             Box::new(SortedCursor::new(self.0))
         }
-        fn identity_ptr(&self) -> usize {
-            self.0.as_ptr() as usize
+        fn identity_key(&self) -> (usize, usize) {
+            (self.0.as_ptr() as usize, self.0.len())
         }
     }
 
@@ -726,7 +733,7 @@ mod tests {
         assert!(bare_storage.contains_word(u64::MAX));
         assert_eq!(bare_storage.cardinality(), 4);
         assert_eq!(bare_storage.word_bounds(), Some((u64::MAX - 200, u64::MAX)));
-        assert_ne!(bare_storage.identity_ptr(), 0);
+        assert_ne!(bare_storage.identity_key().0, 0);
         assert_eq!(bare_storage.probe_cost(), 1);
         assert!(bare_storage.as_storage().is_some());
         assert!(bare_storage.as_shared_storage().is_none());
@@ -734,6 +741,17 @@ mod tests {
         // Synthetic non-Storage LeafSource exercising default LeafSource methods and Wave W3 seam.
         let synth_data = [2_u32, 4, 6, 8];
         let synth = SyntheticSliceLeaf(&synth_data);
+        let synth_prefix = SyntheticSliceLeaf(&synth_data[..2]);
+        assert_ne!(synth.identity_key(), synth_prefix.identity_key());
+        let diff_subslice = crate::expr::IntSetExpr::<u32>::from_leaf(&synth)
+            .and_not(crate::expr::IntSetExpr::<u32>::from_leaf(&synth_prefix));
+        assert_eq!(diff_subslice.iter().collect::<Vec<_>>(), [6, 8]);
+        let union_subslice = crate::expr::IntSetExpr::<u32>::from_leaf(&synth_prefix)
+            .or(crate::expr::IntSetExpr::<u32>::from_leaf(&synth));
+        assert_eq!(union_subslice.iter().collect::<Vec<_>>(), [2, 4, 6, 8]);
+        let xor_subslice = crate::expr::IntSetExpr::<u32>::from_leaf(&synth)
+            .xor(crate::expr::IntSetExpr::<u32>::from_leaf(&synth_prefix));
+        assert_eq!(xor_subslice.iter().collect::<Vec<_>>(), [6, 8]);
         assert_eq!(synth.probe_cost(), 3);
         assert!(synth.as_storage().is_none());
         assert!(synth.as_shared_storage().is_none());

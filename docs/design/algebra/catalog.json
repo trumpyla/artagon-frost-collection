@@ -635,8 +635,8 @@
       "id": "BAGREL-COMP",
       "document": "docs/design/algebra/multimaps.md",
       "name": "Weighted composition",
-      "statement": "Sum of products counts derivations; cycle convergence is a separate question in computed sets (deferred for engines; math-only)",
-      "evidence": "finite double-sum argument; 2×2 matrices with weights 0..2, cross-checked against Boolean composition; deferred for production engines",
+      "statement": "Sum of products counts derivations; implemented in FrozenOrderedBagMultimap::try_compose and FrozenHashBagMultimap::try_compose with checked u64 saturation/overflow and admitted closure forms",
+      "evidence": "finite double-sum argument; 2×2 matrices with weights 0..2 cross-checked against Boolean composition; production contract conformance suite in crates/frost-stored/tests/contracts_seq_bag_multimap.rs",
       "cases": [
         "T-FORMAL_MODELS-031",
         "T-FORMAL_MODELS-032"
@@ -1717,5 +1717,207 @@
     "report": "docs/research/reports/value-domain-algebra-prior-art.md",
     "sources": "docs/research/SOURCES.md#prior-art-survey-sources-2026-11-12",
     "renames": "none; aliases only"
-  }
+  },
+  "rewrites": [
+    {
+      "id": "REWRITE-SET-EMPTY-UNION-L",
+      "document": "docs/design/algebra/rewrite-contracts.md",
+      "equation": "∅ ∪ R -> R",
+      "observation_profile": "RepresentativePreserving",
+      "preconditions": "Left operand proven empty in compatible context",
+      "proof_summary": "Left emits no elements; right representatives survive unchanged",
+      "counterexample": "Skipping context checks on an empty operand masks incompatible contexts",
+      "fallback": "Keep Union(L, R)"
+    },
+    {
+      "id": "REWRITE-SET-EMPTY-UNION-R",
+      "document": "docs/design/algebra/rewrite-contracts.md",
+      "equation": "L ∪ ∅ -> L",
+      "observation_profile": "RepresentativePreserving",
+      "preconditions": "Right operand proven empty in compatible context",
+      "proof_summary": "Right emits no elements; left representatives survive unchanged",
+      "counterexample": "Skipping context checks on an empty operand masks incompatible contexts",
+      "fallback": "Keep Union(L, R)"
+    },
+    {
+      "id": "REWRITE-SET-EMPTY-INTER",
+      "document": "docs/design/algebra/rewrite-contracts.md",
+      "equation": "∅ ∩ R -> ∅ ; L ∩ ∅ -> ∅",
+      "observation_profile": "RepresentativePreserving",
+      "preconditions": "Either operand proven empty in compatible context",
+      "proof_summary": "No element belongs to both sides; empty result has no representatives",
+      "counterexample": "Skipping context checks on an empty operand masks incompatible contexts",
+      "fallback": "Keep Intersection(L, R)"
+    },
+    {
+      "id": "REWRITE-SET-EMPTY-DIFF-L",
+      "document": "docs/design/algebra/rewrite-contracts.md",
+      "equation": "∅ \\ R -> ∅",
+      "observation_profile": "RepresentativePreserving",
+      "preconditions": "Left operand proven empty in compatible context",
+      "proof_summary": "Empty minuend leaves no surviving members",
+      "counterexample": "None on pure finite sets in compatible context",
+      "fallback": "Keep Difference(L, R)"
+    },
+    {
+      "id": "REWRITE-SET-EMPTY-DIFF-R",
+      "document": "docs/design/algebra/rewrite-contracts.md",
+      "equation": "L \\ ∅ -> L",
+      "observation_profile": "RepresentativePreserving",
+      "preconditions": "Right operand proven empty in compatible context",
+      "proof_summary": "No element is excluded; all left representatives survive unchanged",
+      "counterexample": "Incomplete negative source with empty lower bound is not proven empty",
+      "fallback": "Keep Difference(L, R)"
+    },
+    {
+      "id": "REWRITE-SET-EMPTY-XOR",
+      "document": "docs/design/algebra/rewrite-contracts.md",
+      "equation": "∅ △ R -> R ; L △ ∅ -> L",
+      "observation_profile": "RepresentativePreserving",
+      "preconditions": "Either operand proven empty in compatible context",
+      "proof_summary": "Sole surviving operand supplies all members and representatives",
+      "counterexample": "Reassociating three-way XOR fails [SET-REP] on equal differently tagged keys",
+      "fallback": "Keep SymmetricDifference(L, R)"
+    },
+    {
+      "id": "REWRITE-SET-IDEM-UNION",
+      "document": "docs/design/algebra/rewrite-contracts.md",
+      "equation": "A ∪ A -> A",
+      "observation_profile": "RepresentativePreserving",
+      "preconditions": "Both operands refer to the identical pinned immutable node A",
+      "proof_summary": "Left operand is A and every right element is already in A with identical representative",
+      "counterexample": "Two logically equal sets with distinct metadata tags are not identical pinned sources",
+      "fallback": "Keep Union(L, R)"
+    },
+    {
+      "id": "REWRITE-SET-IDEM-INTER",
+      "document": "docs/design/algebra/rewrite-contracts.md",
+      "equation": "A ∩ A -> A",
+      "observation_profile": "RepresentativePreserving",
+      "preconditions": "Both operands refer to the identical pinned immutable node A",
+      "proof_summary": "Every element of A matches A and keeps A's representative",
+      "counterexample": "Two logically equal sets with distinct metadata tags must keep the left node",
+      "fallback": "Keep Intersection(L, R)"
+    },
+    {
+      "id": "REWRITE-SET-SELF-DIFF",
+      "document": "docs/design/algebra/rewrite-contracts.md",
+      "equation": "A \\ A -> ∅",
+      "observation_profile": "RepresentativePreserving",
+      "preconditions": "Both operands refer to the identical pinned immutable node A in the same snapshot",
+      "proof_summary": "Every member of A is excluded by A, leaving the empty set",
+      "counterexample": "Unpinned or differently versioned reads of A need not cancel",
+      "fallback": "Keep Difference(L, R)"
+    },
+    {
+      "id": "REWRITE-SET-SELF-XOR",
+      "document": "docs/design/algebra/rewrite-contracts.md",
+      "equation": "A △ A -> ∅",
+      "observation_profile": "RepresentativePreserving",
+      "preconditions": "Both operands refer to the identical pinned immutable node A or distinct nodes proven PairRelation::Equal in the same snapshot",
+      "proof_summary": "Even parity cancels every element of equal logical sets",
+      "counterexample": "Unpinned or differently versioned reads of A need not cancel",
+      "fallback": "Keep SymmetricDifference(L, R)"
+    },
+    {
+      "id": "REWRITE-SET-DISJOINT-INTER",
+      "document": "docs/design/algebra/rewrite-contracts.md",
+      "equation": "A ∩ B -> ∅ (Disjoint(A, B))",
+      "observation_profile": "RepresentativePreserving",
+      "preconditions": "Proven PairRelation::Disjoint(A, B) (e.g., non-overlapping ordered endpoints)",
+      "proof_summary": "Disjoint operands share no members; result is empty",
+      "counterexample": "Unverified disjointness claim loses shared members",
+      "fallback": "Keep Intersection(A, B)"
+    },
+    {
+      "id": "REWRITE-SET-DISJOINT-DIFF",
+      "document": "docs/design/algebra/rewrite-contracts.md",
+      "equation": "A \\ B -> A (Disjoint(A, B))",
+      "observation_profile": "RepresentativePreserving",
+      "preconditions": "Proven PairRelation::Disjoint(A, B)",
+      "proof_summary": "No member of A lies in B, so every left member and representative survives",
+      "counterexample": "Unverified disjointness claim fails to exclude overlapping keys",
+      "fallback": "Keep Difference(A, B)"
+    },
+    {
+      "id": "REWRITE-SET-SUBSET-INTER",
+      "document": "docs/design/algebra/rewrite-contracts.md",
+      "equation": "A ∩ B -> A (A ⊆ B)",
+      "observation_profile": "RepresentativePreserving",
+      "preconditions": "Proven A ⊆ B (Subset or Equal)",
+      "proof_summary": "Every member of A lies in B and left representative is A",
+      "counterexample": "A ∩ B -> B when B ⊆ A violates [SET-REP] by replacing A's representatives with B's",
+      "fallback": "Keep Intersection(A, B)"
+    },
+    {
+      "id": "REWRITE-SET-SUBSET-DIFF",
+      "document": "docs/design/algebra/rewrite-contracts.md",
+      "equation": "A \\ B -> ∅ (A ⊆ B)",
+      "observation_profile": "RepresentativePreserving",
+      "preconditions": "Proven A ⊆ B (Subset or Equal)",
+      "proof_summary": "Every member of A is excluded by B; result is empty",
+      "counterexample": "B ⊆ A does not empty A \\ B",
+      "fallback": "Keep Difference(A, B)"
+    },
+    {
+      "id": "REWRITE-SET-SUPERSET-UNION",
+      "document": "docs/design/algebra/rewrite-contracts.md",
+      "equation": "A ∪ B -> A (B ⊆ A)",
+      "observation_profile": "RepresentativePreserving",
+      "preconditions": "Proven B ⊆ A (Superset or Equal)",
+      "proof_summary": "Every member of B is already present in A, and A holds left representatives",
+      "counterexample": "A ∪ B -> B when A ⊆ B violates [SET-REP] by dropping A's representatives",
+      "fallback": "Keep Union(A, B)"
+    },
+    {
+      "id": "REWRITE-SET-ABSORB-UNION",
+      "document": "docs/design/algebra/rewrite-contracts.md",
+      "equation": "A ∪ (A ∩ B) -> A",
+      "observation_profile": "RepresentativePreserving",
+      "preconditions": "Identical pinned node A appears on the left of both Union and nested Intersection",
+      "proof_summary": "A ∩ B ⊆ A and A is leftmost, so A's representatives win on every member",
+      "counterexample": "(B ∩ A) ∪ A -> A violates [SET-REP] because B ∩ A carries B's representatives",
+      "fallback": "Keep Union(A, Intersection(A, B))"
+    },
+    {
+      "id": "REWRITE-SET-ABSORB-INTER",
+      "document": "docs/design/algebra/rewrite-contracts.md",
+      "equation": "A ∩ (A ∪ B) -> A",
+      "observation_profile": "RepresentativePreserving",
+      "preconditions": "Identical pinned node A appears on the left of both Intersection and nested Union",
+      "proof_summary": "A ⊆ A ∪ B and A is leftmost, so A's representatives survive unchanged",
+      "counterexample": "(B ∪ A) ∩ A -> A violates [SET-REP] because B ∪ A carries B's representatives on A ∩ B",
+      "fallback": "Keep Intersection(A, Union(A, B))"
+    },
+    {
+      "id": "REWRITE-SET-DIFF-FUSION",
+      "document": "docs/design/algebra/rewrite-contracts.md",
+      "equation": "(A \\ B) \\ C -> A \\ (B ∪ C)",
+      "observation_profile": "RepresentativePreserving",
+      "preconditions": "Pure finite set difference nodes",
+      "proof_summary": "x ∈ (A \\ B) \\ C iff x ∈ A ∧ x ∉ B ∧ x ∉ C iff x ∈ A \\ (B ∪ C); representatives come solely from A",
+      "counterexample": "(A \\ B) \\ C -> A \\ (B \\ C) is unsound whenever A ∩ B ∩ C ≠ ∅",
+      "fallback": "Keep Difference(Difference(A, B), C)"
+    },
+    {
+      "id": "REWRITE-SET-SUBSET-UNION-MEM",
+      "document": "docs/design/algebra/rewrite-contracts.md",
+      "equation": "A ∪ B -> B (A ⊆ B, MembershipOnly)",
+      "observation_profile": "MembershipOnly",
+      "preconditions": "Proven A ⊆ B and ObservationProfile::MembershipOnly",
+      "proof_summary": "Membership of A ∪ B equals membership of B when A ⊆ B",
+      "counterexample": "Fails [SET-REP] when A and B carry distinct metadata on overlapping keys",
+      "fallback": "Keep Union(A, B) under RepresentativePreserving"
+    },
+    {
+      "id": "REWRITE-SET-SUPERSET-INTER-MEM",
+      "document": "docs/design/algebra/rewrite-contracts.md",
+      "equation": "A ∩ B -> B (B ⊆ A, MembershipOnly)",
+      "observation_profile": "MembershipOnly",
+      "preconditions": "Proven B ⊆ A and ObservationProfile::MembershipOnly",
+      "proof_summary": "Membership of A ∩ B equals membership of B when B ⊆ A",
+      "counterexample": "Fails [SET-REP] when A and B carry distinct metadata on overlapping keys",
+      "fallback": "Keep Intersection(A, B) under RepresentativePreserving"
+    }
+  ]
 }

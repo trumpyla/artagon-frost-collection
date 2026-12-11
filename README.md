@@ -91,7 +91,7 @@ make help     # list targets; runs nothing
 make check    # formatting, links, Clippy, rustdoc, tests, examples, catalog
 make verify   # check plus profiles, isolated features, integer lanes, examples, package test
 make bench            # run native workspace benchmarks (supports BENCH_PKG, BENCH, BENCH_FILTER, BENCH_TAGS, BENCH_SCALING=1)
-make bench-list       # verify bench inventories & tag sidecars and list all 6,252 workspace cases
+make bench-list       # verify bench inventories & tag sidecars and list all 6,260 workspace cases
 make bench-quick      # run the 7-target non-publishable benchmark smoke roster
 make bench-viz        # generate deterministic offline SVG charts (docs/benchmark-assets/) and HTML dashboard
 make bench-criterion  # run the isolated Criterion 0.5.1 vs native paired pilot
@@ -113,9 +113,9 @@ structural-sharing `PersistentIntSet` (`frost::persistent`), fused lazy
 `IntSetExpr` integer plans (`frost::integer`), the `M2` breaking rename
 `FrozenIntervalMap::merge_with -> align_with`, and opt-in `ADR-0033` stored
 backends (`rapidhash-4`, `foldhash-0_2`, `rpds-1`, `hashbrown 0.17.2`) —
-bringing the curated catalog to `1,426` cases across `67` contracts, `155`
+bringing the curated catalog to `1,431` cases across `67` contracts, `155`
 public API obligations (`149` public-library obligations, `0` uncovered), and
-`29` benchmark targets (`6,253` cases).
+`29` benchmark targets (`6,261` cases).
 The performance optimization wave (`frost-9fn`) adds structured benchmark
 tagging (`BENCH_TAGS`, `bench-tags.json`), opt-in multi-size scaling sweeps,
 pure-stdlib offline SVG/HTML benchmark visualization (`make bench-viz`),

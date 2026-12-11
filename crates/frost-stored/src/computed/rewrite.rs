@@ -25,12 +25,13 @@ use core::fmt;
 use core::iter::FusedIterator;
 use core::mem::size_of;
 
-use crate::computed::knowledge::{ExactUpper, KnownSetView, PairRelation, SetFacts};
+use crate::computed::{ExactUpper, KnownSetView, PairRelation, SetFacts};
 use crate::family::FrozenOrderedSet;
-use crate::read::{BatchContains, ElementType, Elements, Len, OrderedElements, SetContains};
+use crate::read::{BatchContains, ElementType, Elements, Len, SetContains};
 use crate::set_view::{
     CountBounds, CountOverflow, Difference, Intersection, NodeContains, PreparedExprError,
-    PreparedExprLimits, SetNode, SetSource, SetView, SetViewIter, SymmetricDifference, Union,
+    PreparedExprLimits, SetNode, SetSource, SetView, SetViewIter, SortedSetSource,
+    SymmetricDifference, Union,
 };
 
 // ---------------------------------------------------------------------------
@@ -227,8 +228,8 @@ pub const REWRITE_CONTRACTS: &[RewriteContract] = &[
         rule: RewriteRule::SelfSymmetricDifference,
         equation: "A △ A -> ∅",
         observation_profile: ObservationProfile::RepresentativePreserving,
-        preconditions: "Both operands refer to the identical pinned immutable node A in the same snapshot",
-        proof_summary: "Even parity cancels every element of A",
+        preconditions: "Both operands refer to the identical pinned immutable node A or distinct nodes proven PairRelation::Equal in the same snapshot",
+        proof_summary: "Even parity cancels every element of equal logical sets",
         counterexample: "Unpinned or differently versioned reads of A need not cancel",
         fallback: "Keep SymmetricDifference(L, R)",
     },
@@ -724,10 +725,12 @@ pub fn simplify_intersection<L, R>(
     if relation.implies_superset()
         && RewriteRule::SupersetIntersectionMembership.is_admitted_under(profile)
     {
-        // REWRITE-SET-SUPERSET-INTER-MEM (MembershipOnly)
+        // REWRITE-SET-SUPERSET-INTER-MEM (MembershipOnly): the returned
+        // iterator traverses `right`, so sortedness must come from `right`.
+        let right_facts = SetFacts::with_bounds(facts.bounds(), rf.is_sorted_ascending());
         return SimplifiedView {
             kind: SimplifiedKind::Right(right.into_view()),
-            facts,
+            facts: right_facts,
             applied_rule: Some(RewriteRule::SupersetIntersectionMembership),
         };
     }
@@ -833,9 +836,13 @@ pub fn simplify_symmetric_difference<L, R>(
 // Arbitrary-tree audited set-expression optimizer (`ComputedPlanBuilder` / `ComputedSetPlan`)
 // ---------------------------------------------------------------------------
 
-/// Opaque node handle inside a [`ComputedPlanBuilder`].
+/// Opaque node handle bound to a specific [`ComputedPlanBuilder`].
+///
+/// Passing a handle created by one builder into another builder (even when the
+/// numeric index matches an allocated slot) fails with
+/// [`PreparedExprError::InvalidNode`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
-pub struct PlanNodeId(usize);
+pub struct PlanNodeId(usize, usize);
 
 impl PlanNodeId {
     /// Zero-based topological index of this node in its builder.
@@ -843,6 +850,22 @@ impl PlanNodeId {
     pub const fn index(self) -> usize {
         self.0
     }
+}
+
+#[cfg(target_has_atomic = "ptr")]
+fn next_plan_arena_tag(sentinel: &u8) -> usize {
+    use core::sync::atomic::{AtomicUsize, Ordering};
+    static NEXT_TAG: AtomicUsize = AtomicUsize::new(1);
+    let seq = NEXT_TAG.fetch_add(1, Ordering::Relaxed);
+    let addr = core::ptr::from_ref(sentinel) as usize;
+    let mixed = seq.wrapping_mul(0x9E37_79B9_usize) ^ addr;
+    if mixed == 0 { 1 } else { mixed }
+}
+
+#[cfg(not(target_has_atomic = "ptr"))]
+fn next_plan_arena_tag(sentinel: &u8) -> usize {
+    let addr = core::ptr::from_ref(sentinel) as usize;
+    if addr == 0 { 1 } else { addr }
 }
 
 /// Verification receipt explaining the simplification applied when lowering a
@@ -940,6 +963,8 @@ pub struct ComputedPlanBuilder<'a, T, Q: ?Sized = T> {
     ordered_endpoints: Vec<(usize, Option<(&'a T, &'a T)>)>,
     relations: BTreeMap<(usize, usize), PairRelation>,
     limits: PreparedExprLimits,
+    arena_tag: usize,
+    _sentinel: Box<u8>,
 }
 
 impl<T, Q: ?Sized> fmt::Debug for ComputedPlanBuilder<'_, T, Q> {
@@ -967,6 +992,8 @@ impl<'a, T, Q: ?Sized> ComputedPlanBuilder<'a, T, Q> {
 
     /// Create an empty builder enforcing explicit node and leaf limits.
     pub fn with_limits(limits: PreparedExprLimits) -> Self {
+        let sentinel = Box::new(0_u8);
+        let arena_tag = next_plan_arena_tag(&sentinel);
         Self {
             nodes: Vec::new(),
             facts: Vec::new(),
@@ -974,6 +1001,8 @@ impl<'a, T, Q: ?Sized> ComputedPlanBuilder<'a, T, Q> {
             ordered_endpoints: Vec::new(),
             relations: BTreeMap::new(),
             limits,
+            arena_tag,
+            _sentinel: sentinel,
         }
     }
 
@@ -1007,7 +1036,7 @@ impl<'a, T, Q: ?Sized> ComputedPlanBuilder<'a, T, Q> {
     }
 
     fn validate_node(&self, id: PlanNodeId) -> Result<usize, PreparedExprError> {
-        if id.0 >= self.nodes.len() {
+        if id.1 != self.arena_tag || id.0 >= self.nodes.len() {
             return Err(PreparedExprError::InvalidNode {
                 index: id.0,
                 node_count: self.nodes.len(),
@@ -1025,7 +1054,7 @@ impl<'a, T, Q: ?Sized> ComputedPlanBuilder<'a, T, Q> {
         let idx = self.nodes.len();
         self.nodes.push(node);
         self.facts.push(facts);
-        Ok(PlanNodeId(idx))
+        Ok(PlanNodeId(idx, self.arena_tag))
     }
 
     fn record_relation(&mut self, a: usize, b: usize, rel: PairRelation) {
@@ -1091,20 +1120,21 @@ impl<'a, T, Q: ?Sized> ComputedPlanBuilder<'a, T, Q> {
         let node_idx = self.nodes.len();
         self.nodes.push(PlanNode::Leaf(leaf_idx));
         self.facts.push(facts);
-        Ok(PlanNodeId(node_idx))
+        Ok(PlanNodeId(node_idx, self.arena_tag))
     }
 
-    /// Register an ordered leaf (`FrozenOrderedSet`, `MutableOrderedSet`,
-    /// `BTreeSet`, or ordered `DeltaOverlay`), recording exact cardinality,
-    /// ascending order, and O(1) endpoint-disjointness proofs against every
-    /// previously registered ordered leaf.
+    /// Register an ascending sorted leaf ([`SortedSetSource`], such as
+    /// `FrozenOrderedSet`, `MutableOrderedSet`, `BTreeSet`, or an ascending
+    /// `DeltaOverlay`), recording exact cardinality, ascending order, and O(1)
+    /// endpoint-disjointness proofs against every previously registered sorted
+    /// leaf.
     ///
     /// # Errors
     /// Returns [`PreparedExprError::LeafLimitExceeded`] or
     /// [`PreparedExprError::NodeLimitExceeded`] if limits would be exceeded.
     pub fn try_ordered_leaf<S>(&mut self, source: &'a S) -> Result<PlanNodeId, PreparedExprError>
     where
-        S: SetSource<Item = T> + Elements + OrderedElements + Len + SetContains<Q>,
+        S: SortedSetSource<Item = T> + Elements + Len + SetContains<Q>,
         T: Ord,
     {
         let facts = SetFacts::exact(source.len() as u128, true);

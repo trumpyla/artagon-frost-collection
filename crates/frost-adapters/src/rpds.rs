@@ -5,6 +5,22 @@
 //! frozen values (`Frozen<Rpds*>`) are `Send + Sync` and implement
 //! [`SnapshotValue`](crate::SnapshotValue). Independent clones share immutable
 //! nodes via copy-on-write, so mutating a clone cannot alter a frozen snapshot.
+//!
+//! # Map mutation traits deliberately withheld
+//!
+//! `RpdsHashMap` and `RpdsOrdMap` deliberately do **not** implement
+//! [`MapInsert`](frost_core::write::MapInsert) or
+//! [`MapRemove`](frost_core::write::MapRemove):
+//! - `rpds` `1.2` provides only `remove_mut(&mut self, key) -> bool` without a
+//!   move-out removal returning `(K, V)`, so implementing `MapRemove` would
+//!   clone stored entries instead of transferring ownership.
+//! - `rpds`'s `insert_mut` replaces stored keys and `get_mut` performs
+//!   copy-on-write cloning of shared nodes (including the retained key), so
+//!   Frost cannot uphold `MapInsert`'s non-cloning stored-key retention
+//!   contract across snapshot clones.
+//!
+//! Mutate RPDS maps through `Adapter::inner_mut()` using RPDS's native
+//! persistent `insert`/`insert_mut`/`remove`/`remove_mut` methods directly.
 
 use core::borrow::Borrow;
 use core::hash::{BuildHasher, Hash};
@@ -16,7 +32,7 @@ use frost_core::read::{
     DequeRead, ElementType, Elements, Entries, Len, LookupRef, MapTypes, OrderedElements,
     OrderedEntries, SetContains, SetGet, ValueRef,
 };
-use frost_core::write::{MapInsert, MapRemove, Push, SetInsert, SetRemove};
+use frost_core::write::{Push, SetInsert, SetRemove};
 use frost_core::{Eligible, FreezeWith, Frozen, Retain};
 
 /// Transparent Frost adapter owning an [`rpds::HashTrieMapSync`].
@@ -102,41 +118,8 @@ impl_hash_map_reads! {
     AdapterRef<'r, rpds::HashTrieMapSync<K, V, H>> => ['r, K, V, H],
 }
 
-impl<K, V, H> MapInsert for RpdsHashMap<K, V, H>
-where
-    K: Clone + Eq + Hash,
-    V: Clone,
-    H: BuildHasher + Clone,
-{
-    fn insert(&mut self, key: K, value: V) -> Option<V> {
-        // Native rpds insertion replaces the stored key as well. Frost's
-        // MapInsert contract retains the first equivalent stored key and
-        // replaces only its value.
-        if let Some(stored) = self.0.get_mut(&key) {
-            Some(core::mem::replace(stored, value))
-        } else {
-            self.0.insert_mut(key, value);
-            None
-        }
-    }
-}
-
-impl<K, V, H, Q: ?Sized> MapRemove<Q> for RpdsHashMap<K, V, H>
-where
-    K: Borrow<Q> + Clone + Eq + Hash,
-    V: Clone,
-    Q: Eq + Hash,
-    H: BuildHasher + Clone,
-{
-    fn remove_entry(&mut self, query: &Q) -> Option<(K, V)> {
-        let removed = self
-            .0
-            .get_key_value(query)
-            .map(|(k, v)| (k.clone(), v.clone()))?;
-        let _ = self.0.remove_mut(query);
-        Some(removed)
-    }
-}
+// `MapInsert` and `MapRemove` are intentionally withheld for `RpdsHashMap`
+// (see module-level ownership note).
 
 // ---------------------------------------------------------------------------
 // RedBlackTreeMapSync — Adapter & AdapterRef
@@ -213,32 +196,8 @@ impl_ord_map_reads! {
     AdapterRef<'r, rpds::RedBlackTreeMapSync<K, V>> => ['r, K, V],
 }
 
-impl<K: Clone + Ord, V: Clone> MapInsert for RpdsOrdMap<K, V> {
-    fn insert(&mut self, key: K, value: V) -> Option<V> {
-        if let Some(stored) = self.0.get_mut(&key) {
-            Some(core::mem::replace(stored, value))
-        } else {
-            self.0.insert_mut(key, value);
-            None
-        }
-    }
-}
-
-impl<K, V, Q: ?Sized> MapRemove<Q> for RpdsOrdMap<K, V>
-where
-    K: Borrow<Q> + Clone + Ord,
-    V: Clone,
-    Q: Ord,
-{
-    fn remove_entry(&mut self, query: &Q) -> Option<(K, V)> {
-        let removed = self
-            .0
-            .get_key_value(query)
-            .map(|(k, v)| (k.clone(), v.clone()))?;
-        let _ = self.0.remove_mut(query);
-        Some(removed)
-    }
-}
+// `MapInsert` and `MapRemove` are intentionally withheld for `RpdsOrdMap`
+// (see module-level ownership note).
 
 // ---------------------------------------------------------------------------
 // HashTrieSetSync — Adapter & AdapterRef

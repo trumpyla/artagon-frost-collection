@@ -5,8 +5,9 @@
 //!    (`foldhash-0_2`) vs `Frozen<HashbrownMap/Set>` (`hashbrown-0_17`).
 //! 2. `RpdsOrdMap` (`rpds-1`) vs `ImblOrdMap` (`imbl-7`) vs `std::collections::BTreeMap`
 //!    (control) for point lookups and structural-sharing snapshot copy-on-write inserts.
-//! 3. `RpdsHashMap` (`rpds-1` + `RapidBuildHasher`) vs `ImblMap` (`imbl-7`) for
-//!    point lookups and persistent snapshot inserts.
+//! 3. `RpdsHashMap` (`rpds-1`) vs `imbl::GenericHashMap` (`imbl-7`) under both
+//!    matched `RapidBuildHasher` (same seed) and matched `RandomState` (same
+//!    state) for unconfounded lookup and persistent snapshot-insert comparisons.
 //!
 //! Timing scope:
 //! - `lookup.*`: warm-cache operation timing over 256 queries; fixture build
@@ -21,7 +22,7 @@ use std::hash::RandomState;
 use std::hint::black_box;
 
 use frost_adapters::backend::{hashbrown, imbl, rpds};
-use frost_adapters::read::{LookupRef, SetContains};
+use frost_adapters::read::{Entries, LookupRef, SetContains};
 use frost_adapters::write::{MapInsert, SetInsert};
 use frost_adapters::{
     FoldBuildHasher, FreezeWith, HashbrownMap, HashbrownSet, ImblMap, ImblOrdMap, RapidBuildHasher,
@@ -49,6 +50,12 @@ fn any_selected(prefix: &str, suffixes: &[&str]) -> bool {
     suffixes
         .iter()
         .any(|s| support::matches_filter(&format!("{prefix}.{s}")))
+}
+
+fn to_btree_frozen<S: core::hash::BuildHasher>(
+    m: &FrozenHashMap<u64, u64, S>,
+) -> BTreeMap<u64, u64> {
+    m.iter().map(|(&k, &v)| (k, v)).collect()
 }
 
 #[allow(
@@ -104,6 +111,22 @@ fn bench_hash_map(n: usize) {
         raw.extend(entries.iter().copied());
         HashbrownMap::new(raw).freeze_with(Shrink)
     };
+    // Verify complete map entries (not only lengths) against independent BTreeMap oracle.
+    assert_eq!(to_btree_frozen(&map_std), oracle);
+    assert_eq!(to_btree_frozen(&map_rapid), oracle);
+    assert_eq!(to_btree_frozen(&map_fold), oracle);
+    assert_eq!(
+        Entries::entries(&map_hb_rapid)
+            .map(|(&k, &v)| (k, v))
+            .collect::<BTreeMap<_, _>>(),
+        oracle
+    );
+    assert_eq!(
+        Entries::entries(&map_hb_fold)
+            .map(|(&k, &v)| (k, v))
+            .collect::<BTreeMap<_, _>>(),
+        oracle
+    );
 
     support::measure_with_setup_output(
         &format!("{prefix}.std_random.build"),
@@ -367,8 +390,12 @@ fn bench_persistent_maps(n: usize) {
         &hash_prefix,
         &[
             "rpds_hash_rapid.lookup.hit_50",
+            "imbl_hash_rapid.lookup.hit_50",
+            "rpds_hash_std.lookup.hit_50",
             "imbl_hash.lookup.hit_50",
             "rpds_hash_rapid.snapshot_insert",
+            "imbl_hash_rapid.snapshot_insert",
+            "rpds_hash_std.snapshot_insert",
             "imbl_hash.snapshot_insert",
         ],
     );
@@ -396,11 +423,23 @@ fn bench_persistent_maps(n: usize) {
         let mut rpds_ord = RpdsOrdMap::new(rpds::RedBlackTreeMapSync::new_sync());
         let mut imbl_ord = ImblOrdMap::new(imbl::OrdMap::new());
         for &(k, v) in &entries {
-            let _ = MapInsert::insert(&mut rpds_ord, k, v);
+            rpds_ord.inner_mut().insert_mut(k, v);
             let _ = MapInsert::insert(&mut imbl_ord, k, v);
         }
         let frozen_rpds_ord = rpds_ord.clone().freeze_with(Retain);
         let frozen_imbl_ord = imbl_ord.clone().freeze_with(Retain);
+        assert_eq!(
+            Entries::entries(&frozen_rpds_ord)
+                .map(|(&k, &v)| (k, v))
+                .collect::<BTreeMap<_, _>>(),
+            btree
+        );
+        assert_eq!(
+            Entries::entries(&frozen_imbl_ord)
+                .map(|(&k, &v)| (k, v))
+                .collect::<BTreeMap<_, _>>(),
+            btree
+        );
         for &q in &batch.queries {
             let want = btree.get(&q).copied();
             assert_eq!(LookupRef::get(&frozen_rpds_ord, &q).copied(), want);
@@ -452,7 +491,8 @@ fn bench_persistent_maps(n: usize) {
             || (),
             |()| {
                 let mut next = black_box(&rpds_ord).clone();
-                let _ = MapInsert::insert(&mut next, black_box(new_key), black_box(new_val));
+                next.inner_mut()
+                    .insert_mut(black_box(new_key), black_box(new_val));
                 next
             },
             |built| support::as_u64(frost_adapters::read::Len::len(built)),
@@ -483,20 +523,60 @@ fn bench_persistent_maps(n: usize) {
 
     if run_hash {
         let rapid_hasher = RapidBuildHasher::with_seed(seed ^ 0x7777);
-        let mut rpds_hash = RpdsHashMap::new(rpds::HashTrieMapSync::new_with_hasher_and_ptr_kind(
-            rapid_hasher,
-        ));
-        let mut imbl_hash = ImblMap::new(imbl::HashMap::new());
+        let std_hasher = RandomState::new();
+        let mut rpds_hash_rapid = RpdsHashMap::new(
+            rpds::HashTrieMapSync::new_with_hasher_and_ptr_kind(rapid_hasher),
+        );
+        let mut imbl_hash_rapid = imbl::GenericHashMap::<
+            u64,
+            u64,
+            RapidBuildHasher,
+            imbl::shared_ptr::DefaultSharedPtr,
+        >::with_hasher(rapid_hasher);
+        let mut rpds_hash_std = RpdsHashMap::new(
+            rpds::HashTrieMapSync::new_with_hasher_and_ptr_kind(std_hasher.clone()),
+        );
+        let mut imbl_hash_std = ImblMap::new(imbl::HashMap::with_hasher(std_hasher));
         for &(k, v) in &entries {
-            let _ = MapInsert::insert(&mut rpds_hash, k, v);
-            let _ = MapInsert::insert(&mut imbl_hash, k, v);
+            rpds_hash_rapid.inner_mut().insert_mut(k, v);
+            let _ = imbl_hash_rapid.insert(k, v);
+            rpds_hash_std.inner_mut().insert_mut(k, v);
+            let _ = MapInsert::insert(&mut imbl_hash_std, k, v);
         }
-        let frozen_rpds_hash = rpds_hash.clone().freeze_with(Retain);
-        let frozen_imbl_hash = imbl_hash.clone().freeze_with(Retain);
+        let frozen_rpds_hash_rapid = rpds_hash_rapid.clone().freeze_with(Retain);
+        let frozen_rpds_hash_std = rpds_hash_std.clone().freeze_with(Retain);
+        let frozen_imbl_hash_std = imbl_hash_std.clone().freeze_with(Retain);
+        assert_eq!(
+            Entries::entries(&frozen_rpds_hash_rapid)
+                .map(|(&k, &v)| (k, v))
+                .collect::<BTreeMap<_, _>>(),
+            btree
+        );
+        assert_eq!(
+            imbl_hash_rapid
+                .iter()
+                .map(|(&k, &v)| (k, v))
+                .collect::<BTreeMap<_, _>>(),
+            btree
+        );
+        assert_eq!(
+            Entries::entries(&frozen_rpds_hash_std)
+                .map(|(&k, &v)| (k, v))
+                .collect::<BTreeMap<_, _>>(),
+            btree
+        );
+        assert_eq!(
+            Entries::entries(&frozen_imbl_hash_std)
+                .map(|(&k, &v)| (k, v))
+                .collect::<BTreeMap<_, _>>(),
+            btree
+        );
         for &q in &batch.queries {
             let want = btree.get(&q).copied();
-            assert_eq!(LookupRef::get(&frozen_rpds_hash, &q).copied(), want);
-            assert_eq!(LookupRef::get(&frozen_imbl_hash, &q).copied(), want);
+            assert_eq!(LookupRef::get(&frozen_rpds_hash_rapid, &q).copied(), want);
+            assert_eq!(imbl_hash_rapid.get(&q).copied(), want);
+            assert_eq!(LookupRef::get(&frozen_rpds_hash_std, &q).copied(), want);
+            assert_eq!(LookupRef::get(&frozen_imbl_hash_std, &q).copied(), want);
         }
 
         support::measure(
@@ -505,7 +585,37 @@ fn bench_persistent_maps(n: usize) {
             || {
                 let mut acc = 0_u64;
                 for &q in black_box(&batch.queries) {
-                    if let Some(&v) = black_box(LookupRef::get(black_box(&frozen_rpds_hash), &q)) {
+                    if let Some(&v) =
+                        black_box(LookupRef::get(black_box(&frozen_rpds_hash_rapid), &q))
+                    {
+                        acc = acc.wrapping_add(v);
+                    }
+                }
+                acc
+            },
+        );
+        support::measure(
+            &format!("{hash_prefix}.imbl_hash_rapid.lookup.hit_50"),
+            expected_sum,
+            || {
+                let mut acc = 0_u64;
+                for &q in black_box(&batch.queries) {
+                    if let Some(&v) = black_box(black_box(&imbl_hash_rapid).get(&q)) {
+                        acc = acc.wrapping_add(v);
+                    }
+                }
+                acc
+            },
+        );
+        support::measure(
+            &format!("{hash_prefix}.rpds_hash_std.lookup.hit_50"),
+            expected_sum,
+            || {
+                let mut acc = 0_u64;
+                for &q in black_box(&batch.queries) {
+                    if let Some(&v) =
+                        black_box(LookupRef::get(black_box(&frozen_rpds_hash_std), &q))
+                    {
                         acc = acc.wrapping_add(v);
                     }
                 }
@@ -518,7 +628,9 @@ fn bench_persistent_maps(n: usize) {
             || {
                 let mut acc = 0_u64;
                 for &q in black_box(&batch.queries) {
-                    if let Some(&v) = black_box(LookupRef::get(black_box(&frozen_imbl_hash), &q)) {
+                    if let Some(&v) =
+                        black_box(LookupRef::get(black_box(&frozen_imbl_hash_std), &q))
+                    {
                         acc = acc.wrapping_add(v);
                     }
                 }
@@ -530,8 +642,32 @@ fn bench_persistent_maps(n: usize) {
             expected_after_insert,
             || (),
             |()| {
-                let mut next = black_box(&rpds_hash).clone();
-                let _ = MapInsert::insert(&mut next, black_box(new_key), black_box(new_val));
+                let mut next = black_box(&rpds_hash_rapid).clone();
+                next.inner_mut()
+                    .insert_mut(black_box(new_key), black_box(new_val));
+                next
+            },
+            |built| support::as_u64(frost_adapters::read::Len::len(built)),
+        );
+        support::measure_with_setup_output(
+            &format!("{hash_prefix}.imbl_hash_rapid.snapshot_insert"),
+            expected_after_insert,
+            || (),
+            |()| {
+                let mut next = black_box(&imbl_hash_rapid).clone();
+                let _ = next.insert(black_box(new_key), black_box(new_val));
+                next
+            },
+            |built| support::as_u64(built.len()),
+        );
+        support::measure_with_setup_output(
+            &format!("{hash_prefix}.rpds_hash_std.snapshot_insert"),
+            expected_after_insert,
+            || (),
+            |()| {
+                let mut next = black_box(&rpds_hash_std).clone();
+                next.inner_mut()
+                    .insert_mut(black_box(new_key), black_box(new_val));
                 next
             },
             |built| support::as_u64(frost_adapters::read::Len::len(built)),
@@ -541,7 +677,7 @@ fn bench_persistent_maps(n: usize) {
             expected_after_insert,
             || (),
             |()| {
-                let mut next = black_box(&imbl_hash).clone();
+                let mut next = black_box(&imbl_hash_std).clone();
                 let _ = MapInsert::insert(&mut next, black_box(new_key), black_box(new_val));
                 next
             },

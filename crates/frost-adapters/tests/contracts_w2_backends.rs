@@ -7,6 +7,60 @@
 mod hasher_support {
     use core::hash::Hasher;
 
+    /// Verify every individual `Hasher::write_*` method and a mixed write
+    /// sequence against an independent upstream reference hasher so a no-op or
+    /// misrouted forwarding method cannot hide behind same-wrapper comparisons.
+    pub(crate) fn assert_hasher_matches_upstream<H1: Hasher, H2: Hasher>(
+        make_frost: impl Fn() -> H1,
+        make_upstream: impl Fn() -> H2,
+    ) {
+        macro_rules! check_single {
+            ($op:expr) => {{
+                let mut f = make_frost();
+                let mut u = make_upstream();
+                let op: fn(&mut dyn Hasher) = $op;
+                op(&mut f);
+                op(&mut u);
+                assert_eq!(f.finish(), u.finish());
+            }};
+        }
+        check_single!(|h| h.write(&[]));
+        check_single!(|h| h.write(b"frost-parity"));
+        check_single!(|h| h.write(&[0x5A_u8; 320]));
+        check_single!(|h| h.write_u8(0x11));
+        check_single!(|h| h.write_u16(0x2233));
+        check_single!(|h| h.write_u32(0x4455_6677));
+        check_single!(|h| h.write_u64(0x8899_AABB_CCDD_EEFF));
+        check_single!(|h| h.write_u128(0x0102_0304_0506_0708_090A_0B0C_0D0E_0F10));
+        check_single!(|h| h.write_usize(0x1234_5678));
+        check_single!(|h| h.write_i8(-7));
+        check_single!(|h| h.write_i16(-1234));
+        check_single!(|h| h.write_i32(-123_456));
+        check_single!(|h| h.write_i64(-9_876_543_210));
+        check_single!(|h| h.write_i128(-1_234_567_890_123_456_789));
+        check_single!(|h| h.write_isize(-42));
+        // Mixed sequence across all methods.
+        let mut f = make_frost();
+        let mut u = make_upstream();
+        for h in [(&mut f as &mut dyn Hasher), (&mut u as &mut dyn Hasher)] {
+            h.write(b"hdr");
+            h.write_u8(0xAB);
+            h.write_u16(0xCDEF);
+            h.write_u32(0x1357_9BDF);
+            h.write_u64(0x2468_ACE0_FDB9_7531);
+            h.write_u128(0xDEAD_BEEF_CAFE_BABE_0123_4567_89AB_CDEF);
+            h.write_usize(0x55AA_33CC);
+            h.write_i8(-99);
+            h.write_i16(-32000);
+            h.write_i32(-1_000_000);
+            h.write_i64(-42_000_000_000);
+            h.write_i128(-999_999_999_999_999_999);
+            h.write_isize(-77);
+            h.write(&[0xE5_u8; 97]);
+        }
+        assert_eq!(f.finish(), u.finish());
+    }
+
     /// Drive every primitive and byte-slice `Hasher` method so deterministic
     /// output, streaming behavior, and coverage cover all forwarding paths.
     pub(crate) fn exercise_all_hasher_writes<H: Hasher + Clone + core::fmt::Debug>(
@@ -55,7 +109,7 @@ mod rapidhash_contracts {
     use frost_test_support::contracts::{BOUNDARY_SIZES, ContractScope, TaggedKey};
     use frost_test_support::{assert_backend_differential_parity, assert_frost_value};
 
-    use super::hasher_support::exercise_all_hasher_writes;
+    use super::hasher_support::{assert_hasher_matches_upstream, exercise_all_hasher_writes};
 
     #[test]
     fn rapidhash_builders_determinism_value_and_write_paths() {
@@ -123,6 +177,19 @@ mod rapidhash_contracts {
         assert_eq!(h_q_a, h_q_b);
         assert_ne!(h_q_a, h_q_alt);
         assert_ne!(h_fast_a, h_q_a);
+
+        // Differential parity against upstream rapidhash::fast & rapidhash::quality
+        // across every individual write_* method and mixed sequences at multiple seeds.
+        for seed in [0_u64, 42, 0x9E37_79B9_7F4A_7C15] {
+            assert_hasher_matches_upstream(
+                || RapidBuildHasher::with_seed(seed).build_hasher(),
+                || ::rapidhash::fast::RapidHasher::new(seed),
+            );
+            assert_hasher_matches_upstream(
+                || RapidQualityBuildHasher::with_seed(seed).build_hasher(),
+                || ::rapidhash::quality::RapidHasher::new(seed),
+            );
+        }
     }
 
     #[cfg(feature = "std")]
@@ -314,7 +381,7 @@ mod foldhash_contracts {
     use frost_test_support::contracts::{BOUNDARY_SIZES, ContractScope, TaggedKey};
     use frost_test_support::{assert_backend_differential_parity, assert_frost_value};
 
-    use super::hasher_support::exercise_all_hasher_writes;
+    use super::hasher_support::{assert_hasher_matches_upstream, exercise_all_hasher_writes};
 
     #[test]
     fn foldhash_builders_determinism_value_and_write_paths() {
@@ -381,6 +448,19 @@ mod foldhash_contracts {
         assert_eq!(h_q_a, h_q_b);
         assert_ne!(h_q_a, h_q_alt);
         assert_ne!(h_fast_a, h_q_a);
+
+        // Differential parity against upstream foldhash::fast & foldhash::quality
+        // across every individual write_* method and mixed sequences at multiple seeds.
+        for seed in [0_u64, 99, 0x517C_C1B7_2722_0A95] {
+            assert_hasher_matches_upstream(
+                || FoldBuildHasher::with_seed(seed).build_hasher(),
+                || ::foldhash::fast::FixedState::with_seed(seed).build_hasher(),
+            );
+            assert_hasher_matches_upstream(
+                || FoldQualityBuildHasher::with_seed(seed).build_hasher(),
+                || ::foldhash::quality::FixedState::with_seed(seed).build_hasher(),
+            );
+        }
     }
 
     #[cfg(feature = "std")]
@@ -564,7 +644,7 @@ mod rpds_contracts {
         DequeRead, Elements, Entries, Len, LookupRef, OrderedElements, OrderedEntries, SetContains,
         SetGet, ValueRef,
     };
-    use frost_adapters::write::{MapInsert, MapRemove, Push, SetInsert, SetRemove};
+    use frost_adapters::write::{Push, SetInsert, SetRemove};
     use frost_adapters::{
         Adapter, AdapterRef, FreezeWith, Frozen, Retain, RpdsHashMap, RpdsHashSet, RpdsOrdMap,
         RpdsOrdSet, RpdsVector, SnapshotValue,
@@ -572,7 +652,7 @@ mod rpds_contracts {
     use frost_test_support::contracts::{BOUNDARY_SIZES, ContractScope, TaggedKey};
     use frost_test_support::{
         assert_backend_differential_parity, assert_frost_iter, assert_frost_read,
-        assert_frost_reclaim, assert_frost_rep,
+        assert_frost_reclaim,
     };
 
     fn assert_snapshot_sync<T: SnapshotValue + Send + Sync>(_: &T) {}
@@ -609,115 +689,41 @@ mod rpds_contracts {
             size_of::<&rpds::RedBlackTreeMapSync<String, usize>>()
         );
 
-        // Snapshot isolation on RpdsHashMap: mutating a retained clone does not mutate Frozen.
+        // Snapshot isolation on RpdsHashMap: MapInsert/MapRemove are deliberately
+        // withheld due to rpds's cloning removal and copy-on-write key cloning,
+        // so mutations use inner_mut() directly while snapshots remain isolated.
         {
             let mut map = RpdsHashMap::new(rpds::HashTrieMapSync::new_sync());
-            assert_eq!(
-                MapInsert::insert(&mut map, String::from("a"), 1_usize),
-                None
-            );
-            assert_eq!(
-                MapInsert::insert(&mut map, String::from("a"), 2_usize),
-                Some(1)
-            );
+            map.inner_mut().insert_mut(String::from("a"), 1_usize);
+            map.inner_mut().insert_mut(String::from("a"), 2_usize);
             let mut clone = map.clone();
             let frozen = map.freeze_with(Retain);
             assert_snapshot_sync(&frozen);
-            let _ = MapInsert::insert(&mut clone, String::from("b"), 99);
-            let _ = MapRemove::remove_entry(&mut clone, "a");
+            clone.inner_mut().insert_mut(String::from("b"), 99);
+            assert!(clone.inner_mut().remove_mut("a"));
             assert_eq!(Len::len(&frozen), 1);
             assert_eq!(LookupRef::get(&frozen, "a"), Some(&2));
             assert_eq!(LookupRef::get(&frozen, "b"), None);
             let mut reclaimed = frozen.into_inner();
-            assert_eq!(
-                MapRemove::remove_entry(&mut reclaimed, "a"),
-                Some((String::from("a"), 2))
-            );
-            assert_eq!(MapRemove::remove_entry(&mut reclaimed, "a"), None);
+            assert!(reclaimed.inner_mut().remove_mut("a"));
+            assert!(!reclaimed.inner_mut().remove_mut("a"));
         }
 
         // Snapshot isolation on RpdsOrdMap.
         {
             let mut map = RpdsOrdMap::new(rpds::RedBlackTreeMapSync::new_sync());
-            assert_eq!(
-                MapInsert::insert(&mut map, String::from("b"), 2_usize),
-                None
-            );
-            assert_eq!(
-                MapInsert::insert(&mut map, String::from("a"), 1_usize),
-                None
-            );
+            map.inner_mut().insert_mut(String::from("b"), 2_usize);
+            map.inner_mut().insert_mut(String::from("a"), 1_usize);
             let mut clone = map.clone();
             let frozen = map.freeze_with(Retain);
             assert_snapshot_sync(&frozen);
-            let _ = MapInsert::insert(&mut clone, String::from("c"), 3);
+            clone.inner_mut().insert_mut(String::from("c"), 3);
             assert_eq!(Len::len(&frozen), 2);
             assert_eq!(LookupRef::get(&frozen, "c"), None);
             let mut reclaimed = frozen.into_inner();
-            assert_eq!(
-                MapRemove::remove_entry(&mut reclaimed, "b"),
-                Some((String::from("b"), 2))
-            );
-            assert_eq!(MapRemove::remove_entry(&mut reclaimed, "missing"), None);
+            assert!(reclaimed.inner_mut().remove_mut("b"));
+            assert!(!reclaimed.inner_mut().remove_mut("missing"));
         }
-
-        // Key retention contract (`MapInsert` retains first key, updates value).
-        let rep_cases = [(
-            "duplicate_overwrite",
-            vec![
-                (1_u32, ("first", 0_usize), 10_usize),
-                (2_u32, ("first", 1_usize), 20_usize),
-                (1_u32, ("second", 2_usize), 100_usize),
-            ],
-        )];
-        assert_frost_rep!(
-            scope: ContractScope::new("rpds_hashmap", "rpds-1"),
-            step: "first_key_last_value",
-            cases: &rep_cases,
-            unique_classes: true,
-            build: |entries| {
-                let mut m = RpdsHashMap::new(rpds::HashTrieMapSync::new_sync());
-                for &(k, tag, v) in entries {
-                    let _ = MapInsert::insert(&mut m, TaggedKey::new(k, tag), v);
-                }
-                m
-            },
-            project_tags: |m| {
-                let mut out: Vec<_> = Entries::entries(m)
-                    .map(|(k, v)| (*k.key(), (*k.tag(), *v)))
-                    .collect();
-                out.sort_by_key(|&(k, _)| k);
-                out
-            },
-            expected_tags: |_| vec![(1, (("first", 0), 100)), (2, (("first", 1), 20))],
-            probe: |m, class| {
-                LookupRef::get_key_value(m, &TaggedKey::new(*class, ("probe", 0)))
-                    .map(|(k, v)| (*k.tag(), *v))
-            },
-        );
-        assert_frost_rep!(
-            scope: ContractScope::new("rpds_ordmap", "rpds-1"),
-            step: "first_key_last_value",
-            cases: &rep_cases,
-            unique_classes: true,
-            build: |entries| {
-                let mut m = RpdsOrdMap::new(rpds::RedBlackTreeMapSync::new_sync());
-                for &(k, tag, v) in entries {
-                    let _ = MapInsert::insert(&mut m, TaggedKey::new(k, tag), v);
-                }
-                m
-            },
-            project_tags: |m| {
-                Entries::entries(m)
-                    .map(|(k, v)| (*k.key(), (*k.tag(), *v)))
-                    .collect()
-            },
-            expected_tags: |_| vec![(1, (("first", 0), 100)), (2, (("first", 1), 20))],
-            probe: |m, class| {
-                LookupRef::get_key_value(m, &TaggedKey::new(*class, ("probe", 0)))
-                    .map(|(k, v)| (*k.tag(), *v))
-            },
-        );
 
         // Representative retention on RpdsHashSet and RpdsOrdSet.
         {
@@ -815,7 +821,7 @@ mod rpds_contracts {
             build_external: |pairs: Vec<(String, usize)>| {
                 let mut m = RpdsHashMap::new(rpds::HashTrieMapSync::new_sync());
                 for (k, v) in pairs {
-                    let _ = MapInsert::insert(&mut m, k, v);
+                    m.inner_mut().insert_mut(k, v);
                 }
                 m
             },
@@ -878,7 +884,7 @@ mod rpds_contracts {
             build_external: |pairs: Vec<(String, usize)>| {
                 let mut m = RpdsOrdMap::new(rpds::RedBlackTreeMapSync::new_sync());
                 for (k, v) in pairs {
-                    let _ = MapInsert::insert(&mut m, k, v);
+                    m.inner_mut().insert_mut(k, v);
                 }
                 m
             },
@@ -1458,14 +1464,14 @@ mod hashbrown_parity_contracts {
 fn rpds_with_rapidhash_and_foldhash_custom_hasher_composition() {
     use frost_adapters::backend::rpds;
     use frost_adapters::read::{Elements, Entries, Len, LookupRef, SetContains, SetGet};
-    use frost_adapters::write::{MapInsert, SetInsert};
+    use frost_adapters::write::SetInsert;
     use frost_adapters::{FoldBuildHasher, RapidBuildHasher, RpdsHashMap, RpdsHashSet};
 
     let mut rmap: RpdsHashMap<String, usize, RapidBuildHasher> = RpdsHashMap::new(
         rpds::HashTrieMapSync::new_with_hasher_and_ptr_kind(RapidBuildHasher::with_seed(61)),
     );
-    assert_eq!(MapInsert::insert(&mut rmap, String::from("a"), 1), None);
-    assert_eq!(MapInsert::insert(&mut rmap, String::from("b"), 2), None);
+    rmap.inner_mut().insert_mut(String::from("a"), 1);
+    rmap.inner_mut().insert_mut(String::from("b"), 2);
     assert_eq!(Len::len(&rmap), 2);
     assert_eq!(LookupRef::get(&rmap, "a"), Some(&1));
     assert_eq!(Entries::entries(&rmap).count(), 2);

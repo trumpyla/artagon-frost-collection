@@ -1416,7 +1416,7 @@
       "obligation_id": "OBL-ADP-017",
       "item_path": "frost_adapters::{RpdsHashMap, RpdsOrdMap, RpdsHashSet, RpdsOrdSet, RpdsVector}",
       "implementation_path": "crates/frost-adapters/src/rpds.rs",
-      "promise": "MIT rpds-1 transparent Sync adapters preserve first-key retention on MapInsert/SetInsert, snapshot isolation, FreezeWith<Retain> + SnapshotValue publication, non-Clone drop reclamation, and custom hasher composition.",
+      "promise": "MIT rpds-1 transparent Sync adapters preserve first-key retention on SetInsert, deliberately withhold MapInsert and MapRemove on map adapters to uphold Frost ownership contracts, and provide snapshot isolation, FreezeWith<Retain> + SnapshotValue publication, non-Clone drop reclamation, and custom hasher composition.",
       "category": "adapters-w2-rpds",
       "contract_id": "C-ADAPTERS-W2-BACKENDS",
       "contract_source": "crates/frost-adapters/src/rpds.rs; docs/design/adr/0033-high-performance-external-crate-backends.md",

@@ -26,6 +26,9 @@ scc-3 = ["std", "frost/scc-3"]
 crossbeam-skiplist-0_1 = ["std", "frost/crossbeam-skiplist-0_1"]
 # One core-tier adapter: the public sibling of the `frost::adapters` privacy probes.
 arrayvec-0_7 = ["frost/arrayvec-0_7"]
+rapidhash-4 = ["frost/rapidhash-4"]
+foldhash-0_2 = ["frost/foldhash-0_2"]
+rpds-1 = ["std", "frost/rpds-1"]
 
 [dependencies]
 frost = { package = "frost-collections", path = "../..", default-features = false }

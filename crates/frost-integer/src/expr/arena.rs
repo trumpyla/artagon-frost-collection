@@ -167,9 +167,9 @@ impl<'a, W: Word> Arena<'a, W> {
         other.root + node_offset
     }
 
-    fn leaf_identity(&self, node_id: u32) -> Option<usize> {
+    fn leaf_identity(&self, node_id: u32) -> Option<(usize, usize)> {
         match self.nodes[node_id as usize].kind {
-            NodeKind::Leaf(lid) => Some(self.leaves[lid as usize].identity_ptr()),
+            NodeKind::Leaf(lid) => Some(self.leaves[lid as usize].identity_key()),
             _ => None,
         }
     }
@@ -304,7 +304,7 @@ impl<'a, W: Word> Arena<'a, W> {
     /// Amortized `O(1)` append of a single leaf into a root `All` group, or
     /// wrapping a non-`All` root in `All([root, leaf])`.
     fn append_leaf_and(mut self, leaf: &'a DynLeaf<'a, W>) -> Plan<'a, W> {
-        let leaf_id_ptr = leaf.identity_ptr();
+        let leaf_id_ptr = leaf.identity_key();
         let leaf_env = leaf
             .word_bounds()
             .map(|(lo, hi)| (lo.to_u64(), hi.to_u64()));
@@ -361,7 +361,7 @@ impl<'a, W: Word> Arena<'a, W> {
 
     /// Amortized `O(1)` append of a single leaf into a root `Any` group.
     fn append_leaf_or(mut self, leaf: &'a DynLeaf<'a, W>) -> Plan<'a, W> {
-        let leaf_id_ptr = leaf.identity_ptr();
+        let leaf_id_ptr = leaf.identity_key();
         let cap = universe_cap::<W>();
         if let NodeKind::Any(ref children) = self.nodes[self.root as usize].kind {
             let scan_start = children.len().saturating_sub(SMALL_GROUP_SCAN);
@@ -399,7 +399,7 @@ impl<'a, W: Word> Arena<'a, W> {
     /// Amortized `O(1)` difference append applying `REWRITE-INT-DIFF-CHAIN`:
     /// `(A - B) - C -> A - (B | C)` (never `A - (B - C)`).
     fn append_leaf_and_not(mut self, leaf: &'a DynLeaf<'a, W>) -> Plan<'a, W> {
-        let leaf_id_ptr = leaf.identity_ptr();
+        let leaf_id_ptr = leaf.identity_key();
         let leaf_env = leaf
             .word_bounds()
             .map(|(lo, hi)| (lo.to_u64(), hi.to_u64()));
@@ -480,7 +480,7 @@ impl<'a, W: Word> Arena<'a, W> {
     /// Amortized `O(1)` XOR append with pair-only cancellation
     /// (`REWRITE-INT-PARITY-FLATTEN-CANCEL`).
     fn append_leaf_xor(mut self, leaf: &'a DynLeaf<'a, W>) -> Plan<'a, W> {
-        let leaf_id_ptr = leaf.identity_ptr();
+        let leaf_id_ptr = leaf.identity_key();
         let cap = universe_cap::<W>();
         if let NodeKind::Parity(ref children) = self.nodes[self.root as usize].kind {
             let scan_start = children.len().saturating_sub(SMALL_GROUP_SCAN);
@@ -521,6 +521,9 @@ impl<'a, W: Word> Arena<'a, W> {
             let root = &mut self.nodes[self.root as usize];
             let (bounds, envelope) =
                 combine_parity(root.bounds, root.envelope, child_bounds, child_env, cap);
+            if bounds.is_empty() {
+                return Plan::Empty;
+            }
             root.bounds = bounds;
             root.envelope = envelope;
             root.cover_estimate = root.cover_estimate.saturating_add(child_cover);
@@ -775,9 +778,9 @@ impl<'a, W: Word> Arena<'a, W> {
             }
             match &node.kind {
                 NodeKind::Leaf(lid) => {
-                    let ptr = self.leaves[*lid as usize].identity_ptr();
-                    if !seen_ptrs.contains(&ptr) {
-                        seen_ptrs.push(ptr);
+                    let key = self.leaves[*lid as usize].identity_key();
+                    if !seen_ptrs.contains(&key) {
+                        seen_ptrs.push(key);
                         cover.push(*lid);
                     }
                 }
@@ -894,7 +897,7 @@ impl<'a, W: Word> Plan<'a, W> {
             return Self::Empty;
         }
         match (self, rhs) {
-            (Self::Leaf(a), Self::Leaf(b)) if a.identity_ptr() == b.identity_ptr() => {
+            (Self::Leaf(a), Self::Leaf(b)) if a.identity_key() == b.identity_key() => {
                 // REWRITE-INT-SELF
                 Self::Leaf(a)
             }
@@ -937,7 +940,7 @@ impl<'a, W: Word> Plan<'a, W> {
             return self;
         }
         match (self, rhs) {
-            (Self::Leaf(a), Self::Leaf(b)) if a.identity_ptr() == b.identity_ptr() => {
+            (Self::Leaf(a), Self::Leaf(b)) if a.identity_key() == b.identity_key() => {
                 // REWRITE-INT-SELF
                 Self::Leaf(a)
             }
@@ -975,7 +978,7 @@ impl<'a, W: Word> Plan<'a, W> {
             return self;
         }
         match (self, rhs) {
-            (Self::Leaf(a), Self::Leaf(b)) if a.identity_ptr() == b.identity_ptr() => {
+            (Self::Leaf(a), Self::Leaf(b)) if a.identity_key() == b.identity_key() => {
                 // REWRITE-INT-SELF
                 Self::Empty
             }
@@ -1023,7 +1026,7 @@ impl<'a, W: Word> Plan<'a, W> {
             return self;
         }
         match (self, rhs) {
-            (Self::Leaf(a), Self::Leaf(b)) if a.identity_ptr() == b.identity_ptr() => {
+            (Self::Leaf(a), Self::Leaf(b)) if a.identity_key() == b.identity_key() => {
                 // REWRITE-INT-SELF
                 Self::Empty
             }

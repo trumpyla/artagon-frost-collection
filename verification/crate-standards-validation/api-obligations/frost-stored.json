@@ -1900,7 +1900,7 @@
     },
     {
       "obligation_id": "OBL-STORED-021",
-      "item_path": "frost_stored::computed::{Knowledge, SetFacts, PairRelation, KnownSetView, ExactUpper, Unbounded, EmptySet, ContextBound, Completeness, DeltaOverlay, SetEvent, DeltaError, ComputedPlanBuilder, ComputedSetPlan, RewriteRule, REWRITE_CONTRACTS, ObservationProfile, SimplifiedView}",
+      "item_path": "frost_stored::computed::{Knowledge, SetFacts, PairRelation, KnownSetView, KnownExactIter, ExactUpper, Unbounded, EmptySet, BoundedSymmetricDifference, BoundedUnboundedDifference, InvalidKnowledgeBounds, ContextBound, ContextMismatch, Completeness, DeltaOverlay, DeltaOverlayIter, DeltaOverlayUnorderedIter, SetEvent, DeltaError, ComputedPlanBuilder, ComputedSetPlan, ComputedSetPlanIter, PlanNodeId, RewriteRule, RewriteContract, RewriteReceipt, REWRITE_CONTRACTS, ObservationProfile, SimplifiedView, SimplifiedViewIter}",
       "implementation_path": "crates/frost-stored/src/computed/mod.rs",
       "promise": "Computed-set substrate enforces strong Kleene [KNOW-BOUNDS] three-valued membership, O(1) SetFacts/PairRelation short-circuits, [CTX-KEY] guards, contiguous [DELTA-REPLAY] overlays with stacking and compaction, and closed audited REWRITE-SET-* simplification respecting ObservationProfile.",
       "category": "stored-computed-sets",

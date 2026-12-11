@@ -1146,7 +1146,7 @@
     },
     {
       "obligation_id": "OBL-CORE-020",
-      "item_path": "frost_core::set_view::{SetView, SetSource, view, CountBounds, CountOverflow, Leaf, Union, Intersection, Difference, SymmetricDifference, PreparedSetExpr, PreparedSetExprBuilder, PreparedExprLimits, PreparedExprError, NodeId, PrepareNode}",
+      "item_path": "frost_core::set_view::{SetView, SetSource, SortedSetSource, view, CountBounds, CountOverflow, Leaf, Union, Intersection, Difference, SymmetricDifference, PreparedSetExpr, PreparedSetExprBuilder, PreparedExprLimits, PreparedExprError, NodeId, PrepareNode}",
       "implementation_path": "crates/frost-core/src/set_view.rs",
       "promise": "Core-only zero-alloc SetView combinators and alloc iterative PreparedSetExpr preserve SET-BOOLEAN, SET-REP left-representative retention, sound u128 CountBounds, fused iteration, non-static borrows, and arena node/leaf caps.",
       "category": "set-views",

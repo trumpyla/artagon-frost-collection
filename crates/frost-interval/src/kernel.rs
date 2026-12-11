@@ -694,65 +694,27 @@ impl<B: Boundaries, T> RawMap<B, T> {
         o: &RawMap<B, U>,
         mut f: impl FnMut(Option<&T>, Option<&U>) -> Option<W>,
     ) -> RawMap<B, W> {
-        let (ka, kb) = (&self.bounds, &o.bounds);
-        let (la, lb) = (ka.len(), kb.len());
-        let (mut i, mut j) = (0, 0);
-        let mut out = Builder::<B, W>::new(f(self.vals[0].as_ref(), o.vals[0].as_ref()), la + lb);
-        while i < la || j < lb {
-            let ord = match (i < la, j < lb) {
-                (true, true) => ka.get(i).cmp(&kb.get(j)),
-                (true, false) => Ordering::Less,
-                _ => Ordering::Greater,
-            };
-            let b = if ord == Ordering::Greater {
-                kb.get(j)
-            } else {
-                ka.get(i)
-            };
-            if ord != Ordering::Greater {
-                i += 1;
-            }
-            if ord != Ordering::Less {
-                j += 1;
-            }
-            out.push_ref(b, f(self.vals[i].as_ref(), o.vals[j].as_ref()));
+        match self.try_lift_with(o, |a, b| Ok::<_, core::convert::Infallible>(f(a, b))) {
+            Ok(map) => map,
+            Err(never) => match never {},
         }
-        out.finish()
     }
 
-    /// Three-way alignment over mapped segments; never invokes `f` on
-    /// `(None, None)` gaps.
-    pub(crate) fn align_with<U, W: PartialEq>(
-        &self,
-        o: &RawMap<B, U>,
-        mut f: impl FnMut(frost_core::map_view::Aligned<&T, &U>) -> Option<W>,
-    ) -> RawMap<B, W> {
-        self.lift_with(o, |a, b| {
-            frost_core::map_view::Aligned::from_options(a, b).and_then(&mut f)
-        })
-    }
-
-    /// Fallible three-way alignment over mapped segments; never invokes `f` on
-    /// `(None, None)` gaps and stops immediately on the first `Err`.
+    /// Fallible segment-aligned lift over both maps (including `(None, None)`
+    /// gaps), stopping immediately on the first `Err`.
     #[allow(
         clippy::many_single_char_names,
         reason = "merge indices and operands, as in the kernel description"
     )]
-    pub(crate) fn try_align_with<U, W: PartialEq, E>(
+    pub(crate) fn try_lift_with<U, W: PartialEq, E>(
         &self,
         o: &RawMap<B, U>,
-        mut f: impl FnMut(frost_core::map_view::Aligned<&T, &U>) -> Result<Option<W>, E>,
+        mut f: impl FnMut(Option<&T>, Option<&U>) -> Result<Option<W>, E>,
     ) -> Result<RawMap<B, W>, E> {
         let (ka, kb) = (&self.bounds, &o.bounds);
         let (la, lb) = (ka.len(), kb.len());
         let (mut i, mut j) = (0, 0);
-        let init = match frost_core::map_view::Aligned::from_options(
-            self.vals[0].as_ref(),
-            o.vals[0].as_ref(),
-        ) {
-            Some(aligned) => f(aligned)?,
-            None => None,
-        };
+        let init = f(self.vals[0].as_ref(), o.vals[0].as_ref())?;
         let mut out = Builder::<B, W>::new(init, la + lb);
         while i < la || j < lb {
             let ord = match (i < la, j < lb) {
@@ -771,16 +733,37 @@ impl<B: Boundaries, T> RawMap<B, T> {
             if ord != Ordering::Less {
                 j += 1;
             }
-            let val = match frost_core::map_view::Aligned::from_options(
-                self.vals[i].as_ref(),
-                o.vals[j].as_ref(),
-            ) {
-                Some(aligned) => f(aligned)?,
-                None => None,
-            };
-            out.push_ref(b, val);
+            out.push_ref(b, f(self.vals[i].as_ref(), o.vals[j].as_ref())?);
         }
         Ok(out.finish())
+    }
+
+    /// Three-way alignment over mapped segments; never invokes `f` on
+    /// `(None, None)` gaps.
+    pub(crate) fn align_with<U, W: PartialEq>(
+        &self,
+        o: &RawMap<B, U>,
+        mut f: impl FnMut(frost_core::map_view::Aligned<&T, &U>) -> Option<W>,
+    ) -> RawMap<B, W> {
+        self.lift_with(o, |a, b| {
+            frost_core::map_view::Aligned::from_options(a, b).and_then(&mut f)
+        })
+    }
+
+    /// Fallible three-way alignment over mapped segments; never invokes `f` on
+    /// `(None, None)` gaps and stops immediately on the first `Err`.
+    pub(crate) fn try_align_with<U, W: PartialEq, E>(
+        &self,
+        o: &RawMap<B, U>,
+        mut f: impl FnMut(frost_core::map_view::Aligned<&T, &U>) -> Result<Option<W>, E>,
+    ) -> Result<RawMap<B, W>, E> {
+        self.try_lift_with(
+            o,
+            |a, b| match frost_core::map_view::Aligned::from_options(a, b) {
+                Some(aligned) => f(aligned),
+                None => Ok(None),
+            },
+        )
     }
 }
 

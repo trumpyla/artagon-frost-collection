@@ -36,7 +36,7 @@ use alloc::vec::Vec;
 use core::borrow::Borrow;
 
 use crate::Frozen;
-use crate::read::{ElementType, Elements, SetContains};
+use crate::read::{ElementType, Elements, OrderedElements, SetContains};
 
 // ---------------------------------------------------------------------------
 // Crate-local node seal (ADR-0022: keeps workspace seal inventory at 22)
@@ -79,6 +79,25 @@ impl<T> SetSource for alloc::collections::BTreeSet<T> {}
 
 #[cfg(feature = "std")]
 impl<T, S> SetSource for std::collections::HashSet<T, S> {}
+
+/// Safe semantic opt-in marking a [`SetSource`] whose [`Elements::elements`]
+/// traversal yields every stored member in strictly ascending [`Ord`] order,
+/// consistent with [`OrderedElements::first_element`] and
+/// [`OrderedElements::last_element`].
+///
+/// [`OrderedElements`] alone promises least and greatest endpoints, not
+/// ascending traversal order. Algorithms that perform linear ascending merges
+/// or construct sorted representations without re-sorting require
+/// `SortedSetSource` instead of [`OrderedElements`].
+///
+/// This trait is **safe**, not `unsafe`: an incorrect external implementation
+/// may yield wrong algebraic results, never undefined behavior.
+pub trait SortedSetSource: SetSource + OrderedElements {}
+
+impl<B: SortedSetSource> SortedSetSource for Frozen<B> {}
+
+#[cfg(feature = "alloc")]
+impl<T: Ord> SortedSetSource for alloc::collections::BTreeSet<T> {}
 
 // ---------------------------------------------------------------------------
 // Cardinality overflow & sound `u128` interval bounds
@@ -1216,7 +1235,7 @@ mod prepared {
                 ),
                 Self::InvalidNode { index, node_count } => write!(
                     f,
-                    "prepared set expression node index {index} is out of range for {node_count} allocated nodes"
+                    "prepared set expression node index {index} is out of range or foreign for {node_count} allocated nodes"
                 ),
                 Self::EmptyOperandList => f.write_str(
                     "prepared set intersection requires at least one operand (no implicit universe)",
@@ -1227,9 +1246,14 @@ mod prepared {
 
     impl core::error::Error for PreparedExprError {}
 
-    /// Opaque handle to a node allocated inside a [`PreparedSetExprBuilder`].
+    /// Opaque handle to a node allocated inside a specific
+    /// [`PreparedSetExprBuilder`].
+    ///
+    /// Handles are bound to their originating builder arena; passing a handle
+    /// from another builder (even with an in-range index such as `0`) fails
+    /// with [`PreparedExprError::InvalidNode`].
     #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-    pub struct NodeId(usize);
+    pub struct NodeId(usize, usize);
 
     impl NodeId {
         /// Zero-based topological index of this node in its arena.
@@ -1240,8 +1264,24 @@ mod prepared {
 
         #[cfg(test)]
         pub(super) const fn from_raw_for_test(index: usize) -> Self {
-            Self(index)
+            Self(index, 0)
         }
+    }
+
+    #[cfg(target_has_atomic = "ptr")]
+    fn next_arena_tag(sentinel: &u8) -> usize {
+        use core::sync::atomic::{AtomicUsize, Ordering};
+        static NEXT_TAG: AtomicUsize = AtomicUsize::new(1);
+        let seq = NEXT_TAG.fetch_add(1, Ordering::Relaxed);
+        let addr = core::ptr::from_ref(sentinel) as usize;
+        let mixed = seq.wrapping_mul(0x9E37_79B9_usize) ^ addr;
+        if mixed == 0 { 1 } else { mixed }
+    }
+
+    #[cfg(not(target_has_atomic = "ptr"))]
+    fn next_arena_tag(sentinel: &u8) -> usize {
+        let addr = core::ptr::from_ref(sentinel) as usize;
+        if addr == 0 { 1 } else { addr }
     }
 
     #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -1377,6 +1417,8 @@ mod prepared {
         nodes: Vec<ExprNode>,
         leaves: Vec<&'a dyn PreparedLeaf<T, Q>>,
         limits: PreparedExprLimits,
+        arena_tag: usize,
+        _sentinel: Box<u8>,
     }
 
     impl<T, Q: ?Sized> fmt::Debug for PreparedSetExprBuilder<'_, T, Q> {
@@ -1403,10 +1445,14 @@ mod prepared {
 
         /// Create an empty builder enforcing `limits`.
         pub fn with_limits(limits: PreparedExprLimits) -> Self {
+            let sentinel = Box::new(0_u8);
+            let arena_tag = next_arena_tag(&sentinel);
             Self {
                 nodes: Vec::new(),
                 leaves: Vec::new(),
                 limits,
+                arena_tag,
+                _sentinel: sentinel,
             }
         }
 
@@ -1440,7 +1486,7 @@ mod prepared {
         }
 
         fn validate_node(&self, id: NodeId) -> Result<usize, PreparedExprError> {
-            if id.0 >= self.nodes.len() {
+            if id.1 != self.arena_tag || id.0 >= self.nodes.len() {
                 return Err(PreparedExprError::InvalidNode {
                     index: id.0,
                     node_count: self.nodes.len(),
@@ -1453,7 +1499,7 @@ mod prepared {
             self.check_node_capacity(1)?;
             let idx = self.nodes.len();
             self.nodes.push(node);
-            Ok(NodeId(idx))
+            Ok(NodeId(idx, self.arena_tag))
         }
 
         /// Allocate an empty set node (`∅`).
@@ -1488,7 +1534,7 @@ mod prepared {
             self.leaves.push(source);
             let node_idx = self.nodes.len();
             self.nodes.push(ExprNode::Leaf(leaf_idx));
-            Ok(NodeId(node_idx))
+            Ok(NodeId(node_idx, self.arena_tag))
         }
 
         /// Allocate a binary union node (`left ∪ right`).
@@ -2541,6 +2587,25 @@ mod tests {
             }
         );
         assert!(format!("{e_inv}").contains("out of range"));
+
+        // Foreign handle with identical index 0 from another builder must be rejected.
+        let mut other: PreparedSetExprBuilder<'_, String, str> = PreparedSetExprBuilder::new();
+        let other_l0 = other.try_leaf(&s2).unwrap();
+        assert_eq!(other_l0.index(), 0);
+        assert_eq!(
+            b.try_union(l0, other_l0).unwrap_err(),
+            PreparedExprError::InvalidNode {
+                index: 0,
+                node_count: 1
+            }
+        );
+        assert_eq!(
+            other.try_build(l0).unwrap_err(),
+            PreparedExprError::InvalidNode {
+                index: 0,
+                node_count: 1
+            }
+        );
 
         let _empty_n = b.try_empty().unwrap();
         let e_node = b.try_union(l0, l0).unwrap_err();

@@ -48,12 +48,15 @@
   `inner_join`, `left_join`, `full_join`, `intersection_by_key`,
   `difference_by_key`, and zero-drop `into_*` recovery) across
   `FrozenOrderedMap` and `FrozenHashMap` (benchmarked in `map_algebra`).
-- **Computed-set execution substrate (`frost::computed`, `crates/frost-stored/src/computed/`):**
-  Added strong Kleene `Knowledge`, `SetFacts`, `PairRelation`, `KnownSetView`,
-  `ContextBound` / `Completeness` (`[CTX-KEY]`), contiguous `[DELTA-REPLAY]`
-  `DeltaOverlay` / `SetEvent` / `DeltaError` with zero-copy stacking and
-  compaction, and closed static audited `REWRITE_CONTRACTS` (`20`
-  `REWRITE-SET-*` rules under `ObservationProfile`) with iterative
+- **Computed-set execution substrate (`frost::computed`, core primitives in `crates/frost-core/src/computed.rs` + allocating overlays and plans in `crates/frost-stored/src/computed/`):**
+  Added `#![no_std]` zero-`alloc` strong Kleene `Knowledge`, `SetFacts`,
+  `PairRelation`, `KnownSetView`, and `ContextBound` / `Completeness`
+  (`[CTX-KEY]`), plus `alloc`-gated contiguous `[DELTA-REPLAY]` `DeltaOverlay` /
+  `SetEvent` / `DeltaError` (requiring `SortedSetSource` for ascending linear
+  merge and providing `compact_unordered_into_ordered_set` for general
+  enumerable bases) and closed static audited `REWRITE_CONTRACTS` (`20`
+  `REWRITE-SET-*` rules registered in `docs/design/algebra/catalog.json` under
+  `ObservationProfile`) with builder-bound `PlanNodeId` handles in iterative
   `ComputedPlanBuilder` / `ComputedSetPlan` / `RewriteReceipt` (benchmarked in
   `computed_sets`).
 - **Persistent integer sets (`frost::persistent`, feature `persistent-int-set`, `crates/frost-integer/src/persistent/`):**
@@ -63,18 +66,19 @@
   `roaring` (benchmarked in `persistent_int_set`).
 - **Fused integer set expressions (`frost::integer::IntSetExpr`, feature `int-set`, `crates/frost-integer/src/expr/`):**
   Added borrowed iterative `IntSetExpr`, `IntSetCardinalityBounds`, and
-  `IntSetExprIter` with cursor/windowed execution over `FrozenIntSet` and
-  `PersistentIntSet` (benchmarked in `integer_expr`).
-- **`ADR-0033` opt-in stored backends (`rapidhash-4`, `foldhash-0_2`, `rpds-1`, `hashbrown 0.17.2`):**
+  `IntSetExprIter` with cursor/windowed execution over `FrozenIntSet`
+  (benchmarked in `integer_expr`).
+- **`ADR-0033` opt-in stored backends (`rapidhash-4`, `foldhash-0_2`, `rpds-1`, `hashbrown =0.17.2`):**
   Added `#![no_std]` zero-`alloc` private wrappers `Rapid{,Quality}{BuildHasher,Hasher}`
   and `Fold{,Quality}{BuildHasher,Hasher}`, MIT `Sync` persistent adapters
-  `Rpds{HashMap,OrdMap,HashSet,OrdSet,Vector}` (`frost::backend::rpds`),
-  `deny.toml` feature bans for `rapidhash`/`foldhash`, and
-  `verification/backend-features.json` admission metadata (benchmarked in
-  `w2_backends`).
+  `Rpds{HashMap,OrdMap,HashSet,OrdSet,Vector}` (`frost::backend::rpds`;
+  `MapInsert`/`MapRemove` deliberately withheld on map adapters to uphold Frost
+  ownership contracts), `deny.toml` feature bans for `rapidhash`/`foldhash`,
+  and `verification/backend-features.json` evaluation metadata (benchmarked in
+  `w2_backends`, with matched-hasher `rpds` vs `imbl` comparisons).
 - **Verification metadata and documentation:**
-  Added `7` curated Wave W2 benchmark targets (`437` cases -> `29` targets /
-  `6,253` cases total), expanded curated catalog coverage to `1,426` cases
+  Added `7` curated Wave W2 benchmark targets (`445` cases -> `29` targets /
+  `6,261` cases total), expanded curated catalog coverage to `1,431` cases
   across `67` contracts (`0` scaffolds), added explicit owner obligations across
   `verification/crate-standards-validation/api-obligations/` (`155` obligations
   total / `149` public-library obligations, `0` uncovered), and recorded Wave

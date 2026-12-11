@@ -22,7 +22,7 @@ use frost_stored::family::{
     FrozenOrderedSetMultimap, FrozenVec, MutableOrderedBagMultimap, MutableVec,
 };
 use frost_stored::read::{BatchMultimapSliceRef, ElementType, Elements, Len, MultimapSliceRef};
-use frost_stored::seq_view::{SeqSource, empty_seq, seq_view};
+use frost_stored::seq_view::{SeqSource, SeqViewMaterializeExt, empty_seq, seq_view};
 use frost_stored::{Compact, CompactExt, FreezeWith, Frozen, SealExt, SnapshotValue};
 use frost_test_support::contracts::{BOUNDARY_SIZES, ContractScope, TaggedKey};
 use frost_test_support::trackers::{CountedKey, DropTracker, QueryCounters};
@@ -980,6 +980,22 @@ fn ordered_bag_multimap_representatives_ownership_and_rejection_contracts() {
         .map(|(v, c)| (*v.tag(), c))
         .collect();
     assert_eq!(fiber, vec![("V20-first", 5)]);
+
+    // First input-order key representative must win even when its value sorts later.
+    let reversed_val_order = FrozenOrderedBagMultimap::try_from_counts(vec![
+        (TaggedKey::new(1, "K-first"), 5_i32, 1),
+        (TaggedKey::new(1, "K-second"), 3_i32, 1),
+    ])
+    .unwrap();
+    assert_eq!(reversed_val_order.distinct_keys_len(), 1);
+    assert_eq!(*reversed_val_order.keys()[0].tag(), "K-first");
+    assert_eq!(
+        reversed_val_order
+            .fiber(&TaggedKey::new(1, "probe"))
+            .map(|(&v, c)| (v, c))
+            .collect::<Vec<_>>(),
+        vec![(3, 1), (5, 1)]
+    );
 
     // [SET-REP] / multimaps.md §5: binary ops keep left key & left value representatives.
     type PairTagged = (

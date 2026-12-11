@@ -25,12 +25,12 @@ use core::cmp::Ordering;
 use core::fmt;
 use core::iter::{Fuse, FusedIterator};
 
-use crate::computed::knowledge::{ExactUpper, KnownSetView, SetFacts};
+use crate::computed::{ExactUpper, KnownSetView, SetFacts};
 use crate::family::FrozenOrderedSet;
 use crate::read::{
     BatchContains, ElementType, Elements, Len, OrderedElements, SetContains, SetGet,
 };
-use crate::set_view::{Leaf, SetSource, view};
+use crate::set_view::{Leaf, SetSource, SortedSetSource, view};
 
 // ---------------------------------------------------------------------------
 // Delta events and errors
@@ -393,10 +393,14 @@ impl<B: ?Sized, K: Ord> DeltaOverlay<'_, B, K> {
 
     /// Ascending ordered merge-join iterator over `base` + `delta` with exact
     /// remaining-length `size_hint` (when `B: Len`) and zero heap allocation.
+    ///
+    /// Requires [`SortedSetSource`] because the linear merge relies on
+    /// strictly ascending unique base traversal (not merely [`OrderedElements`]
+    /// endpoints).
     #[inline]
     pub fn iter(&self) -> DeltaOverlayIter<'_, B, K>
     where
-        B: OrderedElements + Elements<Item = K> + Len,
+        B: SortedSetSource + Elements<Item = K> + Len,
     {
         DeltaOverlayIter::new(self.base.elements(), self.delta.iter(), Some(self.len()))
     }
@@ -421,7 +425,7 @@ impl<B: ?Sized, K: Ord> DeltaOverlay<'_, B, K> {
     #[inline]
     pub fn first(&self) -> Option<&K>
     where
-        B: OrderedElements + Elements<Item = K>,
+        B: SortedSetSource + Elements<Item = K>,
     {
         DeltaOverlayIter::<'_, B, K>::new(self.base.elements(), self.delta.iter(), None).next()
     }
@@ -430,17 +434,17 @@ impl<B: ?Sized, K: Ord> DeltaOverlay<'_, B, K> {
     #[inline]
     pub fn last<'s>(&'s self) -> Option<&'s K>
     where
-        B: OrderedElements + Elements<Item = K>,
+        B: SortedSetSource + Elements<Item = K>,
         B::Iter<'s>: DoubleEndedIterator,
     {
         DeltaOverlayIter::<'s, B, K>::new(self.base.elements(), self.delta.iter(), None).next_back()
     }
 
-    /// Proven exact [`SetFacts`] for an ordered base with known [`Len`].
+    /// Proven exact [`SetFacts`] for an ascending sorted base with known [`Len`].
     #[inline]
     pub fn facts(&self) -> SetFacts
     where
-        B: OrderedElements + Len,
+        B: SortedSetSource + Len,
     {
         SetFacts::exact(self.len() as u128, true)
     }
@@ -450,18 +454,18 @@ impl<B: ?Sized, K: Ord> DeltaOverlay<'_, B, K> {
     #[inline]
     pub fn as_known_view(&self) -> KnownSetView<Leaf<'_, Self>, ExactUpper>
     where
-        B: OrderedElements + Elements<Item = K> + Len,
+        B: SortedSetSource + Elements<Item = K> + Len,
     {
         KnownSetView::exact_with_facts(view(self), self.facts())
     }
 
-    /// Materialize the overlaid ordered set into a canonical
+    /// Materialize the overlaid ascending sorted set into a canonical
     /// [`FrozenOrderedSet`] in one linear `O(N + D)` ascending pass without
     /// re-sorting.
     #[must_use]
     pub fn materialize_ordered(&self) -> FrozenOrderedSet<K>
     where
-        B: OrderedElements + Elements<Item = K> + Len,
+        B: SortedSetSource + Elements<Item = K> + Len,
         K: Clone,
     {
         let mut out = Vec::with_capacity(self.len());
@@ -477,10 +481,23 @@ impl<B: ?Sized, K: Ord> DeltaOverlay<'_, B, K> {
     #[must_use]
     pub fn compact_into_ordered_set(&self) -> (FrozenOrderedSet<K>, u64)
     where
-        B: OrderedElements + Elements<Item = K> + Len,
+        B: SortedSetSource + Elements<Item = K> + Len,
         K: Clone,
     {
         (self.materialize_ordered(), self.through)
+    }
+
+    /// Compact any enumerable [`Elements`] base (including unordered hash sets
+    /// or [`OrderedElements`] sources whose traversal order is not ascending)
+    /// into a canonical [`FrozenOrderedSet`] and watermark `through`.
+    #[must_use]
+    pub fn compact_unordered_into_ordered_set(&self) -> (FrozenOrderedSet<K>, u64)
+    where
+        B: Elements<Item = K>,
+        K: Clone,
+    {
+        let set: FrozenOrderedSet<K> = self.iter_unordered().cloned().collect();
+        (set, self.through)
     }
 }
 
@@ -606,7 +623,7 @@ impl<B: Len + ?Sized, K> Len for DeltaOverlay<'_, B, K> {
 
 impl<B, K> Elements for DeltaOverlay<'_, B, K>
 where
-    B: OrderedElements + Elements<Item = K> + ?Sized,
+    B: SortedSetSource + Elements<Item = K> + ?Sized,
     K: Ord,
 {
     type Iter<'s>
@@ -622,7 +639,7 @@ where
 
 impl<B, K> OrderedElements for DeltaOverlay<'_, B, K>
 where
-    B: OrderedElements + Elements<Item = K> + ?Sized,
+    B: SortedSetSource + Elements<Item = K> + ?Sized,
     K: Ord,
 {
     #[inline]
@@ -638,14 +655,21 @@ where
 
 impl<B, K> SetSource for DeltaOverlay<'_, B, K>
 where
-    B: OrderedElements + Elements<Item = K> + ?Sized,
+    B: SortedSetSource + Elements<Item = K> + ?Sized,
+    K: Ord,
+{
+}
+
+impl<B, K> SortedSetSource for DeltaOverlay<'_, B, K>
+where
+    B: SortedSetSource + Elements<Item = K> + ?Sized,
     K: Ord,
 {
 }
 
 impl<'s, B, K> IntoIterator for &'s DeltaOverlay<'_, B, K>
 where
-    B: OrderedElements + Elements<Item = K> + Len + ?Sized,
+    B: SortedSetSource + Elements<Item = K> + Len + ?Sized,
     K: Ord,
 {
     type Item = &'s K;
@@ -662,14 +686,14 @@ where
 // ---------------------------------------------------------------------------
 
 /// Fused, zero-allocation ascending merge-join iterator over a
-/// [`DeltaOverlay`] with an ordered base.
+/// [`DeltaOverlay`] with an ascending sorted base ([`SortedSetSource`]).
 ///
 /// Implements [`DoubleEndedIterator`] whenever the base iterator is
 /// double-ended.
 #[must_use = "iterators are lazy and do nothing unless consumed"]
 pub struct DeltaOverlayIter<'s, B, K>
 where
-    B: OrderedElements + Elements<Item = K> + ?Sized + 's,
+    B: SortedSetSource + Elements<Item = K> + ?Sized + 's,
 {
     base: Fuse<B::Iter<'s>>,
     delta: btree_map::Iter<'s, K, bool>,
@@ -683,7 +707,7 @@ where
 
 impl<'s, B, K> fmt::Debug for DeltaOverlayIter<'s, B, K>
 where
-    B: OrderedElements + Elements<Item = K> + ?Sized + 's,
+    B: SortedSetSource + Elements<Item = K> + ?Sized + 's,
 {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.debug_struct("DeltaOverlayIter")
@@ -695,7 +719,7 @@ where
 
 impl<'s, B, K> DeltaOverlayIter<'s, B, K>
 where
-    B: OrderedElements + Elements<Item = K> + ?Sized + 's,
+    B: SortedSetSource + Elements<Item = K> + ?Sized + 's,
 {
     #[inline]
     fn new(
@@ -739,7 +763,7 @@ where
 
 impl<'s, B, K> Iterator for DeltaOverlayIter<'s, B, K>
 where
-    B: OrderedElements + Elements<Item = K> + ?Sized + 's,
+    B: SortedSetSource + Elements<Item = K> + ?Sized + 's,
     K: Ord + 's,
 {
     type Item = &'s K;
@@ -816,7 +840,7 @@ where
 
 impl<'s, B, K> DoubleEndedIterator for DeltaOverlayIter<'s, B, K>
 where
-    B: OrderedElements + Elements<Item = K> + ?Sized + 's,
+    B: SortedSetSource + Elements<Item = K> + ?Sized + 's,
     B::Iter<'s>: DoubleEndedIterator,
     K: Ord + 's,
 {
@@ -882,7 +906,7 @@ where
 
 impl<'s, B, K> FusedIterator for DeltaOverlayIter<'s, B, K>
 where
-    B: OrderedElements + Elements<Item = K> + ?Sized + 's,
+    B: SortedSetSource + Elements<Item = K> + ?Sized + 's,
     K: Ord + 's,
 {
 }

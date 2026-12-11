@@ -130,7 +130,7 @@ mod rapidhash_impl {
     /// # Security
     ///
     /// Fixed seeds (`with_seed`, `fixed`) provide no `HashDoS` resistance. Under
-    /// `std`, [`new_random`](Self::new_random) and [`Default`] draw a fresh
+    /// `std`, `Self::new_random` and [`Default`] draw a fresh
     /// randomized seed per instance from `std::collections::hash_map::RandomState`.
     #[derive(Clone, Copy, PartialEq, Eq, Hash)]
     pub struct RapidBuildHasher {
@@ -296,7 +296,7 @@ mod rapidhash_impl {
     /// # Security
     ///
     /// Fixed seeds (`with_seed`, `fixed`) provide no `HashDoS` resistance. Under
-    /// `std`, [`new_random`](Self::new_random) and [`Default`] draw a fresh
+    /// `std`, `Self::new_random` and [`Default`] draw a fresh
     /// randomized seed per instance from `std::collections::hash_map::RandomState`.
     #[derive(Clone, Copy, PartialEq, Eq, Hash)]
     pub struct RapidQualityBuildHasher {
@@ -441,7 +441,7 @@ mod foldhash_impl {
     /// # Security and portability
     ///
     /// Fixed seeds (`with_seed`, `fixed`) provide no `HashDoS` resistance. Under
-    /// `std`, [`new_random`](Self::new_random) and [`Default`] draw a fresh
+    /// `std`, `Self::new_random` and [`Default`] draw a fresh
     /// randomized seed per instance from `std::collections::hash_map::RandomState`.
     /// Upstream `foldhash` 0.2.0 compiles `core::sync::atomic::AtomicUsize` in
     /// its `no_std` seeding module, so targets must provide pointer-width
@@ -579,7 +579,7 @@ mod foldhash_impl {
     /// # Security and portability
     ///
     /// Fixed seeds (`with_seed`, `fixed`) provide no `HashDoS` resistance. Under
-    /// `std`, [`new_random`](Self::new_random) and [`Default`] draw a fresh
+    /// `std`, `Self::new_random` and [`Default`] draw a fresh
     /// randomized seed per instance from `std::collections::hash_map::RandomState`.
     /// Upstream `foldhash` 0.2.0 compiles `core::sync::atomic::AtomicUsize` in
     /// its `no_std` seeding module, requiring pointer-width atomics.

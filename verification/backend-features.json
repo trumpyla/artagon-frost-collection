@@ -3,7 +3,7 @@
   "adr": "ADR-0033",
   "companion_adr": "ADR-0034",
   "source_sha": "4bd3d1af38a1792cb8c9cb9b9954c96a119171ed",
-  "policy_note": "Rows with state == \"admitted\" reflect active workspace external compatibility lines verified at source_sha. Rows with state == \"evaluation\" are spike-gated ADR-0033 candidates and grant zero root Cargo.toml/Cargo.lock permission until their isolated A/B, embedded, license, and contract gates pass.",
+  "policy_note": "Rows with state == \"admitted\" reflect active workspace external compatibility lines verified across required hosts at source_sha. Rows with state == \"evaluation\" and workspace_opt_in_feature == true have passed single-host embedded, license, contract, and benchmark gates and are wired as explicit opt-in workspace features pending two-host paired BAAB receipts before promotion to \"admitted\". Rows with state == \"evaluation\" without workspace_opt_in_feature == true are spike-gated ADR-0033 candidates and grant zero root Cargo.toml/Cargo.lock permission until their isolated A/B, embedded, license, and contract gates pass.",
   "license_policy": {
     "auto_eligible": ["MIT", "Apache-2.0", "Unlicense"],
     "explicitly_approved": [
@@ -366,10 +366,13 @@
     },
     {
       "feature": "rapidhash-4",
-      "state": "admitted",
+      "state": "evaluation",
+      "workspace_opt_in_feature": true,
+      "single_host_verified": "aarch64-apple-darwin",
+      "pending_two_host_evidence": ["x86_64-unknown-linux-gnu"],
       "owner": "frost-adapters",
       "package": "rapidhash",
-      "version": "4.5.1",
+      "version": "=4.5.1",
       "license": "MIT OR Apache-2.0",
       "upstream_features": [],
       "environment": "no_std_core",
@@ -378,17 +381,20 @@
       "normal_closure": {
         "direct_dependencies": ["rapidhash@4.5.1"],
         "forbid_features": ["std", "unsafe", "rng", "nightly"],
-        "note": "Private BuildHasher wrappers (RapidBuildHasher, RapidQualityBuildHasher) with zero unsafe and zero leaked rapidhash types."
+        "note": "Private BuildHasher wrappers (RapidBuildHasher, RapidQualityBuildHasher) with zero unsafe and zero leaked rapidhash types; remains in evaluation until paired 12-round BAAB receipts cover both aarch64 and x86_64 hosts."
       },
       "framework_edges": [],
-      "source_sha": "f0e3c3f5d2f2496a41956bb3595ec702a9e3f1f0"
+      "source_sha": "2584915f2d1d4ff841ec980ecd4a488883eccac6"
     },
     {
       "feature": "foldhash-0_2",
-      "state": "admitted",
+      "state": "evaluation",
+      "workspace_opt_in_feature": true,
+      "single_host_verified": "aarch64-apple-darwin",
+      "pending_two_host_evidence": ["x86_64-unknown-linux-gnu"],
       "owner": "frost-adapters",
       "package": "foldhash",
-      "version": "0.2.0",
+      "version": "=0.2.0",
       "license": "Zlib",
       "upstream_features": [],
       "environment": "no_std_core_pointer_atomic",
@@ -397,10 +403,10 @@
       "normal_closure": {
         "direct_dependencies": ["foldhash@0.2.0"],
         "forbid_features": ["std", "nightly"],
-        "note": "Private BuildHasher wrappers (FoldBuildHasher, FoldQualityBuildHasher) with zero leaked foldhash types; upstream foldhash 0.2.0 references AtomicUsize in no_std seed.rs so thumbv6m is excluded."
+        "note": "Private BuildHasher wrappers (FoldBuildHasher, FoldQualityBuildHasher) with zero leaked foldhash types; upstream foldhash 0.2.0 references AtomicUsize in no_std seed.rs so thumbv6m is excluded; remains in evaluation until paired 12-round BAAB receipts cover both aarch64 and x86_64 hosts."
       },
       "framework_edges": [],
-      "source_sha": "f0e3c3f5d2f2496a41956bb3595ec702a9e3f1f0"
+      "source_sha": "2584915f2d1d4ff841ec980ecd4a488883eccac6"
     },
     {
       "feature": "xorf-0_13",
@@ -605,10 +611,13 @@
     },
     {
       "feature": "rpds-1",
-      "state": "admitted",
+      "state": "evaluation",
+      "workspace_opt_in_feature": true,
+      "single_host_verified": "aarch64-apple-darwin",
+      "pending_two_host_evidence": ["x86_64-unknown-linux-gnu"],
       "owner": "frost-adapters",
       "package": "rpds",
-      "version": "1.2.1",
+      "version": "=1.2.1",
       "license": "MIT",
       "upstream_features": ["std"],
       "environment": "hosted_std",
@@ -616,10 +625,10 @@
       "activators": ["frost-collections/rpds-1", "frost-adapters/rpds-1"],
       "normal_closure": {
         "direct_dependencies": ["rpds@1.2.1", "archery@1.2.3", "triomphe@0.1.17", "smallvec@1.16.5"],
-        "note": "Hosted std only because archery unconditionally imports alloc::sync::Arc; MIT-licensed persistent Sync adapters (RpdsHashMap, RpdsOrdMap, RpdsHashSet, RpdsOrdSet, RpdsVector); never backs native PersistentIntSet."
+        "note": "Hosted std only because archery unconditionally imports alloc::sync::Arc; MIT-licensed persistent Sync adapters (RpdsHashMap, RpdsOrdMap, RpdsHashSet, RpdsOrdSet, RpdsVector); MapInsert and MapRemove deliberately withheld on map adapters; never backs native PersistentIntSet; remains in evaluation until paired 12-round BAAB receipts cover both aarch64 and x86_64 hosts."
       },
       "framework_edges": [],
-      "source_sha": "f0e3c3f5d2f2496a41956bb3595ec702a9e3f1f0"
+      "source_sha": "2584915f2d1d4ff841ec980ecd4a488883eccac6"
     },
     {
       "feature": "sucds-0_11",

@@ -77,7 +77,7 @@ pub mod set {
     pub use frost_core::set_view::{
         CountBounds, CountOverflow, Difference, DifferenceIter, Intersection, IntersectionIter,
         Leaf, NodeBounds, NodeContains, NodeItem, SetNode, SetSource, SetView, SetViewIter,
-        SymmetricDifference, SymmetricDifferenceIter, Union, UnionIter, view,
+        SortedSetSource, SymmetricDifference, SymmetricDifferenceIter, Union, UnionIter, view,
     };
     #[cfg(feature = "alloc")]
     pub use frost_core::set_view::{
@@ -92,14 +92,19 @@ pub mod set {
 
 /// Borrowed sequence algebra views (`SeqView`, `SeqSource`, `seq_view`,
 /// `empty_seq`) with lazy concatenation, slicing, reversal, zipping, and
-/// left-biased stable merge.
-#[cfg(feature = "alloc")]
+/// left-biased stable merge (`ADR-0022`).
+///
+/// Core views over slices and arrays are available without `alloc`; enabling
+/// `alloc` adds `SeqViewMaterializeExt` and stored-family [`seq::SeqSource`]
+/// implementations.
 pub mod seq {
-    pub use frost_stored::seq_view::{
+    pub use frost_core::seq_view::{
         Concat, Empty, Leaf, Reverse, SeqNode, SeqNodeLen, SeqSource, SeqView, SeqViewIter, Slice,
         SliceIter, SliceOutOfBounds, StableMerge, StableMergeIter, Zip, ZipExact, ZipIter,
         empty_seq, seq_view,
     };
+    #[cfg(feature = "alloc")]
+    pub use frost_stored::seq_view::SeqViewMaterializeExt;
 }
 
 /// Borrowed map views (`MapView`, `MapSource`, `map_view`), three-way
@@ -113,19 +118,21 @@ pub mod map {
 }
 
 /// Computed-set execution substrate (`Knowledge`, `SetFacts`, `PairRelation`,
-/// `KnownSetView`, `ContextBound`, `DeltaOverlay`, and audited `REWRITE-*`
-/// simplification plans) under `ADR-0014` and `ADR-0026`.
-#[cfg(feature = "alloc")]
+/// `KnownSetView`, `ContextBound`, and under `alloc`, `DeltaOverlay` and
+/// audited `REWRITE-*` simplification plans) under `ADR-0014` and `ADR-0026`.
 pub mod computed {
+    pub use frost_core::computed::{
+        BoundedSymmetricDifference, BoundedUnboundedDifference, Completeness, ContextBound,
+        ContextMismatch, EmptySet, ExactUpper, InvalidKnowledgeBounds, Knowledge, KnownExactIter,
+        KnownSetView, PairRelation, SetFacts, Unbounded, empty_known_view, empty_view,
+    };
+    #[cfg(feature = "alloc")]
     pub use frost_stored::computed::{
-        BoundedSymmetricDifference, BoundedUnboundedDifference, Completeness, ComputedPlanBuilder,
-        ComputedSetPlan, ComputedSetPlanIter, ContextBound, ContextMismatch, DeltaError,
-        DeltaOverlay, DeltaOverlayIter, DeltaOverlayUnorderedIter, EmptySet, ExactUpper,
-        InvalidKnowledgeBounds, Knowledge, KnownExactIter, KnownSetView, ObservationProfile,
-        PairRelation, PlanNodeId, REWRITE_CONTRACTS, RewriteContract, RewriteReceipt, RewriteRule,
-        SetEvent, SetFacts, SimplifiedView, SimplifiedViewIter, Unbounded, empty_known_view,
-        empty_view, simplify_difference, simplify_intersection, simplify_symmetric_difference,
-        simplify_union,
+        ComputedPlanBuilder, ComputedSetPlan, ComputedSetPlanIter, DeltaError, DeltaOverlay,
+        DeltaOverlayIter, DeltaOverlayUnorderedIter, ObservationProfile, PlanNodeId,
+        REWRITE_CONTRACTS, RewriteContract, RewriteReceipt, RewriteRule, SetEvent, SimplifiedView,
+        SimplifiedViewIter, simplify_difference, simplify_intersection,
+        simplify_symmetric_difference, simplify_union,
     };
 }
 

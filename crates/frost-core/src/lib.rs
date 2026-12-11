@@ -20,6 +20,7 @@ pub mod backend;
 mod backends;
 pub mod bag;
 pub mod bimap;
+pub mod computed;
 #[cfg(feature = "domain")]
 mod domain_impls;
 mod frozen;
@@ -30,6 +31,7 @@ pub mod plan;
 pub mod policy;
 pub mod profile;
 pub mod read;
+pub mod seq_view;
 mod set_ops;
 pub mod set_view;
 pub mod write;
@@ -88,8 +90,10 @@ pub mod __private {
         frozen.backend()
     }
 
-    /// Deterministic `SipHash-1-3` and `SplitMix64` primitives shared by
-    /// workspace packages (`frost-filter`, `frost-mphf`, `frost-sketch`).
+    /// Deterministic `SipHash-1-3` and `SplitMix64` primitives shared across
+    /// workspace packages (available to `frost-filter`, `frost-mphf`, and future
+    /// sketch crates; `frost-filter` and `frost-mphf` keep their existing
+    /// crate-local hashers until explicitly migrated).
     pub mod hash {
         pub use crate::hash_primitives::{
             SipHasher13, SipKey, attempt_seed, fast_range32, hash_key_64, hash_key_64_with_key,

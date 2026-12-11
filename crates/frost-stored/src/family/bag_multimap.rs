@@ -647,16 +647,23 @@ impl<K: Ord, V: Ord> FrozenOrderedBagMultimap<K, V> {
 
         let mut g_start = 0_usize;
         while g_start < order.len() {
-            let key_rep_idx = order[g_start];
+            let group_anchor = order[g_start];
             let mut g_end = g_start + 1;
             while g_end < order.len() {
-                let left_k = &slots[key_rep_idx].as_ref().expect("slot live").0;
+                let left_k = &slots[group_anchor].as_ref().expect("slot live").0;
                 let right_k = &slots[order[g_end]].as_ref().expect("slot live").0;
                 if left_k.cmp(right_k) != Ordering::Equal {
                     break;
                 }
                 g_end += 1;
             }
+            // `order` is sorted by `(key, value)`; pick the earliest input index
+            // in the key group so key-representative retention matches input order.
+            let key_rep_idx = order[g_start..g_end]
+                .iter()
+                .copied()
+                .min()
+                .expect("non-empty key group");
 
             let fiber_start = values.len();
             let mut pair_start = g_start;

@@ -572,8 +572,8 @@ specification and seed, so a name replays its input.
   [`scripts/check-compile-fail.sh`](scripts/check-compile-fail.sh)
   ([ADR-0018](docs/design/adr/0018-build-and-test-workflow-and-compile-fail-inventory.md)).
 - **CR-META-5.** Structural registration and semantic coverage are separate.
-  The Wave W2 catalog reports 1,345 discovered test functions, 29 benchmark
-  targets, and 1,426 catalog cases (1,426 curated, 0 scaffolded) across 22
+  The Wave W2 catalog reports 1,350 discovered test functions, 29 benchmark
+  targets, and 1,431 catalog cases (1,431 curated, 0 scaffolded) across 22
   isolated harnesses. It tracks 67 contracts, with 0 contracts without a
   curated case. Public API obligations are inventoried across all 13 packages
   (`155` obligations total: `148` `covered`, `6` `partial`, `0` `uncovered`,
@@ -597,7 +597,7 @@ specification and seed, so a name replays its input.
   | --- | ---: | ---: | ---: | ---: |
   | `frost-adapters` | 86 | 86 | 0 | 4 |
   | `frost-buf` | 19 | 19 | 0 | 0 |
-  | `frost-collections` | 126 | 126 | 0 | 3 |
+  | `frost-collections` | 131 | 131 | 0 | 3 |
   | `frost-concurrent` | 44 | 44 | 0 | 2 |
   | `frost-core` | 156 | 156 | 0 | 12 |
   | `frost-domain` | 48 | 48 | 0 | 4 |
@@ -623,11 +623,11 @@ specification and seed, so a name replays its input.
   consumers (`frost-domain-downstream`, `frost-exotic-downstream`,
   `frost-int-downstream`, `frost-profile-downstream`). The Verus specifications
   are outside this Cargo harness count. Twenty-nine benchmark targets register
-  6,253 names across ten inventories (`frost-adapters` 1/66, `frost-stored`
+  6,261 names across ten inventories (`frost-adapters` 1/74, `frost-stored`
   8/817, `frost-collections` 2/152, `frost-integer` 10/3,326, `frost-interval`
   3/1,316, `frost-concurrent` 1/16, `frost-trie` 1/66, `frost-mphf` 1/241,
   `frost-filter` 1/252, and root `verification/metadata/bench-inventory.json`
-  1/1 for `frost-criterion-pilot`), of which 1,082 entries are `curated` (437
+  1/1 for `frost-criterion-pilot`), of which 1,090 entries are `curated` (445
   Wave W2 additions across 7 new targets plus 645 Wave W1/E6 curated entries)
   and 5,171 legacy entries remain `unreviewed`. Normal hash-family fixtures use
   fixed-seed keys paired with a cloned per-pair `RandomState::new()` (`fixed`

@@ -29,11 +29,10 @@
 //! [`SimplifiedView`], [`ComputedSetPlan`]) never implement
 //! [`SnapshotValue`](crate::SnapshotValue).
 
-pub mod knowledge;
 pub mod overlay;
 pub mod rewrite;
 
-pub use knowledge::{
+pub use frost_core::computed::{
     BoundedSymmetricDifference, BoundedUnboundedDifference, Completeness, ContextBound,
     ContextMismatch, EmptySet, ExactUpper, InvalidKnowledgeBounds, Knowledge, KnownExactIter,
     KnownSetView, PairRelation, SetFacts, Unbounded, empty_known_view, empty_view,

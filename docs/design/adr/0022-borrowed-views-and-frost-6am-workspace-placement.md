@@ -4,21 +4,22 @@ kind: adr
 status: active
 owner_crate: workspace
 superseded_by: null
-updated: 2026-12-09
+updated: 2026-12-11
 ---
 
 # ADR-0022: Borrowed views and post-E4 workspace placement
 
-Decision date: 2026-12-09. Indexed in
+Decision date: 2026-12-09 (amended 2026-12-11 during Wave W2 delivery). Indexed in
 [decisions.md](../decisions.md#borrowed-views-and-post-e4-workspace-placement-2026-12-09).
 
 Authorizes Wave W2 placement for the post-`E4` algebra backlog (`frost-6am.1`
 through `frost-6am.6`) with zero new workspace crates, places core-only borrowed
-view modules (`SetView`, `SeqView`, `MapView`, and `computed`) in
+view modules (`set_view`, `seq_view`, `map_view`, and `computed`) in
 `crates/frost-core`, preserves the `22`-trait cross-crate seal inventory while
-approving named crate-local node seals, and defers `PreparedSetExpr` and
-consuming set algebra out of Wave W2. Workspace layout follows
-[CRATES.md](../../../CRATES.md) and
+approving named crate-local node seals, and admits `alloc`-gated
+`PreparedSetExpr` and consuming set algebra (`into_union`, `into_intersection`,
+`into_difference`, `into_symmetric_difference`) in Wave W2. Workspace layout
+follows [CRATES.md](../../../CRATES.md) and
 [ADR-0015](0015-unified-option-a-profiles-layout-f1a-and-intervals.md).
 
 ## Context
@@ -49,24 +50,31 @@ consuming set algebra out of Wave W2. Workspace layout follows
 ## Decision
 
 1. **Zero new crates for `frost-6am.1`–`.6`:**
-   - `crates/frost-core` owns four new generic modules: `src/set/`
-     (`SetView`/`SetSource`), `src/seq/` (`SeqView`/`SeqSource`), `src/map/`
-     (`MapView`/`Aligned`), and `src/computed/` (core-only `Knowledge`,
-     `KnownSetView`, `ContextBound`; `alloc`-gated `DeltaOverlay`).
-   - `crates/frost-stored` owns concrete stored families and materializing
-     algebra: `src/family/set_source.rs`, `src/family/multimap/{bag,closure}.rs`,
-     and `src/family/map_algebra.rs`.
-   - `crates/frost-adapters` owns `src/set_source.rs` for applicable adapter
-     types under their existing feature gates.
-   - `crates/frost-integer` owns `IntSetExpr` (`ADR-0023`) and prototype
-     `PersistentIntSet` (`ADR-0024`).
+   - `crates/frost-core` owns four core-only (`#![no_std]`, zero-`alloc`) generic
+     modules: `src/set_view.rs` (`SetView`/`SetSource`/`SortedSetSource`, plus
+     `alloc`-gated `PreparedSetExpr`/`PreparedSetExprBuilder`), `src/seq_view.rs`
+     (`SeqView`/`SeqSource`), `src/map_view.rs` (`MapView`/`Aligned`), and
+     `src/computed.rs` (`Knowledge`, `SetFacts`, `PairRelation`, `KnownSetView`,
+     `ContextBound`, `Completeness`).
+   - `crates/frost-stored` owns concrete stored bindings, materializing algebra,
+     and allocating computed-set execution: `src/set_view.rs` (consuming
+     `into_union`/`into_intersection`/`into_difference`/`into_symmetric_difference`),
+     `src/seq_view.rs` (`SeqViewMaterializeExt` and stored `SeqSource` impls),
+     `src/family/bag_multimap.rs` (bag-fiber multimaps and admitted closures),
+     `src/map_algebra.rs` (stored map algebra), and `src/computed/{overlay,rewrite}.rs`
+     (`DeltaOverlay` and audited `REWRITE-*` `ComputedPlanBuilder`).
+   - `crates/frost-integer` owns `IntSetExpr` (`src/expr/`, `ADR-0023`) and
+     `PersistentIntSet` (`src/persistent/`, `ADR-0024`).
    - Zero new edges are added to the `Layout F1a` dependency DAG; independent
-     `int-set`, `succinct`, `interval`, `lpm`, `prefix`, `mphf`, and `filter`
-     builds remain isolated from `frost-stored` and `frost-buf`.
+     `int-set`, `succinct`, `persistent-int-set`, `interval`, `lpm`, `prefix`,
+     `mphf`, and `filter` builds remain isolated from `frost-stored` and
+     `frost-buf`.
 2. **Facade modules and zero prelude churn:**
    - `frost-collections` exposes explicit non-glob modules `frost::set`,
-     `frost::seq`, `frost::map`, and `frost::computed` (with `DeltaOverlay`
-     types re-exported under `alloc`).
+     `frost::seq`, `frost::map`, and `frost::computed` unconditionally in
+     `--no-default-features` builds, adding `alloc`-gated items
+     (`PreparedSetExpr*`, `IntoSet*`, `SeqViewMaterializeExt`, `DeltaOverlay*`,
+     `ComputedPlanBuilder*`, `REWRITE_CONTRACTS`) under `#[cfg(feature = "alloc")]`.
    - No items are added to `frost::prelude` in Wave W2.
 3. **Borrowed view contracts (`SetView`, `SeqView`, `MapView`):**
    - `SetSource: ElementType` and `SeqSource: Elements` are safe, open traits
@@ -88,16 +96,24 @@ consuming set algebra out of Wave W2. Workspace layout follows
      controls with their native traits.
    - Borrowed views (`SetView`, `SeqView`, `MapView`, `KnownSetView`,
      `DeltaOverlay`) never implement `SnapshotValue`.
-4. **Seal inventory and Wave W2 exclusions:**
+4. **Seal inventory and Wave W2 scope amendment (2026-12-11):**
    - The `22`-trait cross-crate workspace-convention seal inventory in
      `frost_core::__private::sealed` (`ADR-0015`, `ADR-0020 D5-5`) remains
      unchanged at `22`.
    - Crate-local private supertrait seals for expression node protocols inside
-     `frost-core` (`set::node::private::Sealed`, `seq::node::private::Sealed`,
-     `map::node::private::Sealed`) are explicitly approved by name; they are
+     `frost-core` (`set_view::private::Sealed`, `seq_view::private::Sealed`,
+     `map_view::private::Sealed`) are explicitly approved by name; they are
      unreachable outside `frost-core` and require no cross-crate grant.
-   - `PreparedSetExpr` (runtime erased set arena) and consuming set algebra
-     (`into_union`, `into_intersection`) are deferred out of Wave W2.
+   - Open safe semantic marker `SortedSetSource: SetSource + OrderedElements`
+     distinguishes strictly ascending unique traversal from endpoint-only
+     `OrderedElements` without adding any workspace seal.
+   - `PreparedSetExpr` (iterative non-recursive runtime arena with builder-bound
+     `NodeId` handles and explicit node/leaf limits) and consuming set algebra
+     (`into_union`, `into_intersection`, `into_difference`,
+     `into_symmetric_difference` without `Clone`) are admitted into Wave W2
+     under `alloc`, verified by full boundary contract tests (`!Clone` drop
+     tracking, unwind safety, `[SET-REP]` retention) and normal benchmarks
+     (`set_views.rs`).
 
 - **Scope:** `frost-core`, `frost-stored`, `frost-adapters`, `frost-integer`,
   and `frost-collections` facade wiring in Wave W2; companion Wave W2 decisions
@@ -119,7 +135,7 @@ consuming set algebra out of Wave W2. Workspace layout follows
 | --- | --- | --- |
 | Add a Tier 1.5 `frost-algebra` crate | Place view algebras in a new intermediate crate | Either drags `frost-stored` and `frost-buf` into isolated `int-set`/`interval` builds or introduces a new dependency tier with zero functional benefit over `frost-core` |
 | Require `Entries + LookupRef` on all `MapView` leaves | Enforce uniform reference-yielding entry bounds across every map engine | Unattainable on `FrozenIntMap` and `FrozenIntervalMap`, which decode keys by value |
-| Ship `PreparedSetExpr` and consuming set algebra in Wave W2 | Include erased runtime arenas and move-based set operations together with borrowed views | Adds drop-count, partial-iteration, and panic-safety surface without workload evidence; better staged after borrowed views stabilize |
+| Defer `PreparedSetExpr` and consuming set algebra out of Wave W2 | Stage runtime arenas and move-based set operations into a later wave | Superseded on 2026-12-11 once `!Clone` drop-tracked contract tests, iterative non-recursive arena evaluation, builder-bound `NodeId` validation, and `set_views.rs` benchmarks (`14.9x`–`24.5x` consuming ops vs `BTreeSet`) were verified in Wave W2 |
 
 ## Consequences and verification
 

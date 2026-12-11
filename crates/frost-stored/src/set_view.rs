@@ -12,9 +12,10 @@
 //!   operand's stored representative; `into_symmetric_difference` retains the
 //!   sole surviving operand's representative and drops both copies of shared
 //!   elements.
-//! - **Zero-copy fast paths:** Empty-operand and disjoint-range cases return
-//!   the surviving buffer directly without reallocating or moving elements
-//!   where storage ownership and hashing policy permit it.
+//! - **Zero-copy fast paths:** Empty-operand cases return the surviving buffer
+//!   directly without reallocating or moving elements where storage ownership
+//!   and hashing policy permit it; disjoint-range ordered unions concatenate
+//!   both sorted ranges in linear time without element comparisons.
 //! - **Preserved hashing policy (`std`):** Consuming hash-set operations
 //!   preserve `self`'s hasher `S` without requiring `S: Default` or `S: Clone`,
 //!   and accept any `S2: BuildHasher` on the right operand.
@@ -31,7 +32,7 @@ pub use frost_core::set_view::{
     CountBounds, CountOverflow, DEFAULT_MAX_LEAVES, DEFAULT_MAX_NODES, Difference, Intersection,
     Leaf, NodeBounds, NodeContains, NodeId, NodeItem, PrepareNode, PreparedExprError,
     PreparedExprLimits, PreparedSetExpr, PreparedSetExprBuilder, PreparedSetExprIter, SetNode,
-    SetSource, SetView, SetViewIter, SymmetricDifference, Union, view,
+    SetSource, SetView, SetViewIter, SortedSetSource, SymmetricDifference, Union, view,
 };
 
 #[cfg(feature = "std")]
@@ -44,6 +45,8 @@ use crate::family::{FrozenOrderedSet, MutableOrderedSet};
 
 impl<T> SetSource for FrozenOrderedSet<T> {}
 impl<T> SetSource for MutableOrderedSet<T> {}
+impl<T: Ord> SortedSetSource for FrozenOrderedSet<T> {}
+impl<T: Ord> SortedSetSource for MutableOrderedSet<T> {}
 
 #[cfg(feature = "std")]
 impl<T, S> SetSource for FrozenHashSet<T, S> {}
@@ -422,7 +425,10 @@ impl<T: Ord> FrozenOrderedSet<T> {
         let mut right_slice = &other.items[..];
         left.retain(|item| {
             right_slice = advance_to_ge(right_slice, item);
-            if right_slice.first().is_some_and(|r| r == item) {
+            if right_slice
+                .first()
+                .is_some_and(|r| r.cmp(item) == Ordering::Equal)
+            {
                 right_slice = &right_slice[1..];
                 true
             } else {
@@ -453,7 +459,10 @@ impl<T: Ord> FrozenOrderedSet<T> {
         let mut right_slice = &other.items[..];
         left.retain(|item| {
             right_slice = advance_to_ge(right_slice, item);
-            if right_slice.first().is_some_and(|r| r == item) {
+            if right_slice
+                .first()
+                .is_some_and(|r| r.cmp(item) == Ordering::Equal)
+            {
                 right_slice = &right_slice[1..];
                 false
             } else {

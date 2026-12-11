@@ -13,20 +13,18 @@
 //!   values checks context equality before invoking any combinator callback,
 //!   ensuring empty-operand shortcuts never hide context mismatches.
 
+#[cfg(feature = "alloc")]
 use alloc::collections::BTreeSet;
 use core::fmt;
 use core::iter::FusedIterator;
 use core::marker::PhantomData;
 
-#[cfg(feature = "std")]
-use crate::family::FrozenHashSet;
-use crate::family::{FrozenOrderedSet, MutableOrderedSet};
 use crate::read::{
     BatchContains, ElementType, Elements, Len, OrderedElements, SetContains, SetGet,
 };
 use crate::set_view::{
     CountBounds, CountOverflow, Difference, Intersection, Leaf, NodeBounds, NodeContains, NodeItem,
-    SetNode, SetSource, SetView, SetViewIter, SymmetricDifference, Union, view,
+    SetNode, SetSource, SetView, SetViewIter, SortedSetSource, SymmetricDifference, Union, view,
 };
 
 // ---------------------------------------------------------------------------
@@ -237,27 +235,31 @@ impl PairRelation {
     }
 
     /// Machine-verify the strongest exact [`PairRelation`] between two
-    /// [`FrozenOrderedSet`]s, using an O(1) endpoint fast path for empty or
-    /// non-overlapping ranges.
-    pub fn prove_from_ordered_sets<T: Ord>(
-        left: &FrozenOrderedSet<T>,
-        right: &FrozenOrderedSet<T>,
-    ) -> Self {
+    /// ascending ordered sets ([`SortedSetSource`]), using an O(1) endpoint
+    /// fast path for empty or non-overlapping ranges.
+    pub fn prove_from_ordered_sets<L, R, T>(left: &L, right: &R) -> Self
+    where
+        T: Ord,
+        L: SortedSetSource<Item = T> + Elements + SetContains<T>,
+        R: SortedSetSource<Item = T> + Elements + SetContains<T>,
+    {
         let fast = Self::from_ordered_endpoints(
-            left.first().zip(left.last()),
-            right.first().zip(right.last()),
+            left.first_element().zip(left.last_element()),
+            right.first_element().zip(right.last_element()),
         );
         if fast != Self::Unknown {
             return fast;
         }
-        let l_sub_r = left.is_subset(right);
-        let r_sub_l = right.is_subset(left);
+        let lv = view(left);
+        let rv = view(right);
+        let l_sub_r = lv.is_subset(&rv);
+        let r_sub_l = rv.is_subset(&lv);
         match (l_sub_r, r_sub_l) {
             (true, true) => Self::Equal,
             (true, false) => Self::Subset,
             (false, true) => Self::Superset,
             (false, false) => {
-                if left.is_disjoint(right) {
+                if lv.is_disjoint(&rv) {
                     Self::Disjoint
                 } else {
                     Self::Unknown
@@ -617,6 +619,7 @@ impl<T> ElementType for EmptySet<T> {
 }
 
 impl<T> SetSource for EmptySet<T> {}
+impl<T> SortedSetSource for EmptySet<T> {}
 
 impl<T> Len for EmptySet<T> {
     #[inline]
@@ -1148,11 +1151,12 @@ impl<L> KnownSetView<L, ExactUpper> {
     }
 }
 
-impl<'a, T> KnownSetView<Leaf<'a, FrozenOrderedSet<T>>, ExactUpper> {
-    /// Borrow an exact [`KnownSetView`] over a [`FrozenOrderedSet`] with
-    /// machine-verified exact cardinality and ascending-order facts.
+impl<'a, S: SortedSetSource + Len> KnownSetView<Leaf<'a, S>, ExactUpper> {
+    /// Borrow an exact [`KnownSetView`] over any ascending ordered set
+    /// ([`SortedSetSource`] + [`Len`]) with exact cardinality and
+    /// ascending-order facts.
     #[inline]
-    pub fn from_ordered_set(set: &'a FrozenOrderedSet<T>) -> Self {
+    pub fn from_ordered_set(set: &'a S) -> Self {
         Self {
             lower: view(set),
             upper: ExactUpper,
@@ -1161,43 +1165,26 @@ impl<'a, T> KnownSetView<Leaf<'a, FrozenOrderedSet<T>>, ExactUpper> {
     }
 }
 
-impl<'a, T> KnownSetView<Leaf<'a, MutableOrderedSet<T>>, ExactUpper> {
-    /// Borrow an exact [`KnownSetView`] over a [`MutableOrderedSet`] with
-    /// machine-verified exact cardinality and ascending-order facts.
+impl<'a, S: SetSource + Len> KnownSetView<Leaf<'a, S>, ExactUpper> {
+    /// Borrow an exact [`KnownSetView`] over any finite [`SetSource`] + [`Len`]
+    /// with exact cardinality and unspecified traversal order.
     #[inline]
-    pub fn from_mutable_ordered_set(set: &'a MutableOrderedSet<T>) -> Self {
-        Self {
-            lower: view(set),
-            upper: ExactUpper,
-            facts: SetFacts::exact(set.len() as u128, true),
-        }
-    }
-}
-
-impl<'a, T> KnownSetView<Leaf<'a, BTreeSet<T>>, ExactUpper> {
-    /// Borrow an exact [`KnownSetView`] over a [`BTreeSet`] with
-    /// machine-verified exact cardinality and ascending-order facts.
-    #[inline]
-    pub fn from_btree_set(set: &'a BTreeSet<T>) -> Self {
-        Self {
-            lower: view(set),
-            upper: ExactUpper,
-            facts: SetFacts::exact(set.len() as u128, true),
-        }
-    }
-}
-
-#[cfg(feature = "std")]
-impl<'a, T, S> KnownSetView<Leaf<'a, FrozenHashSet<T, S>>, ExactUpper> {
-    /// Borrow an exact [`KnownSetView`] over a [`FrozenHashSet`] with
-    /// machine-verified exact cardinality.
-    #[inline]
-    pub fn from_hash_set(set: &'a FrozenHashSet<T, S>) -> Self {
+    pub fn from_exact_set(set: &'a S) -> Self {
         Self {
             lower: view(set),
             upper: ExactUpper,
             facts: SetFacts::exact(set.len() as u128, false),
         }
+    }
+}
+
+#[cfg(feature = "alloc")]
+impl<'a, T: Ord> KnownSetView<Leaf<'a, BTreeSet<T>>, ExactUpper> {
+    /// Borrow an exact [`KnownSetView`] over a [`BTreeSet`] with
+    /// machine-verified exact cardinality and ascending-order facts.
+    #[inline]
+    pub fn from_btree_set(set: &'a BTreeSet<T>) -> Self {
+        Self::from_ordered_set(set)
     }
 }
 
