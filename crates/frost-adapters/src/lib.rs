@@ -1,8 +1,9 @@
-//! Safe `#[repr(transparent)]` adapters for ten non-concurrent third-party
+//! Safe `#[repr(transparent)]` adapters for non-concurrent third-party
 //! collection crates (`hashbrown-0_17`, `indexmap-2`, `smallvec-1`,
-//! `arrayvec-0_7`, `imbl-7`, `roaring-0_12`, `fixedbitset-0_5`, `slotmap-1`,
-//! `phf-0_14`, `fst-0_4`), enforcing `#![forbid(unsafe_code)]` with zero
-//! pointer casts and zero size overhead.
+//! `arrayvec-0_7`, `imbl-7`, `rpds-1`, `roaring-0_12`, `fixedbitset-0_5`,
+//! `slotmap-1`, `phf-0_14`, `fst-0_4`) and fast non-cryptographic hasher
+//! builders (`rapidhash-4`, `foldhash-0_2`), enforcing `#![forbid(unsafe_code)]`
+//! with zero pointer casts and zero size overhead.
 //!
 //! This package is internal. Depend on `frost-collections`, whose library
 //! `frost` re-exports everything here under `frost::adapters` and
@@ -13,6 +14,8 @@
 
 #[cfg(feature = "schemars-1")]
 extern crate alloc;
+#[cfg(feature = "std")]
+extern crate std;
 
 #[cfg(feature = "arrayvec-0_7")]
 mod arrayvec;
@@ -30,12 +33,16 @@ mod framework;
 mod fst;
 #[cfg(feature = "hashbrown-0_17")]
 mod hashbrown;
+#[cfg(any(feature = "rapidhash-4", feature = "foldhash-0_2"))]
+pub mod hashers;
 #[cfg(feature = "indexmap-2")]
 mod indexmap;
 #[cfg(feature = "imbl-7")]
 mod persistent;
 #[cfg(feature = "phf-0_14")]
 mod phf;
+#[cfg(feature = "rpds-1")]
+mod rpds;
 #[cfg(feature = "slotmap-1")]
 mod slotmap;
 #[cfg(feature = "smallvec-1")]
@@ -186,18 +193,24 @@ pub use bitmap::{RoaringBitmapAdapter, RoaringSetOps, RoaringTreemapAdapter};
 pub use fst::{FstFrozenExt, FstMap, FstSet};
 #[cfg(feature = "hashbrown-0_17")]
 pub use hashbrown::{HashbrownMap, HashbrownSet};
+#[cfg(feature = "foldhash-0_2")]
+pub use hashers::{FoldBuildHasher, FoldHasher, FoldQualityBuildHasher, FoldQualityHasher};
+#[cfg(feature = "rapidhash-4")]
+pub use hashers::{RapidBuildHasher, RapidHasher, RapidQualityBuildHasher, RapidQualityHasher};
 #[cfg(feature = "indexmap-2")]
 pub use indexmap::{IndexMapAdapter, IndexSetAdapter, IndexSetFrozenExt};
 #[cfg(feature = "imbl-7")]
 pub use persistent::{ImblMap, ImblOrdMap, ImblOrdSet, ImblSet, ImblVector};
 #[cfg(feature = "phf-0_14")]
 pub use phf::{PhfMap, PhfOrderedMap, PhfOrderedSet, PhfSet};
+#[cfg(feature = "rpds-1")]
+pub use rpds::{RpdsHashMap, RpdsHashSet, RpdsOrdMap, RpdsOrdSet, RpdsVector};
 #[cfg(feature = "slotmap-1")]
 pub use slotmap::{DenseSlotMapAdapter, SecondaryMapAdapter, SlotMapAdapter, SlotMapFrozenExt};
 #[cfg(feature = "smallvec-1")]
 pub use smallvec::{SmallVecAdapter, SmallVecFrozenExt};
 
-/// Re-exports of the ten non-concurrent third-party crates adapted here.
+/// Re-exports of the compatibility-line third-party collection crates adapted here.
 pub mod backend {
     #[cfg(feature = "fixedbitset-0_5")]
     pub use crate::bitmap::FixedBitSetValues;
@@ -217,6 +230,8 @@ pub mod backend {
     pub use ::phf;
     #[cfg(feature = "roaring-0_12")]
     pub use ::roaring;
+    #[cfg(feature = "rpds-1")]
+    pub use ::rpds;
     #[cfg(feature = "slotmap-1")]
     pub use ::slotmap;
     #[cfg(feature = "smallvec-1")]

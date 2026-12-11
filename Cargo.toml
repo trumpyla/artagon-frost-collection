@@ -54,6 +54,9 @@ crossbeam-skiplist = { version = "0.1" }
 arc-swap = { version = "1.7" }
 ipnet = { version = "=2.12.3", default-features = false }
 cidr = { version = "=0.3.2", default-features = false, features = ["no_unsafe"] }
+rapidhash = { version = "=4.5.1", default-features = false }
+foldhash = { version = "=0.2.0", default-features = false }
+rpds = { version = "=1.2.1", default-features = false }
 
 [workspace.lints.rust]
 unsafe_code = "deny"            # allowed only in `crates/frost-buf/src/`, with SAFETY comments

@@ -66,18 +66,18 @@
       "state": "admitted",
       "owner": "frost-adapters",
       "package": "hashbrown",
-      "version": "0.17.1",
+      "version": "0.17.2",
       "license": "MIT OR Apache-2.0",
       "upstream_features": [],
       "environment": "no_std_alloc",
       "allowed_targets": ["x86_64-unknown-linux-gnu", "aarch64-apple-darwin", "thumbv6m-none-eabi", "thumbv7em-none-eabihf"],
       "activators": ["frost-collections/hashbrown-0_17", "frost-adapters/hashbrown-0_17"],
       "normal_closure": {
-        "direct_dependencies": ["hashbrown@0.17.1"],
+        "direct_dependencies": ["hashbrown@0.17.2"],
         "forbid_features": ["std"]
       },
       "framework_edges": [],
-      "source_sha": "4bd3d1af38a1792cb8c9cb9b9954c96a119171ed"
+      "source_sha": "f0e3c3f5d2f2496a41956bb3595ec702a9e3f1f0"
     },
     {
       "feature": "indexmap-2",
@@ -91,11 +91,11 @@
       "allowed_targets": ["x86_64-unknown-linux-gnu", "aarch64-apple-darwin", "thumbv6m-none-eabi", "thumbv7em-none-eabihf"],
       "activators": ["frost-collections/indexmap-2", "frost-adapters/indexmap-2"],
       "normal_closure": {
-        "direct_dependencies": ["indexmap@2.14.2", "equivalent@1.0.3", "hashbrown@0.17.1"],
+        "direct_dependencies": ["indexmap@2.14.2", "equivalent@1.0.3", "hashbrown@0.17.2"],
         "forbid_features": ["std"]
       },
       "framework_edges": [],
-      "source_sha": "4bd3d1af38a1792cb8c9cb9b9954c96a119171ed"
+      "source_sha": "f0e3c3f5d2f2496a41956bb3595ec702a9e3f1f0"
     },
     {
       "feature": "smallvec-1",
@@ -366,39 +366,41 @@
     },
     {
       "feature": "rapidhash-4",
-      "state": "evaluation",
-      "owner": "frost-stored",
+      "state": "admitted",
+      "owner": "frost-adapters",
       "package": "rapidhash",
-      "version": "=4.5.1",
+      "version": "4.5.1",
       "license": "MIT OR Apache-2.0",
       "upstream_features": [],
-      "environment": "no_std_alloc",
+      "environment": "no_std_core",
       "allowed_targets": ["x86_64-unknown-linux-gnu", "aarch64-apple-darwin", "thumbv6m-none-eabi", "thumbv7em-none-eabihf"],
-      "activators": ["frost-collections/rapidhash-4", "frost-stored/rapidhash-4"],
+      "activators": ["frost-collections/rapidhash-4", "frost-adapters/rapidhash-4"],
       "normal_closure": {
         "direct_dependencies": ["rapidhash@4.5.1"],
-        "forbid_features": ["std", "unsafe", "rng", "nightly"]
+        "forbid_features": ["std", "unsafe", "rng", "nightly"],
+        "note": "Private BuildHasher wrappers (RapidBuildHasher, RapidQualityBuildHasher) with zero unsafe and zero leaked rapidhash types."
       },
       "framework_edges": [],
-      "source_sha": "4bd3d1af38a1792cb8c9cb9b9954c96a119171ed"
+      "source_sha": "f0e3c3f5d2f2496a41956bb3595ec702a9e3f1f0"
     },
     {
       "feature": "foldhash-0_2",
-      "state": "evaluation",
-      "owner": "frost-stored",
+      "state": "admitted",
+      "owner": "frost-adapters",
       "package": "foldhash",
-      "version": "=0.2.0",
+      "version": "0.2.0",
       "license": "Zlib",
       "upstream_features": [],
-      "environment": "no_std_alloc",
-      "allowed_targets": ["x86_64-unknown-linux-gnu", "aarch64-apple-darwin", "thumbv6m-none-eabi", "thumbv7em-none-eabihf"],
-      "activators": ["frost-collections/foldhash-0_2", "frost-stored/foldhash-0_2"],
+      "environment": "no_std_core_pointer_atomic",
+      "allowed_targets": ["x86_64-unknown-linux-gnu", "aarch64-apple-darwin", "thumbv7em-none-eabihf"],
+      "activators": ["frost-collections/foldhash-0_2", "frost-adapters/foldhash-0_2"],
       "normal_closure": {
         "direct_dependencies": ["foldhash@0.2.0"],
-        "forbid_features": ["std"]
+        "forbid_features": ["std", "nightly"],
+        "note": "Private BuildHasher wrappers (FoldBuildHasher, FoldQualityBuildHasher) with zero leaked foldhash types; upstream foldhash 0.2.0 references AtomicUsize in no_std seed.rs so thumbv6m is excluded."
       },
       "framework_edges": [],
-      "source_sha": "4bd3d1af38a1792cb8c9cb9b9954c96a119171ed"
+      "source_sha": "f0e3c3f5d2f2496a41956bb3595ec702a9e3f1f0"
     },
     {
       "feature": "xorf-0_13",
@@ -603,21 +605,21 @@
     },
     {
       "feature": "rpds-1",
-      "state": "evaluation",
+      "state": "admitted",
       "owner": "frost-adapters",
       "package": "rpds",
-      "version": "=1.2.1",
+      "version": "1.2.1",
       "license": "MIT",
-      "upstream_features": [],
+      "upstream_features": ["std"],
       "environment": "hosted_std",
       "allowed_targets": ["x86_64-unknown-linux-gnu", "aarch64-apple-darwin"],
       "activators": ["frost-collections/rpds-1", "frost-adapters/rpds-1"],
       "normal_closure": {
-        "direct_dependencies": ["rpds@1.2.1", "archery@1.2.3"],
-        "note": "Hosted std only because archery unconditionally imports alloc::sync::Arc; never backs native PersistentIntSet."
+        "direct_dependencies": ["rpds@1.2.1", "archery@1.2.3", "triomphe@0.1.17", "smallvec@1.16.5"],
+        "note": "Hosted std only because archery unconditionally imports alloc::sync::Arc; MIT-licensed persistent Sync adapters (RpdsHashMap, RpdsOrdMap, RpdsHashSet, RpdsOrdSet, RpdsVector); never backs native PersistentIntSet."
       },
       "framework_edges": [],
-      "source_sha": "4bd3d1af38a1792cb8c9cb9b9954c96a119171ed"
+      "source_sha": "f0e3c3f5d2f2496a41956bb3595ec702a9e3f1f0"
     },
     {
       "feature": "sucds-0_11",
