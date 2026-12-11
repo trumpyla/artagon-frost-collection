@@ -138,16 +138,18 @@ if ((decoy_rc == 0)); then
 fi
 if ! awk -v sym="$decoy_sym" '
   {
-    idx = index($0, "cannot find entry symbol ")
+    idx = index($0, "error: cannot find entry symbol ")
     if (idx > 0) {
-      rest = substr($0, idx + length("cannot find entry symbol "))
+      rest = substr($0, idx + length("error: cannot find entry symbol "))
       sub(/^[[:space:]]+/, "", rest)
-      if (substr(rest, 1, length(sym)) == sym) {
-        next_ch = substr(rest, length(sym) + 1, 1)
-        if (next_ch == "" || next_ch !~ /[[:alnum:]_]/) {
-          found = 1
-          exit 0
-        }
+      semi = index(rest, ";")
+      if (semi > 0) {
+        rest = substr(rest, 1, semi - 1)
+      }
+      sub(/[[:space:]]+$/, "", rest)
+      if (rest == sym) {
+        found = 1
+        exit 0
       }
     }
   }
@@ -213,7 +215,8 @@ if ((entry_code != sym_code)); then
 fi
 
 # Step 5: verify GC retained the exact fully qualified demangled core and
-# backend probe functions in `.text` (rejecting lookalike names and nested items).
+# backend probe functions in `.text` (rejecting lookalike names and nested items;
+# pinned rustc 1.99.1 emits bare v0-style demangled paths without legacy ::h*).
 defined_demangled=$("$LLVM_NM" --defined-only --demangle "$elf_path")
 
 has_exact_demangled_fn() {

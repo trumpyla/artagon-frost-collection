@@ -70,6 +70,15 @@ if [[ $entry_arg == "__frost_nonexistent_entry_decoy" ]]; then
     printf 'rust-lld: error: cannot find entry symbol _start; not setting start address\n' >&2
     exit 101
   fi
+  if [[ ${MOCK_DECOY_DOT_COLD:-0} == "1" ]]; then
+    printf 'rust-lld: error: cannot find entry symbol __frost_nonexistent_entry_decoy.cold; not setting start address\n' >&2
+    exit 101
+  fi
+  if [[ ${MOCK_DECOY_WARN_THEN_UNDEF:-0} == "1" ]]; then
+    printf 'rust-lld: warning: cannot find entry symbol __frost_nonexistent_entry_decoy; not setting start address\n' >&2
+    printf 'rust-lld: error: undefined symbol: __aeabi_uldivmod\n' >&2
+    exit 101
+  fi
   if [[ ${MOCK_ALLOW_DECOY:-0} == "1" || $has_fatal_warnings != "1" ]]; then
     printf 'fake-decoy-elf\n' >"$target_dir/$target/debug/embedded_link"
     exit 0
@@ -222,6 +231,16 @@ run_checker() {
   [ "$status" -ne 0 ]
   [[ $output == *"missing-entry negative control failed for unexpected reason (exit 101)"* ]]
   [[ $output == *"cannot find entry symbol _start"* ]]
+
+  MOCK_DECOY_DOT_COLD=1 run run_checker
+  [ "$status" -ne 0 ]
+  [[ $output == *"missing-entry negative control failed for unexpected reason (exit 101)"* ]]
+  [[ $output == *"__frost_nonexistent_entry_decoy.cold"* ]]
+
+  MOCK_DECOY_WARN_THEN_UNDEF=1 run run_checker
+  [ "$status" -ne 0 ]
+  [[ $output == *"missing-entry negative control failed for unexpected reason (exit 101)"* ]]
+  [[ $output == *"undefined symbol: __aeabi_uldivmod"* ]]
 }
 
 @test "check-embedded-link fails closed when multi-object llvm-nm scan fails on a second object" {
