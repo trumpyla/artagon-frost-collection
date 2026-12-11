@@ -30,8 +30,8 @@
   ],
   "all_packages_summary": {
     "total_packages": 13,
-    "total_obligations": 140,
-    "covered": 133,
+    "total_obligations": 155,
+    "covered": 148,
     "partial": 6,
     "uncovered": 0,
     "waived": 0,
@@ -42,8 +42,8 @@
     "excluded_packages": [
       "frost-test-support"
     ],
-    "total_obligations": 134,
-    "covered": 128,
+    "total_obligations": 149,
+    "covered": 143,
     "partial": 6,
     "uncovered": 0,
     "waived": 0,

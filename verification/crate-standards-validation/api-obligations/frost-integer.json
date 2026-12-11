@@ -8,12 +8,12 @@
   "catalog_path": "crates/frost-integer/verification/metadata/catalog.json",
   "baseline_pin": "1a17dfc47de35f30a5050e8c41c6b0251c42bf8c",
   "catalog_summary": {
-    "total_cases": 238,
-    "curated": 238,
+    "total_cases": 269,
+    "curated": 269,
     "unreviewed": 0
   },
   "status_counts": {
-    "covered": 11,
+    "covered": 13,
     "partial": 0,
     "uncovered": 0,
     "waived": 0,
@@ -842,6 +842,372 @@
           ],
           "cfg": "cfg (feature = \"succinct\"); cfg (feature = \"int-set\")",
           "run_receipt": "cargo test -p frost-integer --all-features --locked (passed)"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-INTEGER-012",
+      "item_path": "frost_integer::persistent::{PersistentIntSet, PersistentIntSetLimits, PersistentIntSetError, PersistentIntSetStats, PersistentIntSetIter, PersistentEncodedValues, DEFAULT_MAX_CHUNKS, DEFAULT_MAX_PAYLOAD_BYTES}",
+      "implementation_path": "crates/frost-integer/src/persistent/mod.rs",
+      "promise": "PersistentIntSet structural-sharing B+ tree directory preserves O(1) root cloning, snapshot isolation, canonical 16-bit chunk thresholds, transactional per-result limits, canonical value laws, and FrozenIntSet interop without roaring.",
+      "category": "persistent-int-set",
+      "contract_id": "C-PERSISTENT-INT-SET",
+      "contract_source": "crates/frost-integer/src/persistent/mod.rs; openspec/changes/persistent-integer-sets/specs/persistent-int-set/spec.md",
+      "profile": "persistent-int-set / persistent-int-set+int-set / all-features",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-LIB-154",
+          "package": "frost-integer",
+          "target": "src/lib.rs",
+          "selector": "test:persistent::tests::container_thresholds_and_all_nine_pairs_match_oracle",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-integer/src/persistent/mod.rs",
+          "oracle_and_bound": "Exact per-probe Boolean set membership across all 9 canonical Array/Bitmap/Full container pairs, all 4 binary set operations, and 4096<->4097 and 65535<->65536 thresholds",
+          "features": [],
+          "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (feature = \"persistent-int-set\"); cfg (test)",
+          "run_receipt": "verified via cargo test -p frost-integer (--features persistent-int-set and --all-features)"
+        },
+        {
+          "case_id": "T-LIB-155",
+          "package": "frost-integer",
+          "target": "src/lib.rs",
+          "selector": "test:persistent::tests::error_display_and_cardinality_overflow_checks_are_complete",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-integer/src/persistent/mod.rs",
+          "oracle_and_bound": "Exact non-empty Display formatting across all PersistentIntSetError variants, PersistentIntSetLimits builder accessors, empty checked root construction, and Debug iterator formatting",
+          "features": [],
+          "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (feature = \"persistent-int-set\"); cfg (test)",
+          "run_receipt": "verified via cargo test -p frost-integer (--features persistent-int-set and --all-features)"
+        },
+        {
+          "case_id": "T-LIB-156",
+          "package": "frost-integer",
+          "target": "src/lib.rs",
+          "selector": "test:persistent::tests::join_disjoint_handles_all_height_and_underfull_combinations",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-integer/src/persistent/mod.rs",
+          "oracle_and_bound": "Complete B+ tree height, MIN_KEYS/MAX_KEYS fill, strict prefix ordering, and subtree metadata invariant verifier across equal-height, underfull, and tall/short disjoint joins",
+          "features": [],
+          "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (feature = \"persistent-int-set\"); cfg (test)",
+          "run_receipt": "verified via cargo test -p frost-integer (--features persistent-int-set and --all-features)"
+        },
+        {
+          "case_id": "T-LIB-157",
+          "package": "frost-integer",
+          "target": "src/lib.rs",
+          "selector": "test:persistent::tests::tree_rebalance_split_borrow_merge_and_root_collapse_preserve_invariants",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-integer/src/persistent/mod.rs",
+          "oracle_and_bound": "Complete B+ tree invariant verifier across height-3 growth, front/back/packed deletion rebalancing (borrow-left, borrow-right, merge, root collapse to empty), snapshot preservation, and sibling ptr_eq algebra",
+          "features": [],
+          "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (feature = \"persistent-int-set\"); cfg (test)",
+          "run_receipt": "verified via cargo test -p frost-integer (--features persistent-int-set and --all-features)"
+        },
+        {
+          "case_id": "T-CONTRACTS_PERSISTENT_INT-001",
+          "package": "frost-integer",
+          "target": "tests/contracts_persistent_int.rs",
+          "selector": "test:persistent_int_container_boundaries_0_to_65536",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-integer/tests/contracts_persistent_int.rs",
+          "oracle_and_bound": "Exact cardinality, bounds, logical payload bytes, transactional Full-to-Bitmap budget rejection, and partial-next/fold equivalence across 0/1/2/3/4095/4096/4097/65535/65536 and u64::MAX",
+          "features": [
+            "persistent-int-set"
+          ],
+          "cfg": "cfg (feature = \"persistent-int-set\")",
+          "run_receipt": "verified via cargo test -p frost-integer (--features persistent-int-set and --all-features)"
+        },
+        {
+          "case_id": "T-CONTRACTS_PERSISTENT_INT-002",
+          "package": "frost-integer",
+          "target": "tests/contracts_persistent_int.rs",
+          "selector": "test:persistent_int_frozen_round_trip_and_interop",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-integer/tests/contracts_persistent_int.rs",
+          "oracle_and_bound": "Exact bidirectional member-set equality and error propagation between PersistentIntSet and FrozenIntSet across Auto, Sorted, Dense, Roaring, and Chunked policies",
+          "features": [
+            "persistent-int-set"
+          ],
+          "cfg": "cfg (feature = \"persistent-int-set\"); cfg (feature = \"int-set\")",
+          "run_receipt": "verified via cargo test -p frost-integer (--features persistent-int-set and --all-features)"
+        },
+        {
+          "case_id": "T-CONTRACTS_PERSISTENT_INT-003",
+          "package": "frost-integer",
+          "target": "tests/contracts_persistent_int.rs",
+          "selector": "test:persistent_int_limits_inheritance_transactional_errors_and_codecs",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-integer/tests/contracts_persistent_int.rs",
+          "oracle_and_bound": "Exact PersistentIntSetLimits inheritance, transactional error rejection on no-op/self/empty paths, and codec-law violation checks across custom WordCodec types",
+          "features": [
+            "persistent-int-set"
+          ],
+          "cfg": "cfg (feature = \"persistent-int-set\")",
+          "run_receipt": "verified via cargo test -p frost-integer (--features persistent-int-set and --all-features)"
+        },
+        {
+          "case_id": "T-CONTRACTS_PERSISTENT_INT-004",
+          "package": "frost-integer",
+          "target": "tests/contracts_persistent_int.rs",
+          "selector": "test:persistent_int_read_iter_value_and_signed_unsigned_extremes",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-integer/tests/contracts_persistent_int.rs",
+          "oracle_and_bound": "BTreeSet read/iter/value oracle, frost_test_support parameterized read/iter/value runners, SnapshotValue bound check, and byte-identical RecordingHasher event streams across distinct tree histories",
+          "features": [
+            "persistent-int-set"
+          ],
+          "cfg": "cfg (feature = \"persistent-int-set\")",
+          "run_receipt": "verified via cargo test -p frost-integer (--features persistent-int-set and --all-features)"
+        },
+        {
+          "case_id": "T-CONTRACTS_PERSISTENT_INT-005",
+          "package": "frost-integer",
+          "target": "tests/contracts_persistent_int.rs",
+          "selector": "test:persistent_int_set_algebra_laws_and_multilevel_btree_oracle",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-integer/tests/contracts_persistent_int.rs",
+          "oracle_and_bound": "BTreeSet differential oracle and assert_frost_set_laws! exhaustive 2^4 x 2^4 subset-pair and associativity harness plus multi-level height 1/2/3 tree algebra and whole-subtree sharing checks",
+          "features": [
+            "persistent-int-set"
+          ],
+          "cfg": "cfg (feature = \"persistent-int-set\")",
+          "run_receipt": "verified via cargo test -p frost-integer (--features persistent-int-set and --all-features)"
+        },
+        {
+          "case_id": "T-CONTRACTS_PERSISTENT_INT-006",
+          "package": "frost-integer",
+          "target": "tests/contracts_persistent_int.rs",
+          "selector": "test:persistent_int_snapshot_isolation_branching_history_and_sharing",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-integer/tests/contracts_persistent_int.rs",
+          "oracle_and_bound": "Independent BTreeSet oracle retained for every historical version across a 48-step branching DAG plus exact Shared::ptr_eq root, chunk, and tree-node sharing counts",
+          "features": [
+            "persistent-int-set"
+          ],
+          "cfg": "cfg (feature = \"persistent-int-set\")",
+          "run_receipt": "verified via cargo test -p frost-integer (--features persistent-int-set and --all-features)"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-INTEGER-013",
+      "item_path": "frost_integer::integer::{IntSetExpr, IntSetCardinalityBounds, IntSetExprIter} and fused cursor/windowed execution",
+      "implementation_path": "crates/frost-integer/src/expr/mod.rs",
+      "promise": "Borrowed IntSetExpr evaluates arbitrary boolean set expressions iteratively over FrozenIntSet/PersistentIntSet with sound u128 cardinality bounds, zero-allocation cursors, windowed slicing, and BTreeSet oracle parity across all backends.",
+      "category": "integer-set-expressions",
+      "contract_id": "C-INT-EXPR",
+      "contract_source": "crates/frost-integer/src/expr/mod.rs; openspec/changes/fused-integer-set-expressions/specs/fused-int-set-expr/spec.md",
+      "profile": "int-set / all-features",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-LIB-158",
+          "package": "frost-integer",
+          "target": "src/lib.rs",
+          "selector": "test:expr::bounds::tests::exhaustive_small_universe_bounds_are_sound",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-integer/src/expr/bounds.rs",
+          "oracle_and_bound": "Exhaustive bitmask subset oracle across all universes U=0..=6 verifying lower <= actual <= upper for union, intersection, difference, parity, and range restriction",
+          "features": [],
+          "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (feature = \"int-set\"); cfg (test)",
+          "run_receipt": "verified via cargo test -p frost-integer (--features int-set and --all-features)"
+        },
+        {
+          "case_id": "T-LIB-159",
+          "package": "frost-integer",
+          "target": "src/lib.rs",
+          "selector": "test:expr::bounds::tests::size_hint_clamps_wide_counts_and_respects_exhaustion",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-integer/src/expr/bounds.rs",
+          "oracle_and_bound": "Rust Iterator::size_hint contract clamping wide u128 lower bounds to usize::MAX, unrepresentable upper bounds to None, and exhausted/zero-limit windows to (0, Some(0))",
+          "features": [],
+          "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (feature = \"int-set\"); cfg (test)",
+          "run_receipt": "verified via cargo test -p frost-integer (--features int-set and --all-features)"
+        },
+        {
+          "case_id": "T-LIB-160",
+          "package": "frost-integer",
+          "target": "src/lib.rs",
+          "selector": "test:expr::bounds::tests::wide_universe_bounds_avoid_overflow_at_u32_and_u64_caps",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-integer/src/expr/bounds.rs",
+          "oracle_and_bound": "u128 interval arithmetic invariants 0 <= lower <= upper <= U at U=2^32 and U=2^64 including exact full-domain disjoint union reaching 2^64",
+          "features": [],
+          "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (feature = \"int-set\"); cfg (test)",
+          "run_receipt": "verified via cargo test -p frost-integer (--features int-set and --all-features)"
+        },
+        {
+          "case_id": "T-LIB-161",
+          "package": "frost-integer",
+          "target": "src/lib.rs",
+          "selector": "test:expr::leaf::tests::all_four_backends_obey_cursor_contract_u32_and_u64",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-integer/src/expr/leaf.rs",
+          "oracle_and_bound": "Sorted slice seek_ge/advance reference across BeforeFirst, exact, gap, backward, idempotent, MAX, and absorbing exhaustion transitions plus non-static synthetic LeafSource seam",
+          "features": [],
+          "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (feature = \"int-set\"); cfg (test)",
+          "run_receipt": "verified via cargo test -p frost-integer (--features int-set and --all-features)"
+        },
+        {
+          "case_id": "T-CONTRACTS_INT_EXPR-001",
+          "package": "frost-integer",
+          "target": "tests/contracts_int_expr.rs",
+          "selector": "test:int_expr_all_execution_drivers_and_windowed_fusion",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-integer/tests/contracts_int_expr.rs",
+          "oracle_and_bound": "BTreeSet exact membership, count_wide, first, iter, bounds, and materialize equivalence across ProbeAll, LeapfrogAll, CoverHeap (>8 leaves), and 2^16 windowed 64-bit fusion",
+          "features": [
+            "int-set"
+          ],
+          "cfg": "cfg (feature = \"int-set\")",
+          "run_receipt": "verified via cargo test -p frost-integer (--features int-set and --all-features)"
+        },
+        {
+          "case_id": "T-CONTRACTS_INT_EXPR-002",
+          "package": "frost-integer",
+          "target": "tests/contracts_int_expr.rs",
+          "selector": "test:int_expr_deep_plans_stack_safety_and_spill_scratch",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-integer/tests/contracts_int_expr.rs",
+          "oracle_and_bound": "BTreeSet exact equivalence on depth-80 alternating trees exceeding 32-frame inline scratch and 2000-step chained plans verifying iterative evaluation and Drop",
+          "features": [
+            "int-set"
+          ],
+          "cfg": "cfg (feature = \"int-set\")",
+          "run_receipt": "verified via cargo test -p frost-integer (--features int-set and --all-features)"
+        },
+        {
+          "case_id": "T-CONTRACTS_INT_EXPR-003",
+          "package": "frost-integer",
+          "target": "tests/contracts_int_expr.rs",
+          "selector": "test:int_expr_empty_singleton_disjoint_and_full_overlap_oracle",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-integer/tests/contracts_int_expr.rs",
+          "oracle_and_bound": "BTreeSet exact equivalence and cardinality_bounds enclosure across all 4x4 Sorted/Dense/Roaring/Chunked representation pairs for and, or, and_not, xor, and complement_in",
+          "features": [
+            "int-set"
+          ],
+          "cfg": "cfg (feature = \"int-set\")",
+          "run_receipt": "verified via cargo test -p frost-integer (--features int-set and --all-features)"
+        },
+        {
+          "case_id": "T-CONTRACTS_INT_EXPR-004",
+          "package": "frost-integer",
+          "target": "tests/contracts_int_expr.rs",
+          "selector": "test:int_expr_gap_ranges_window_cache_and_edge_branches",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-integer/tests/contracts_int_expr.rs",
+          "oracle_and_bound": "BTreeSet exact equivalence on empty-gap ranges inside envelopes, excluded MAX/0 bounds, u32 LeapfrogAll, u64 CoverHeap, and u32/u64 gapped Dense+Chunked+Sorted windowed execution",
+          "features": [
+            "int-set"
+          ],
+          "cfg": "cfg (feature = \"int-set\")",
+          "run_receipt": "verified via cargo test -p frost-integer (--features int-set and --all-features)"
+        },
+        {
+          "case_id": "T-CONTRACTS_INT_EXPR-005",
+          "package": "frost-integer",
+          "target": "tests/contracts_int_expr.rs",
+          "selector": "test:int_expr_materialize_policy_enforcement_and_sharing",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-integer/tests/contracts_int_expr.rs",
+          "oracle_and_bound": "IntSetPolicy error enforcement (DenseBudgetExceeded, RoaringPartitionLimit) on both single-leaf identity shortcuts and compound expressions plus O(1) Arc sharing on matching explicit policy",
+          "features": [
+            "int-set"
+          ],
+          "cfg": "cfg (feature = \"int-set\")",
+          "run_receipt": "verified via cargo test -p frost-integer (--features int-set and --all-features)"
+        },
+        {
+          "case_id": "T-CONTRACTS_INT_EXPR-006",
+          "package": "frost-integer",
+          "target": "tests/contracts_int_expr.rs",
+          "selector": "test:int_expr_nested_trees_and_rewrite_identities",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-integer/tests/contracts_int_expr.rs",
+          "oracle_and_bound": "BTreeSet exact equivalence verifying REWRITE-INT-SELF, REWRITE-INT-DIFF-CHAIN ((A-B)-C = A-(B|C)), REWRITE-INT-PARITY-FLATTEN-CANCEL (pair-only), REWRITE-INT-FLATTEN-ALL/ANY, and REWRITE-INT-RANGE-INTERSECT",
+          "features": [
+            "int-set"
+          ],
+          "cfg": "cfg (feature = \"int-set\")",
+          "run_receipt": "verified via cargo test -p frost-integer (--features int-set and --all-features)"
+        },
+        {
+          "case_id": "T-CONTRACTS_INT_EXPR-007",
+          "package": "frost-integer",
+          "target": "tests/contracts_int_expr.rs",
+          "selector": "test:int_expr_parameterized_read_and_iter_contracts",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-integer/tests/contracts_int_expr.rs",
+          "oracle_and_bound": "Parameterized frost-test-support assert_frost_read! and assert_frost_iter! ([fused]) runners plus ElementType, SetContains, and ValueElements trait parity",
+          "features": [
+            "int-set"
+          ],
+          "cfg": "cfg (feature = \"int-set\")",
+          "run_receipt": "verified via cargo test -p frost-integer (--features int-set and --all-features)"
+        },
+        {
+          "case_id": "T-CONTRACTS_INT_EXPR-008",
+          "package": "frost-integer",
+          "target": "tests/contracts_int_expr.rs",
+          "selector": "test:int_expr_proptest_arbitrary_trees_match_btreeset_across_backends",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-integer/tests/contracts_int_expr.rs",
+          "oracle_and_bound": "Proptest differential BTreeSet oracle over arbitrary recursive ASTs (And, Or, AndNot, Xor, CompIn, Range) across random Sorted/Dense/Roaring/Chunked leaves and window slices",
+          "features": [
+            "int-set"
+          ],
+          "cfg": "cfg (feature = \"int-set\")",
+          "run_receipt": "verified via cargo test -p frost-integer (--features int-set and --all-features)"
+        },
+        {
+          "case_id": "T-CONTRACTS_INT_EXPR-009",
+          "package": "frost-integer",
+          "target": "tests/contracts_int_expr.rs",
+          "selector": "test:int_expr_signed_restricted_codecs_and_wide_extremes",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-integer/tests/contracts_int_expr.rs",
+          "oracle_and_bound": "BTreeSet exact equivalence on i64 extremes, char surrogate-gap boundaries, NonZeroU32, and custom WordCodec newtype proving no invalid codes are fabricated",
+          "features": [
+            "int-set"
+          ],
+          "cfg": "cfg (feature = \"int-set\")",
+          "run_receipt": "verified via cargo test -p frost-integer (--features int-set and --all-features)"
+        },
+        {
+          "case_id": "T-CONTRACTS_INT_EXPR-010",
+          "package": "frost-integer",
+          "target": "tests/contracts_int_expr.rs",
+          "selector": "test:int_expr_thread_safety_and_concurrent_readers",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-integer/tests/contracts_int_expr.rs",
+          "oracle_and_bound": "Compile-time Send+Sync check on IntSetExpr and Send check on IntSetExprIter on pointer-atomic targets plus concurrent multi-thread reader equivalence",
+          "features": [
+            "int-set"
+          ],
+          "cfg": "cfg (feature = \"int-set\")",
+          "run_receipt": "verified via cargo test -p frost-integer (--features int-set and --all-features)"
+        },
+        {
+          "case_id": "T-CONTRACTS_INT_EXPR-011",
+          "package": "frost-integer",
+          "target": "tests/contracts_int_expr.rs",
+          "selector": "test:int_expr_window_offset_limit_and_range_slicing",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-integer/tests/contracts_int_expr.rs",
+          "oracle_and_bound": "Exact vector slice oracle for iter_window(offset, limit), iter_range, iter_range_window, Iterator::nth, per-step remaining size_hint, and fused exhaustion",
+          "features": [
+            "int-set"
+          ],
+          "cfg": "cfg (feature = \"int-set\")",
+          "run_receipt": "verified via cargo test -p frost-integer (--features int-set and --all-features)"
         }
       ],
       "gap": null,

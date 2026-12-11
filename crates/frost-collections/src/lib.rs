@@ -102,6 +102,33 @@ pub mod seq {
     };
 }
 
+/// Borrowed map views (`MapView`, `MapSource`, `map_view`), three-way
+/// alignment (`Aligned`), and fused lazy joins and key restrictions
+/// (`ADR-0022`, `ADR-0027`).
+pub mod map {
+    pub use frost_core::map_view::{
+        AlignWith, Aligned, FullJoin, InnerJoin, KeyDifference, KeyIntersection, LeftJoin,
+        MapEntries, MapSource, MapView, TryAlignWith, map_view,
+    };
+}
+
+/// Computed-set execution substrate (`Knowledge`, `SetFacts`, `PairRelation`,
+/// `KnownSetView`, `ContextBound`, `DeltaOverlay`, and audited `REWRITE-*`
+/// simplification plans) under `ADR-0014` and `ADR-0026`.
+#[cfg(feature = "alloc")]
+pub mod computed {
+    pub use frost_stored::computed::{
+        BoundedSymmetricDifference, BoundedUnboundedDifference, Completeness, ComputedPlanBuilder,
+        ComputedSetPlan, ComputedSetPlanIter, ContextBound, ContextMismatch, DeltaError,
+        DeltaOverlay, DeltaOverlayIter, DeltaOverlayUnorderedIter, EmptySet, ExactUpper,
+        InvalidKnowledgeBounds, Knowledge, KnownExactIter, KnownSetView, ObservationProfile,
+        PairRelation, PlanNodeId, REWRITE_CONTRACTS, RewriteContract, RewriteReceipt, RewriteRule,
+        SetEvent, SetFacts, SimplifiedView, SimplifiedViewIter, Unbounded, empty_known_view,
+        empty_view, simplify_difference, simplify_intersection, simplify_symmetric_difference,
+        simplify_union,
+    };
+}
+
 /// Freeze plans (`Retain`, `Shrink`, `ExactLen<N>`, and under `alloc`,
 /// `Compact` and `Sorted`) and conversion traits.
 pub mod plan {

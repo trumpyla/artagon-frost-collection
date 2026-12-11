@@ -4,7 +4,7 @@ kind: guide
 status: active
 owner_crate: workspace
 superseded_by: null
-updated: 2026-12-10
+updated: 2026-12-11
 ---
 
 # Frost Benchmarks
@@ -42,7 +42,7 @@ and reproduction rules.
 | Profile / flags | Cargo `--profile bench` (`release` for `bench-sota` and `stats_alloc`), default host flags, unpinned |
 | Root `Cargo.lock` SHA-256 | `701801cd29c76a7e998b91aab6a8181051597a32145ed5a3d997940f0003dde5` |
 | Criterion pilot `Cargo.lock` SHA-256 | `c0dc87f69447fc3a86f8a39825a593f03b95d1ab0b83e1566af76286d5153d19` |
-| Workspace benchmark inventory | `21` workspace targets / `5,815` cases (`5,435` Wave W1 baseline + `380` opt-in scaling & guardrail cases) + `1` isolated Criterion pilot target / `1` case = `22` / `5,816` |
+| Workspace benchmark inventory | `28` workspace targets / `6,252` cases (`5,435` Wave W1 baseline + `380` opt-in scaling & guardrail cases + `437` Wave W2 curated cases across `7` new targets) + `1` isolated Criterion pilot target / `1` case = `29` / `6,253` |
 | Archived raw receipts | [`verification/benchmarks/perf-wave/manifest.json`](../verification/benchmarks/perf-wave/manifest.json) (`13` native CSVs + allowlisted `*.provenance.json` = `2,254` timed rows, source-bound `sota-comparisons.csv`, `--release` `alloc/*.json` + `alloc-baseline/iter0-*.json`, `8` A/A & `BAAB` JSON receipts, and normalized `44`-row `results-ledger.tsv`; raw `host.json` stays off-Git under `target/bench-runs/`) |
 
 ## Charts (Deterministic Offline SVGs)
@@ -396,10 +396,30 @@ archived unchanged under
 | [`baab/`](../verification/benchmarks/perf-wave/manifest.json) | `3` A/A + `5` paired `BAAB` JSON receipts (`rustc`, per-arm patch flags, per-pair primary medians, binary SHA-256s, verified A/A or explicit manual derivations) | `8` files | Indexed in `manifest.json` |
 | [`results-ledger.tsv`](../verification/benchmarks/perf-wave/results-ledger.tsv) | Normalized paired `BAAB` ledger (`KEEP` + `REVERT`, receipt-linked rows `40`–`44`) | `44` rows | `3ed199267f132c848b452cb4d556bcc1794322b5fbc1684dc7bc17cf1baa5926` |
 
+## Wave W2 Benchmarks (Views, Bag-Multimaps, Map Algebra, Persistent Sets, Computed Sets, and Opt-In Backends)
+
+Wave W2 adds `7` new curated native benchmark targets (`437` cases, bringing the
+workspace inventory to `28` targets / `6,252` cases plus `1` isolated Criterion
+pilot target = `29` / `6,253`). All `7` targets were captured serially under
+`scripts/bench-lock.sh` (`make bench BENCH_PKG=<pkg> BENCH=<target>`) on the
+reference host (`aarch64-apple-darwin`, `Apple M2 Pro`, `rustc 1.99.1`, Cargo
+`--profile bench`, uninstrumented, answer-checked). Both gains and slower paths
+/ structural trade-offs are reported below.
+
+| Target (`crate`, rows) | Highlight / Representative Case (`Apple M2 Pro`, median) | Control / Baseline | Ratio & Trade-off Notes |
+| --- | --- | --- | --- |
+| `set_views` (`frost-stored`, `46`) | `n4096` consuming `into_union` `10.33 us`, `into_intersection` `5.12 us`, `into_difference` `5.07 us`, `into_sym_diff` `12.74 us` | `BTreeSet` clone+op `153.58 us` / `121.47 us` / `124.29 us` / `203.20 us` | **`14.9x`–`24.5x`** faster zero-`Clone` consuming algebra. Trade-off: backend-agnostic `SetView` (`30.19 us`–`63.07 us`) and arena `PreparedSetExpr` (`58.43 us`–`115.84 us`) trail sorted `BTreeSet` merge iterators (`8.74 us`–`14.47 us`). |
+| `bag_multimaps` (`frost-stored`, `96`) | `n4096` `FrozenOrderedBagMultimap` `build` `914.6 us`, `iter` `10.88 us`, `sum` `92.94 us`, `compose` `821.6 us`; `FrozenHashBagMultimap` `hit_50` `2.08 us`, `hit_100` `2.58 us`, `iter` `17.44 us`, `compose` `1.02 ms` | Nested `BTreeMap`/`HashMap` (`1.52 ms` / `34.76 us` / `309.91 us` / `916.3 us`; `3.36 us` / `5.18 us` / `34.70 us` / `1.67 ms`) | Ordered **`1.67x`** build, **`3.19x`** iter, **`3.33x`** sum; hash **`1.62x`–`2.01x`** lookup, **`1.99x`** iter, **`1.63x`** compose. Trade-offs: ordered `hit_50` (`5.03 us` vs `3.15 us`) and hash `build` (`2.59 ms` vs `1.23 ms`, sorted fiber normalization) are slower than nested `std` maps. |
+| `map_algebra` (`frost-stored`, `48`) | `n4096` `FrozenOrderedMap` `union_with` `11.51 us`, `align_with` `7.92 us`, `inner_join` `5.44 us`, `left_join` `8.90 us`, `full_join` `13.06 us`; lazy `MapView` `view_inner_join` `31.78 us`, `view_full_join` `64.30 us` | `BTreeMap` `181.79 us` / `405.83 us` / `86.92 us` / `97.91 us` / `493.89 us`; `std` view `68.56 us` / `157.60 us` | **`11.0x`–`51.2x`** faster materialized ordered map algebra and **`2.16x`–`2.45x`** faster lazy `MapView` joins. Trade-off: `FrozenHashMap` materialized algebra (`union_with` `173.78 us` vs `63.14 us`, `align_with` `179.33 us` vs `151.40 us`, `full_join` `204.79 us` vs `186.77 us`) pays frozen rebuild overhead relative to mutating `HashMap` in place. |
+| `computed_sets` (`frost-stored`, `44`) | `n4096` `DeltaOverlay::apply_batch` `449.7 ns`; `KnownSetView` `disjoint_inter_count` & `subset_diff_count` `0.7 ns`; `REWRITE-*` `plan.rewrite_chain_contains` `2.50 us` | `frozen_clone` `apply_batch` `25.13 us` (`BTreeSet` `6.11 us`); `SetView` `31.32 us` / `15.90 us`; unopt `20.98 us` (`BTreeSet` `7.31 us`) | **`55.9x`** faster delta batching vs frozen clone (**`13.6x`** vs `BTreeSet`), **`0.7 ns`** O(1) fact short-circuits, **`8.40x`** faster rewritten plans vs unoptimized (**`2.93x`** vs `BTreeSet`). Trade-offs: uncompacted `DeltaOverlay` lookup (`3.68 us`, stacked `4.75 us`) and merge-join iteration (`12.77 us`) trail flat `FrozenOrderedSet` (`2.37 us`, `312.7 ns`) until compacted. |
+| `persistent_int_set` (`frost-integer`, `59`) | `c1024` `clone` `4.1 ns`, `point_insert` `401.1 ns`, `point_remove` `389.2 ns`, `history_v32` `15.04 us`; `c256` `union_disjoint` `162.5 ns` | `FrozenIntSet` chunked `4.6 ns` / `4.90 us` / `4.86 us` / `162.20 us` / `2.41 us`; `BTreeSet` `54.49 us` / `54.33 us` / `54.61 us` / `1.86 ms` / `69.91 us` | O(1) root clone, **`12.2x`–`12.5x`** faster copy-on-write point updates and **`10.8x`** faster 32-version history vs `FrozenIntSet` (**`124x`–`140x`** vs `BTreeSet`), and **`14.8x`** faster disjoint union (`430x` vs `BTreeSet`). Trade-offs: at `c256`, `lookup.hit_50` (`15.38 us` vs `10.94 us` `FrozenIntSet`), `intersection_overlap` (`6.24 us` vs `3.78 us`), and initial `build` (`14.08 us` vs `8.00 us` `BTreeSet`) pay persistent directory traversal cost. |
+| `integer_expr` (`frost-integer`, `78`) | `n65536` `skewed_and` `count_wide` `986.9 ns`, `window_take20` `518.7 ns`; `clustered_mixed` `range_window` `2.63 us`; `sparse_leapfrog` `count_wide` `245.65 us`, `window_take20` `1.01 us` | Eager `FrozenIntSet` `737.29 us` / `718.96 us` / `184.59 us` / `1.13 ms` / `1.22 ms` (`BTreeSet` `857.82 us` / `677.8 ns` / `174.75 us` / `1.19 ms` / `1.52 us`) | **`747x`** faster skewed intersection count, **`1,386x`** faster skewed top-20 window, **`70.2x`** faster clustered range window, and **`1,208x`** faster sparse leapfrog top-20 vs eager materialization. Trade-off: full dense materialization (`dense_three_way` `materialize` `164.50 us` vs `1.56 us` eager wordwise bitmap ops) and full `clustered_mixed` `count_wide` (`99.12 us` vs `27.85 us` eager) remain faster eagerly. |
+| `w2_backends` (`frost-adapters`, `66`) | `n4096` (256-query batch) `HashMap` `hit_50`: `foldhash` `397.6 ns`, `rapidhash` `459.2 ns`, `hashbrown`+`foldhash` `400.8 ns`; `build` `16.59 us` / `17.10 us`; `RpdsOrdMap` `hit_50` `3.34 us`, `snapshot_insert` `417.8 ns`; `RpdsHashMap`+`rapidhash` `hit_50` `1.50 us` | `std` `RandomState` `hit_50` `1,645.5 ns`, `build` `36.22 us`; `ImblOrdMap` `hit_50` `9.31 us` (`snapshot_insert` `236.3 ns`); `BTreeMap` `snapshot_insert` `7.11 us`; `ImblMap` `hit_50` `2.23 us` (`snapshot_insert` `262.2 ns`) | Opt-in hashers deliver **`3.58x`–`4.14x`** faster `HashMap` lookups (`3.71x`–`4.30x` on `HashSet`) and **`2.12x`–`2.18x`** faster builds. MIT `rpds-1` beats `imbl-7` on lookups (**`2.79x`** ordered, **`1.48x`** hashed) and beats `BTreeMap` `snapshot_insert` (**`17.0x`**). Trade-off: `imbl-7` (MPL-2.0) remains faster on persistent `snapshot_insert` (`236.3 ns` / `262.2 ns` vs `417.8 ns` / `313.4 ns`). |
+
 ## 9. Reproduction and Measurement Limits
 
 ```sh
-make bench-list                                      # Verify 21/21 workspace targets & list 5,815 cases
+make bench-list                                      # Verify 28/28 workspace targets & list 6,252 cases
 make bench BENCH_PKG=frost-stored BENCH=hashed_collections                  # Run full normal hash/ordered map suite
 make bench BENCH_PKG=frost-stored BENCH=bags_multimaps_bimaps               # Run full bag/multimap/bimap suite
 make bench BENCH_PKG=frost-stored BENCH=hashed_collections BENCH_TAGS='family=ordered_map;role=frost'

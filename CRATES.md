@@ -24,6 +24,7 @@ or test metadata, this file wins; fix the other document in the same change.
 | This standard, the verification catalog, workload factories, coverage and mutation policy, fuzz harness, and issue/PR templates | **Implemented** by standards tasks `frost-wou.1`–`.5` | Beads epic `frost-wou` |
 | Automated dependency-isolation guard | **Implemented** by `make dep-isolation` | `frost-wou.10` |
 | Full API obligation curation, contract harness, Wave W1 coverage baseline (`97.669%`/`97.370%`/`98.333%` on `aarch64-apple-darwin`), branch/profile/mutation harnesses, normal & Criterion benchmarks, and backend license/ban/source plus advisory gates | **Implemented in Wave W1** (`1,298/1,298` curated catalog cases, `0` scaffolds; `137` API obligations across all 13 packages / `131` public-library obligations with `0` uncovered; offline `make deny` checking `licenses bans sources`, explicit `make deny-advisories` for RustSec advisories, `make coverage-profiles`, `make bench`, `make bench-criterion`). RustSec `make deny-advisories` (requires network or pre-provisioned DB with `DENY_OFFLINE=1`), nightly branch, Linux CI coverage, live mutation shards, `W1-EXT` backend-comparison harness, and live `samply` captures remain pending CI dispatch or follow-up. | `frost-wou.6`–`.9`, `frost-wou.11`–`.13`, `frost-d1s`, `frost-q5l`, [ADR-0033](docs/design/adr/0033-high-performance-external-crate-backends.md), [ADR-0034](docs/design/adr/0034-additive-features-and-adaptive-policy-builders.md) |
+| Wave W2 algebra views, bag-multimaps, computed sets, persistent integer sets, fused integer expressions, `M2` `align_with` rename, and `ADR-0033` stored backends (`rapidhash-4`, `foldhash-0_2`, `rpds-1`) | **Implemented in Wave W2 (`frost-6am`):** `frost::{policy, algebra, set, seq, map, computed, persistent}`, `frost::integer::IntSetExpr`, `FrozenOrderedBagMultimap`/`FrozenHashBagMultimap`, `FrozenIntervalMap::align_with` (`M2` rename from `merge_with`), and opt-in `rapidhash-4`, `foldhash-0_2`, `rpds-1` (`hashbrown 0.17.2`) adapters with `deny.toml` feature bans. Catalog reaches `1,426/1,426` curated cases (`0` scaffolds, `67` contracts); `155` API obligations (`149` public-library obligations, `0` uncovered); `29` benchmark targets / `6,253` cases (`437` Wave W2 curated cases across `7` new targets). | `frost-6am.1`–`.7`, [ADR-0022](docs/design/adr/0022-borrowed-views-and-frost-6am-workspace-placement.md), [ADR-0023](docs/design/adr/0023-integer-expression-arena-and-private-leaf-protocol.md), [ADR-0024](docs/design/adr/0024-persistent-int-set-admission.md), [ADR-0025](docs/design/adr/0025-bag-fiber-multimaps-and-weighted-closure.md), [ADR-0026](docs/design/adr/0026-computed-set-substrate-and-non-authz-boundary.md), [ADR-0027](docs/design/adr/0027-stored-map-algebra-and-interval-align-with-rename.md), [ADR-0033](docs/design/adr/0033-high-performance-external-crate-backends.md) |
 | Initial five-package split (`frost-collections-core`, `-integer`, `-concurrent`, `-test-support` behind `frost-collections`) and adaptive package decision (`frost-adp`) | **Superseded by `Layout F1a`** (originally implemented 2026-11-14 under `frost-wlt.8`–`.14`; replaced by uniform `frost-*` packages in Phase `E1`). **`frost-adp` closed as `KEEP`**: adaptive engines remain in `frost-stored` (`12 + 1` packages unchanged). | Historical record: [crate split plan](docs/design/crate-split-plan.md); current ADRs: [decisions](docs/design/decisions.md), [ADR-0021](docs/design/adr/0021-retain-adaptive-engines-in-frost-stored.md) |
 
 `frost-wlt` used these rules and closed on 2026-11-14
@@ -321,16 +322,17 @@ or is compiled out in each profile; it never fails because a feature is absent.
 
   `make profiles` and `make features` run once per library package, each in its
   own Cargo invocation, so one package's features never reach another's build.
-  `make feature-isolation` audits resolved normal dependencies across 35
-  profiles (22 facade checks and 13 internal package checks). The facade matrix
-  covers core, `domain`, `alloc`, default, `int-set`, `succinct`, `interval`,
-  `lpm`, `int-set,interval`, `int-set,lpm`, `lpm,ipnet-2`, `lpm,cidr-0_3`,
-  `prefix`, `mphf`, `filter`, temporal and selected adapter features, and all
-  features. Internal library checks cover normal graphs separately, plus the
-  `frost-test-support` empty `[dependencies]` and dev-only inbound-edge checks
-  (`CR-BOUND-1`). The gate rejects unrequested `std` or `alloc`, unrequested
-  adapters or engines, and forbidden crates (including `criterion` and
-  `frost-criterion-pilot`).
+  `make feature-isolation` audits resolved normal dependencies across 39
+  profiles (26 facade checks and 13 internal package checks). The facade matrix
+  covers core, `domain`, `alloc`, default, `int-set`, `persistent-int-set`,
+  `succinct`, `interval`, `lpm`, `int-set,interval`, `int-set,lpm`,
+  `lpm,ipnet-2`, `lpm,cidr-0_3`, `prefix`, `mphf`, `filter`, temporal and
+  selected adapter features (including `rapidhash-4`, `foldhash-0_2`, and
+  `rpds-1`), and all features. Internal library checks cover normal graphs
+  separately, plus the `frost-test-support` empty `[dependencies]` and dev-only
+  inbound-edge checks (`CR-BOUND-1`). The gate rejects unrequested `std` or
+  `alloc`, unrequested adapters or engines, and forbidden crates (including
+  `criterion` and `frost-criterion-pilot`).
 
 ## 5. Public API coverage
 
@@ -364,13 +366,13 @@ gives the detailed test requirements for each.
 - **CR-API-3.** Each obligation has one status: `covered` (with case IDs),
   `partial` (what is missing), `uncovered`, `waived`, or `not-applicable` (with
   the reason). Reports give counts per status; they never fold `waived` or
-  `not-applicable` into `covered`. Under Wave W1 (`frost-wou.6`), the complete
-  13-package obligation inventory lives under
+  `not-applicable` into `covered`. The complete 13-package obligation inventory
+  lives under
   [verification/crate-standards-validation/api-obligations/index.json](verification/crate-standards-validation/api-obligations/index.json):
-  `135` obligations across all 13 packages (`128` `covered`, `6` `partial`,
+  `155` obligations across all 13 packages (`148` `covered`, `6` `partial`,
   `0` `uncovered`, `0` `waived`, `1` `not-applicable` on dev-only
-  `frost-test-support`; across the 12 public library packages alone: `129`
-  obligations, `123` `covered`, `6` `partial`, `0` `uncovered`).
+  `frost-test-support`; across the 12 public library packages alone: `149`
+  obligations, `143` `covered`, `6` `partial`, `0` `uncovered`).
 - **CR-API-4.** Exhaustive finite domains and differential oracles are
   preferred. Timing assertions and sleeps are not used in correctness tests.
 
@@ -514,22 +516,24 @@ Each package that owns benchmark targets keeps its own
 `<package>/verification/metadata/bench-inventory.json`, and root
 [verification/metadata/bench-inventory.json](verification/metadata/bench-inventory.json)
 records the isolated `frost-criterion-pilot` target:
-([stored](crates/frost-stored/verification/metadata/bench-inventory.json):
-4 targets, 425 cases;
+([adapters](crates/frost-adapters/verification/metadata/bench-inventory.json):
+1 target, 66 cases;
+[stored](crates/frost-stored/verification/metadata/bench-inventory.json):
+8 targets, 817 cases;
 [facade](crates/frost-collections/verification/metadata/bench-inventory.json):
 2 targets, 152 cases;
 [integer](crates/frost-integer/verification/metadata/bench-inventory.json):
-8 targets, 3,109 cases;
+10 targets, 3,326 cases;
 [interval](crates/frost-interval/verification/metadata/bench-inventory.json):
-3 targets, 1,266 cases;
+3 targets, 1,316 cases;
 [concurrent](crates/frost-concurrent/verification/metadata/bench-inventory.json):
 1 target, 16 cases;
 [trie](crates/frost-trie/verification/metadata/bench-inventory.json):
 1 target, 66 cases;
 [mphf](crates/frost-mphf/verification/metadata/bench-inventory.json):
-1 target, 205 cases;
+1 target, 241 cases;
 [filter](crates/frost-filter/verification/metadata/bench-inventory.json):
-1 target, 196 cases;
+1 target, 252 cases;
 [root](verification/metadata/bench-inventory.json):
 1 target, 1 case). Each file maps
 its owner's benchmark targets to every exact case name that
@@ -568,16 +572,18 @@ specification and seed, so a name replays its input.
   [`scripts/check-compile-fail.sh`](scripts/check-compile-fail.sh)
   ([ADR-0018](docs/design/adr/0018-build-and-test-workflow-and-compile-fail-inventory.md)).
 - **CR-META-5.** Structural registration and semantic coverage are separate.
-  The Wave W1 catalog reports 1,224 discovered test functions, 22 benchmark
-  targets, and 1,298 catalog cases (1,298 curated, 0 scaffolded) across 22
-  isolated harnesses. It tracks 53 contracts, with 0 contracts without a
+  The Wave W2 catalog reports 1,345 discovered test functions, 29 benchmark
+  targets, and 1,426 catalog cases (1,426 curated, 0 scaffolded) across 22
+  isolated harnesses. It tracks 67 contracts, with 0 contracts without a
   curated case. Public API obligations are inventoried across all 13 packages
-  (`137` obligations total: `130` `covered`, `6` `partial`, `0` `uncovered`, `0`
-  `waived`, `1` `not-applicable` on dev-only `frost-test-support`; `131` across
-  the 12 public-library packages: `125` `covered`, `6` `partial`, `0`
+  (`155` obligations total: `148` `covered`, `6` `partial`, `0` `uncovered`,
+  `0` `waived`, `1` `not-applicable` on dev-only `frost-test-support`; `149`
+  across the 12 public-library packages: `143` `covered`, `6` `partial`, `0`
   `uncovered`; see
   [api-obligations/index.json](verification/crate-standards-validation/api-obligations/index.json)).
-  Historical baselines: Phase E6 had 1,048 discovered test functions, 19
+  Historical baselines: Wave W1 had 1,224 discovered test functions, 22
+  benchmark targets, 1,298 curated cases (0 scaffolds), and 53 contracts;
+  Phase E6 had 1,048 discovered test functions, 19
   benchmark targets, 1,119 cases (442 curated, 677 scaffolded), and 29
   contracts across 21 isolated harnesses; Phase E5 had 951 declarations, 18
   benchmark targets, 998 cases (379 curated, 619 scaffolded), and 26 contracts;
@@ -589,20 +595,20 @@ specification and seed, so a name replays its input.
 
   | Owner | Cases | Curated | Scaffolded | Contracts |
   | --- | ---: | ---: | ---: | ---: |
-  | `frost-adapters` | 72 | 72 | 0 | 3 |
+  | `frost-adapters` | 86 | 86 | 0 | 4 |
   | `frost-buf` | 19 | 19 | 0 | 0 |
-  | `frost-collections` | 118 | 118 | 0 | 3 |
+  | `frost-collections` | 126 | 126 | 0 | 3 |
   | `frost-concurrent` | 44 | 44 | 0 | 2 |
-  | `frost-core` | 143 | 143 | 0 | 7 |
+  | `frost-core` | 156 | 156 | 0 | 12 |
   | `frost-domain` | 48 | 48 | 0 | 4 |
-  | `frost-filter` | 63 | 63 | 0 | 1 |
-  | `frost-integer` | 238 | 238 | 0 | 4 |
-  | `frost-interval` | 141 | 141 | 0 | 5 |
-  | `frost-mphf` | 28 | 28 | 0 | 2 |
-  | `frost-stored` | 297 | 297 | 0 | 14 |
-  | `frost-test-support` | 29 | 29 | 0 | 3 |
+  | `frost-filter` | 68 | 68 | 0 | 1 |
+  | `frost-integer` | 269 | 269 | 0 | 6 |
+  | `frost-interval` | 149 | 149 | 0 | 5 |
+  | `frost-mphf` | 32 | 32 | 0 | 2 |
+  | `frost-stored` | 338 | 338 | 0 | 20 |
+  | `frost-test-support` | 30 | 30 | 0 | 3 |
   | `frost-trie` | 33 | 33 | 0 | 3 |
-  | Root tooling | 25 | 25 | 0 | 2 |
+  | Root tooling | 28 | 28 | 0 | 2 |
 
   The Wave W1 harness roster spans 22 isolated Cargo harnesses (21 registered
   through E6 plus `frost-criterion-pilot` added in Wave W1): the catalog tool
@@ -616,21 +622,22 @@ specification and seed, so a name replays its input.
   `frost-trie-fuzz`, `frost-mphf-fuzz`, `frost-filter-fuzz`), and four facade
   consumers (`frost-domain-downstream`, `frost-exotic-downstream`,
   `frost-int-downstream`, `frost-profile-downstream`). The Verus specifications
-  are outside this Cargo harness count. Twenty-two benchmark targets register
-  5,436 names across nine inventories (`frost-stored` 4/425, `frost-collections`
-  2/152, `frost-integer` 8/3,109, `frost-interval` 3/1,266, `frost-concurrent`
-  1/16, `frost-trie` 1/66, `frost-mphf` 1/205, `frost-filter` 1/196, and root
-  `verification/metadata/bench-inventory.json` 1/1 for `frost-criterion-pilot`),
-  of which 645 entries are `curated` (`411` Wave W1 additions — including `33`
-  in `exotic_mphf` split across `25` `static_func` and `8` build rows — plus
-  `234` pre-existing curated `exotic_lpm` entries) and 4,791 legacy entries
-  remain `unreviewed`. Normal hash-family fixtures use fixed-seed keys paired
-  with a cloned per-pair `RandomState::new()` (`fixed` input seed, random
-  per-pair hash state). Historical benchmark baselines: Phase E6 had 19
-  targets / 5,025 names across eight inventories; Phase E5 had 18 targets /
-  4,885 names across seven inventories; Phase E4 had 14 targets / 4,338 names
-  across five inventories; Phase E3 had 9 targets / 3,030 names across five
-  inventories; Phase E2 had 7 targets / 922 names across four inventories.
+  are outside this Cargo harness count. Twenty-nine benchmark targets register
+  6,253 names across ten inventories (`frost-adapters` 1/66, `frost-stored`
+  8/817, `frost-collections` 2/152, `frost-integer` 10/3,326, `frost-interval`
+  3/1,316, `frost-concurrent` 1/16, `frost-trie` 1/66, `frost-mphf` 1/241,
+  `frost-filter` 1/252, and root `verification/metadata/bench-inventory.json`
+  1/1 for `frost-criterion-pilot`), of which 1,082 entries are `curated` (437
+  Wave W2 additions across 7 new targets plus 645 Wave W1/E6 curated entries)
+  and 5,171 legacy entries remain `unreviewed`. Normal hash-family fixtures use
+  fixed-seed keys paired with a cloned per-pair `RandomState::new()` (`fixed`
+  input seed, random per-pair hash state). Historical benchmark baselines:
+  perf-wave had 22 targets / 5,816 names across nine inventories; Wave W1 had
+  22 targets / 5,436 names; Phase E6 had 19 targets / 5,025 names across eight
+  inventories; Phase E5 had 18 targets / 4,885 names across seven inventories;
+  Phase E4 had 14 targets / 4,338 names across five inventories; Phase E3 had 9
+  targets / 3,030 names across five inventories; Phase E2 had 7 targets / 922
+  names across four inventories.
   Measured results appear in [docs/benchmarks.md](docs/benchmarks.md).
 - **CR-META-6.** Benchmark records keep raw samples and slower observations,
   and identify the compiler, profile, target CPU, and source revision. Listing

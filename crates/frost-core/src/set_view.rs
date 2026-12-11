@@ -1,6 +1,6 @@
 //! Borrowed set views ([`SetView`]), finite-set opt-in ([`SetSource`]),
 //! sound cardinality bounds ([`CountBounds`]), and (`alloc`) runtime-built
-//! arena set expressions ([`PreparedSetExpr`]).
+//! arena set expressions (`PreparedSetExpr`).
 //!
 //! # Architecture
 //! - **Core-only typed views (`no_std`, zero `alloc`):** [`view`], [`SetView`],
@@ -17,12 +17,12 @@
 //!   `bounds`, `is_subset`, `is_superset`, `is_disjoint`) enforces only the
 //!   capabilities required for that terminal plus a common element type across
 //!   binary nodes.
-//! - **Runtime arena expressions (`alloc`):** [`PreparedSetExpr`] and
-//!   [`PreparedSetExprBuilder`] evaluate dynamically composed set expressions
+//! - **Runtime arena expressions (`alloc`):** `PreparedSetExpr` and
+//!   `PreparedSetExprBuilder` evaluate dynamically composed set expressions
 //!   over a fixed query domain `Q: ?Sized` iteratively (without recursion),
 //!   reusing per-iterator scratch buffers and enforcing explicit node/leaf caps.
 //! - **Snapshot boundary:** Expression types ([`SetView`] and
-//!   [`PreparedSetExpr`]) never implement [`SnapshotValue`](crate::SnapshotValue)
+//!   `PreparedSetExpr`) never implement [`SnapshotValue`](crate::SnapshotValue)
 //!   or [`SetSource`].
 
 use core::fmt;

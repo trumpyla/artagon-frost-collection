@@ -1,5 +1,5 @@
 //! Stored map algebra and [`MapSource`] bindings for [`FrozenOrderedMap`] and
-//! (`std`) [`FrozenHashMap`] (`ADR-0022`, `ADR-0027`, `docs/design/algebra/maps.md`).
+//! (`std`) `FrozenHashMap` (`ADR-0022`, `ADR-0027`, `docs/design/algebra/maps.md`).
 //!
 //! # Semantic contracts
 //! - **Representative retention (`[MAP-REP]`):** On overlapping keys, every

@@ -362,6 +362,14 @@
             "reason": "profile trait impl declarations with zero executable items"
           },
           {
+            "path": "crates/frost-integer/src/layout.rs",
+            "reason": "compile-time 16-bit chunk layout constants and const assertions with zero executable items"
+          },
+          {
+            "path": "crates/frost-integer/src/shared.rs",
+            "reason": "target-selected Rc/Arc type alias re-export with zero executable items"
+          },
+          {
             "path": "crates/frost-integer/src/succinct/mod.rs",
             "reason": "module re-export file with zero executable items"
           },
@@ -395,6 +403,10 @@
           },
           {
             "path": "crates/frost-stored/src/adaptive/seq/mod.rs",
+            "reason": "module re-export file with zero executable items"
+          },
+          {
+            "path": "crates/frost-stored/src/computed/mod.rs",
             "reason": "module re-export file with zero executable items"
           },
           {

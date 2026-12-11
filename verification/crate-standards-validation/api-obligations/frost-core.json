@@ -9,12 +9,12 @@
   "baseline_pin": "1a17dfc47de35f30a5050e8c41c6b0251c42bf8c",
   "baseline_instrumented_lines": 2510,
   "catalog_summary": {
-    "total_cases": 146,
-    "curated": 146,
+    "total_cases": 156,
+    "curated": 156,
     "unreviewed": 0
   },
   "status_counts": {
-    "covered": 19,
+    "covered": 21,
     "partial": 0,
     "uncovered": 0,
     "waived": 0,
@@ -1139,6 +1139,158 @@
           "features": [],
           "cfg": "none",
           "run_receipt": "verified via cargo test --locked -p frost-core (--no-default-features and --all-features) and clippy -D warnings"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-CORE-020",
+      "item_path": "frost_core::set_view::{SetView, SetSource, view, CountBounds, CountOverflow, Leaf, Union, Intersection, Difference, SymmetricDifference, PreparedSetExpr, PreparedSetExprBuilder, PreparedExprLimits, PreparedExprError, NodeId, PrepareNode}",
+      "implementation_path": "crates/frost-core/src/set_view.rs",
+      "promise": "Core-only zero-alloc SetView combinators and alloc iterative PreparedSetExpr preserve SET-BOOLEAN, SET-REP left-representative retention, sound u128 CountBounds, fused iteration, non-static borrows, and arena node/leaf caps.",
+      "category": "set-views",
+      "contract_id": "C-CORE-SET-VIEWS",
+      "contract_source": "crates/frost-core/src/set_view.rs; openspec/changes/set-algebra-views/specs/borrowed-set-views/spec.md",
+      "profile": "core-only / alloc / all-features",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-LIB-150",
+          "package": "frost-core",
+          "target": "src/lib.rs",
+          "selector": "test:set_view::tests::core_only_set_view_operations_and_membership_only_right",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-core/src/set_view.rs",
+          "oracle_and_bound": "Exact membership, traversal, try_count, CountBounds, subset/superset/disjoint, and Debug parity on core-only slice sets and membership-only right filters",
+          "features": [],
+          "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
+          "run_receipt": "verified via cargo test -p frost-core (--no-default-features and --all-features)"
+        },
+        {
+          "case_id": "T-LIB-151",
+          "package": "frost-core",
+          "target": "src/lib.rs",
+          "selector": "test:set_view::tests::count_bounds_wide_arithmetic_overflow_and_display",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-core/src/set_view.rs",
+          "oracle_and_bound": "Exact u128 interval-bound equations from set-algebra.md section 10, u128::MAX overflow handling, non-truncating usize size_hint projection, and CountOverflow Display text",
+          "features": [],
+          "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
+          "run_receipt": "verified via cargo test -p frost-core (--no-default-features and --all-features)"
+        },
+        {
+          "case_id": "T-LIB-152",
+          "package": "frost-core",
+          "target": "src/lib.rs",
+          "selector": "test:set_view::tests::non_fused_leaf_and_partial_size_hints_stay_fused_and_sound",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-core/src/set_view.rs",
+          "oracle_and_bound": "Non-fused decoy leaf iterator stops permanently at first None with (0, Some(0)) size_hint, and all four binary iterators keep sound remaining bounds across partial consumption",
+          "features": [],
+          "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
+          "run_receipt": "verified via cargo test -p frost-core (--no-default-features and --all-features)"
+        },
+        {
+          "case_id": "T-LIB-153",
+          "package": "frost-core",
+          "target": "src/lib.rs",
+          "selector": "test:set_view::tests::prepared_set_expr_core_alloc_deep_limits_and_nonstatic_borrows",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-core/src/set_view.rs",
+          "oracle_and_bound": "Exact BTreeSet parity for SetView::try_prepare, borrowed &str queries, non-static local borrows, 48-deep iterative chains, n-ary folds, and strict PreparedExprError cap enforcement",
+          "features": [],
+          "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test); cfg (feature = \"alloc\")",
+          "run_receipt": "verified via cargo test -p frost-core (--no-default-features and --all-features)"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-CORE-021",
+      "item_path": "frost_core::map_view::{Aligned, MapSource, map_view, MapView, MapEntries, InnerJoin, LeftJoin, FullJoin, KeyIntersection, KeyDifference, AlignWith, TryAlignWith}",
+      "implementation_path": "crates/frost-core/src/map_view.rs",
+      "promise": "Core-only zero-alloc MapView, Aligned<L, R>, and fused lazy join/restriction iterators preserve independent lifetimes, probe-only right-side ValueRef minimalism, MAP-REP left-key retention, and fusion.",
+      "category": "map-views",
+      "contract_id": "C-CORE-MAP-VIEWS",
+      "contract_source": "crates/frost-core/src/map_view.rs; openspec/changes/stored-map-algebra/specs/borrowed-map-views/spec.md",
+      "profile": "core-only / alloc / std",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-LIB-162",
+          "package": "frost-core",
+          "target": "src/lib.rs",
+          "selector": "test:map_view::tests::aligned_helpers_cover_all_variants",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-core/src/map_view.rs",
+          "oracle_and_bound": "Exhaustive variant checks across Aligned::{Left, Right, Both} and Option pair round-trip",
+          "features": [],
+          "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
+          "run_receipt": "verified via cargo test -p frost-core (--no-default-features and --all-features)"
+        },
+        {
+          "case_id": "T-LIB-163",
+          "package": "frost-core",
+          "target": "src/lib.rs",
+          "selector": "test:map_view::tests::btree_map_and_frozen_implement_map_source",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-core/src/map_view.rs",
+          "oracle_and_bound": "Expected inner_join and full_join outputs over BTreeMap and Frozen<BTreeMap>",
+          "features": [],
+          "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test); cfg (feature = \"alloc\")",
+          "run_receipt": "verified via cargo test -p frost-core (--no-default-features and --all-features)"
+        },
+        {
+          "case_id": "T-LIB-164",
+          "package": "frost-core",
+          "target": "src/lib.rs",
+          "selector": "test:map_view::tests::core_map_view_full_join_align_and_representative_retention",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-core/src/map_view.rs",
+          "oracle_and_bound": "Tagged RepKey provenance, non-Clone payloads, callback invocation counter, and TryAlignWith short-circuit fusion",
+          "features": [],
+          "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
+          "run_receipt": "verified via cargo test -p frost-core (--no-default-features and --all-features)"
+        },
+        {
+          "case_id": "T-LIB-165",
+          "package": "frost-core",
+          "target": "src/lib.rs",
+          "selector": "test:map_view::tests::core_map_view_probe_only_and_independent_lifetimes",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-core/src/map_view.rs",
+          "oracle_and_bound": "Exact join and restriction outputs over a probe-only ValueRef map in a shorter lexical scope without Entries or Clone",
+          "features": [],
+          "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
+          "run_receipt": "verified via cargo test -p frost-core (--no-default-features and --all-features)"
+        },
+        {
+          "case_id": "T-LIB-166",
+          "package": "frost-core",
+          "target": "src/lib.rs",
+          "selector": "test:map_view::tests::hash_map_and_frozen_implement_map_source",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-core/src/map_view.rs",
+          "oracle_and_bound": "Expected inner_join and full_join cardinalities over HashMap and Frozen<HashMap>",
+          "features": [],
+          "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test); cfg (feature = \"std\")",
+          "run_receipt": "verified via cargo test -p frost-core (--no-default-features and --all-features)"
+        },
+        {
+          "case_id": "T-LIB-167",
+          "package": "frost-core",
+          "target": "src/lib.rs",
+          "selector": "test:map_view::tests::non_fused_entries_source_stops_permanently_at_first_none",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-core/src/map_view.rs",
+          "oracle_and_bound": "Non-fused Entries decoy suppression and (0, Some(0)) size_hint after first None",
+          "features": [],
+          "cfg": "cfg_attr (docsrs , feature (doc_cfg)); cfg (test)",
+          "run_receipt": "verified via cargo test -p frost-core (--no-default-features and --all-features)"
         }
       ],
       "gap": null,

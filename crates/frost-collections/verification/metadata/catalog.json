@@ -3425,6 +3425,169 @@
       "cost": "fast"
     },
     {
+      "id": "T-CONTRACTS_FACADE-014",
+      "file": "tests/contracts_facade.rs",
+      "selector": "test:facade_w2_core_policy_algebra_set_map_views",
+      "status": "curated",
+      "kind": "contract",
+      "tags": [
+        "set-algebra",
+        "map-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "crates/frost-collections/src/lib.rs",
+      "contracts": [
+        "C-FACADE-API-SURFACE",
+        "C-CORE-POLICY-VOCABULARY",
+        "C-CORE-ALGEBRA-TRAITS",
+        "C-CORE-SET-VIEWS",
+        "C-CORE-MAP-VIEWS"
+      ],
+      "oracle": "Core-only frost::{policy, algebra, set, map} exports compile without alloc and match exact counts and aligned joins",
+      "scenario": "Exercise frost::policy, frost::algebra, frost::set::view, and frost::map::map_view through the no-alloc facade",
+      "seed": "none",
+      "target": "tests/contracts_facade.rs",
+      "cfg": "none",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_FACADE-015",
+      "file": "tests/contracts_facade.rs",
+      "selector": "test:facade_w2_alloc_views_computed_and_bag_multimap",
+      "status": "curated",
+      "kind": "contract",
+      "tags": [
+        "ordered",
+        "vec",
+        "set-algebra",
+        "list-algebra",
+        "map-algebra",
+        "multimap-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "crates/frost-collections/src/lib.rs",
+      "contracts": [
+        "C-FACADE-API-SURFACE",
+        "C-STORED-SET-VIEWS",
+        "C-STORED-SEQ-VIEW",
+        "C-STORED-BAG-MULTIMAP-CLOSURE",
+        "C-STORED-COMPUTED-SETS",
+        "C-STORED-MAP-ALGEBRA"
+      ],
+      "oracle": "Facade frost::{set, seq, map, computed, family} exports match expected set/sequence/bag-multimap/computed/map outputs",
+      "scenario": "Exercise PreparedSetExpr, SeqView, FrozenOrderedBagMultimap, KnownSetView, DeltaOverlay, ComputedPlanBuilder, and map algebra through frost",
+      "seed": "none",
+      "target": "tests/contracts_facade.rs",
+      "cfg": "cfg (feature = \"alloc\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_FACADE-016",
+      "file": "tests/contracts_facade.rs",
+      "selector": "test:facade_w2_persistent_int_set_exports",
+      "status": "curated",
+      "kind": "contract",
+      "tags": [
+        "integer",
+        "set-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "integer",
+      "provenance": "crates/frost-collections/src/lib.rs",
+      "contracts": [
+        "C-FACADE-API-SURFACE",
+        "C-PERSISTENT-INT-SET"
+      ],
+      "oracle": "Facade frost::persistent::PersistentIntSet preserves snapshot isolation across branching copy-on-write updates",
+      "scenario": "Construct and branch PersistentIntSet through frost::persistent with explicit limits",
+      "seed": "none",
+      "target": "tests/contracts_facade.rs",
+      "cfg": "cfg (feature = \"persistent-int-set\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_FACADE-017",
+      "file": "tests/contracts_facade.rs",
+      "selector": "test:facade_w2_int_set_expr_exports",
+      "status": "curated",
+      "kind": "contract",
+      "tags": [
+        "integer",
+        "set-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "integer",
+      "provenance": "crates/frost-collections/src/lib.rs",
+      "contracts": [
+        "C-FACADE-API-SURFACE",
+        "C-INT-EXPR"
+      ],
+      "oracle": "Facade frost::integer::IntSetExpr intersection count and elements match exact set intersection",
+      "scenario": "Evaluate borrowed IntSetExpr intersection over FrozenIntSet through frost::integer",
+      "seed": "none",
+      "target": "tests/contracts_facade.rs",
+      "cfg": "cfg (feature = \"int-set\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_FACADE-018",
+      "file": "tests/contracts_facade.rs",
+      "selector": "test:facade_w2_interval_align_with_exports",
+      "status": "curated",
+      "kind": "contract",
+      "tags": [
+        "interval",
+        "map-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "interval",
+      "provenance": "crates/frost-collections/src/lib.rs",
+      "contracts": [
+        "C-FACADE-API-SURFACE",
+        "C-INTERVAL-DISJOINT-ALGEBRA"
+      ],
+      "oracle": "Facade FrozenIntervalMap::align_with aligns disjoint and overlapping ranges via frost::map::Aligned",
+      "scenario": "Align overlapping FrozenIntervalMap instances through frost::interval and frost::map::Aligned",
+      "seed": "none",
+      "target": "tests/contracts_facade.rs",
+      "cfg": "cfg (feature = \"interval\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_FACADE-019",
+      "file": "tests/contracts_facade.rs",
+      "selector": "test:facade_w2_stored_backends_exports",
+      "status": "curated",
+      "kind": "contract",
+      "tags": [
+        "adapters",
+        "backends",
+        "hash",
+        "ordered",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "adapters",
+      "provenance": "crates/frost-collections/src/lib.rs",
+      "contracts": [
+        "C-FACADE-API-SURFACE",
+        "C-ADAPTERS-W2-BACKENDS"
+      ],
+      "oracle": "Facade frost::adapters::{RapidBuildHasher, FoldBuildHasher, Rpds*} and frost::backend::rpds freeze and answer lookups accurately",
+      "scenario": "Construct seeded rapidhash/foldhash hashers and frozen rpds map/set/vector adapters through frost::adapters and frost::backend::rpds",
+      "seed": "fixed",
+      "target": "tests/contracts_facade.rs",
+      "cfg": "cfg (all (feature = \"rapidhash-4\" , feature = \"foldhash-0_2\" , feature = \"rpds-1\"))",
+      "cost": "fast"
+    },
+    {
       "id": "T-ALLOCATION_ACCOUNTING-001",
       "file": "tests/allocation_accounting.rs",
       "selector": "target",

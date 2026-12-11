@@ -9,12 +9,12 @@
   "baseline_pin": "1a17dfc47de35f30a5050e8c41c6b0251c42bf8c",
   "baseline_instrumented_lines": 896,
   "catalog_summary": {
-    "total_cases": 72,
-    "curated": 72,
+    "total_cases": 86,
+    "curated": 86,
     "unreviewed": 0
   },
   "status_counts": {
-    "covered": 14,
+    "covered": 16,
     "partial": 1,
     "uncovered": 0,
     "waived": 0,
@@ -1250,6 +1250,254 @@
         }
       ],
       "gap": "Symbolic Kani solver runs are reserved for maintainer `make kani` gate; host proof-helper execution is verified.",
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-ADP-016",
+      "item_path": "frost_adapters::hashers::{RapidBuildHasher, RapidHasher, RapidQualityBuildHasher, RapidQualityHasher, FoldBuildHasher, FoldHasher, FoldQualityBuildHasher, FoldQualityHasher}",
+      "implementation_path": "crates/frost-adapters/src/hashers.rs",
+      "promise": "Opt-in rapidhash-4 and foldhash-0_2 private wrappers preserve deterministic seeding, no_std zero-alloc operation (pointer-atomic targets for foldhash), std randomized constructors, and differential parity with std/hashbrown collections.",
+      "category": "adapters-w2-hashers",
+      "contract_id": "C-ADAPTERS-W2-BACKENDS",
+      "contract_source": "crates/frost-adapters/src/hashers.rs; docs/design/adr/0033-high-performance-external-crate-backends.md",
+      "profile": "rapidhash-4, foldhash-0_2, std, hashbrown-0_17",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-CONTRACTS_W2_BACKENDS-001",
+          "package": "frost-adapters",
+          "target": "tests/contracts_w2_backends.rs",
+          "selector": "test:foldhash_contracts::foldhash_builders_determinism_value_and_write_paths",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-adapters/tests/contracts_w2_backends.rs",
+          "oracle_and_bound": "Exact u64 layout, assert_frost_value! Eq/Hash/Debug laws, and deterministic repeatability across all primitive and slice Hasher writes",
+          "features": [
+            "std",
+            "hashbrown-0_17",
+            "rapidhash-4",
+            "foldhash-0_2",
+            "rpds-1"
+          ],
+          "cfg": "cfg (feature = \"foldhash-0_2\")",
+          "run_receipt": "verified via cargo test -p frost-adapters --test contracts_w2_backends (isolated features and --all-features)"
+        },
+        {
+          "case_id": "T-CONTRACTS_W2_BACKENDS-002",
+          "package": "frost-adapters",
+          "target": "tests/contracts_w2_backends.rs",
+          "selector": "test:foldhash_contracts::foldhash_frozen_hash_collections_differential_parity",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-adapters/tests/contracts_w2_backends.rs",
+          "oracle_and_bound": "assert_backend_differential_parity! against std::collections::{HashMap, HashSet, BTreeMap, BTreeSet} across BOUNDARY_SIZES and TaggedKey retention",
+          "features": [
+            "std",
+            "hashbrown-0_17",
+            "rapidhash-4",
+            "foldhash-0_2",
+            "rpds-1"
+          ],
+          "cfg": "cfg (feature = \"foldhash-0_2\")",
+          "run_receipt": "verified via cargo test -p frost-adapters --test contracts_w2_backends (isolated features and --all-features)"
+        },
+        {
+          "case_id": "T-CONTRACTS_W2_BACKENDS-003",
+          "package": "frost-adapters",
+          "target": "tests/contracts_w2_backends.rs",
+          "selector": "test:foldhash_contracts::foldhash_std_random_and_default_constructors",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-adapters/tests/contracts_w2_backends.rs",
+          "oracle_and_bound": "Consistent per-builder hashing and FrozenHashMap/Set Default construction under std",
+          "features": [
+            "std",
+            "hashbrown-0_17",
+            "rapidhash-4",
+            "foldhash-0_2",
+            "rpds-1"
+          ],
+          "cfg": "cfg (feature = \"foldhash-0_2\"); cfg (feature = \"std\")",
+          "run_receipt": "verified via cargo test -p frost-adapters --test contracts_w2_backends (isolated features and --all-features)"
+        },
+        {
+          "case_id": "T-CONTRACTS_W2_BACKENDS-005",
+          "package": "frost-adapters",
+          "target": "tests/contracts_w2_backends.rs",
+          "selector": "test:hashbrown_parity_contracts::hashbrown_differential_parity_with_foldhash",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-adapters/tests/contracts_w2_backends.rs",
+          "oracle_and_bound": "assert_backend_differential_parity! against std::collections::{HashMap, HashSet, BTreeMap, BTreeSet} across BOUNDARY_SIZES",
+          "features": [
+            "std",
+            "hashbrown-0_17",
+            "rapidhash-4",
+            "foldhash-0_2",
+            "rpds-1"
+          ],
+          "cfg": "cfg (feature = \"hashbrown-0_17\"); cfg (feature = \"foldhash-0_2\")",
+          "run_receipt": "verified via cargo test -p frost-adapters --test contracts_w2_backends (isolated features and --all-features)"
+        },
+        {
+          "case_id": "T-CONTRACTS_W2_BACKENDS-006",
+          "package": "frost-adapters",
+          "target": "tests/contracts_w2_backends.rs",
+          "selector": "test:hashbrown_parity_contracts::hashbrown_differential_parity_with_rapidhash",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-adapters/tests/contracts_w2_backends.rs",
+          "oracle_and_bound": "assert_backend_differential_parity! against std::collections::{HashMap, HashSet, BTreeMap, BTreeSet} across BOUNDARY_SIZES",
+          "features": [
+            "std",
+            "hashbrown-0_17",
+            "rapidhash-4",
+            "foldhash-0_2",
+            "rpds-1"
+          ],
+          "cfg": "cfg (feature = \"hashbrown-0_17\"); cfg (feature = \"rapidhash-4\")",
+          "run_receipt": "verified via cargo test -p frost-adapters --test contracts_w2_backends (isolated features and --all-features)"
+        },
+        {
+          "case_id": "T-CONTRACTS_W2_BACKENDS-007",
+          "package": "frost-adapters",
+          "target": "tests/contracts_w2_backends.rs",
+          "selector": "test:rapidhash_contracts::rapidhash_builders_determinism_value_and_write_paths",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-adapters/tests/contracts_w2_backends.rs",
+          "oracle_and_bound": "Exact u64 layout, assert_frost_value! Eq/Hash/Debug laws, and deterministic repeatability across all signed, unsigned, and slice Hasher writes",
+          "features": [
+            "std",
+            "hashbrown-0_17",
+            "rapidhash-4",
+            "foldhash-0_2",
+            "rpds-1"
+          ],
+          "cfg": "cfg (feature = \"rapidhash-4\")",
+          "run_receipt": "verified via cargo test -p frost-adapters --test contracts_w2_backends (isolated features and --all-features)"
+        },
+        {
+          "case_id": "T-CONTRACTS_W2_BACKENDS-008",
+          "package": "frost-adapters",
+          "target": "tests/contracts_w2_backends.rs",
+          "selector": "test:rapidhash_contracts::rapidhash_frozen_hash_collections_differential_parity",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-adapters/tests/contracts_w2_backends.rs",
+          "oracle_and_bound": "assert_backend_differential_parity! against std::collections::{HashMap, HashSet, BTreeMap, BTreeSet} across BOUNDARY_SIZES and TaggedKey retention",
+          "features": [
+            "std",
+            "hashbrown-0_17",
+            "rapidhash-4",
+            "foldhash-0_2",
+            "rpds-1"
+          ],
+          "cfg": "cfg (feature = \"rapidhash-4\")",
+          "run_receipt": "verified via cargo test -p frost-adapters --test contracts_w2_backends (isolated features and --all-features)"
+        },
+        {
+          "case_id": "T-CONTRACTS_W2_BACKENDS-009",
+          "package": "frost-adapters",
+          "target": "tests/contracts_w2_backends.rs",
+          "selector": "test:rapidhash_contracts::rapidhash_std_random_and_default_constructors",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-adapters/tests/contracts_w2_backends.rs",
+          "oracle_and_bound": "Consistent per-builder hashing and FrozenHashMap/Set Default construction under std",
+          "features": [
+            "std",
+            "hashbrown-0_17",
+            "rapidhash-4",
+            "foldhash-0_2",
+            "rpds-1"
+          ],
+          "cfg": "cfg (feature = \"rapidhash-4\"); cfg (feature = \"std\")",
+          "run_receipt": "verified via cargo test -p frost-adapters --test contracts_w2_backends (isolated features and --all-features)"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-ADP-017",
+      "item_path": "frost_adapters::{RpdsHashMap, RpdsOrdMap, RpdsHashSet, RpdsOrdSet, RpdsVector}",
+      "implementation_path": "crates/frost-adapters/src/rpds.rs",
+      "promise": "MIT rpds-1 transparent Sync adapters preserve first-key retention on MapInsert/SetInsert, snapshot isolation, FreezeWith<Retain> + SnapshotValue publication, non-Clone drop reclamation, and custom hasher composition.",
+      "category": "adapters-w2-rpds",
+      "contract_id": "C-ADAPTERS-W2-BACKENDS",
+      "contract_source": "crates/frost-adapters/src/rpds.rs; docs/design/adr/0033-high-performance-external-crate-backends.md",
+      "profile": "rpds-1, rpds-1+rapidhash-4+foldhash-0_2",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-CONTRACTS_W2_BACKENDS-010",
+          "package": "frost-adapters",
+          "target": "tests/contracts_w2_backends.rs",
+          "selector": "test:rpds_contracts::rpds_layout_snapshot_isolation_and_key_retention_contracts",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-adapters/tests/contracts_w2_backends.rs",
+          "oracle_and_bound": "Transparent size/align checks, Send+Sync+SnapshotValue bounds, clone-mutation isolation of Frozen snapshots, and assert_frost_rep! key retention",
+          "features": [
+            "std",
+            "hashbrown-0_17",
+            "rapidhash-4",
+            "foldhash-0_2",
+            "rpds-1"
+          ],
+          "cfg": "cfg (feature = \"rpds-1\")",
+          "run_receipt": "verified via cargo test -p frost-adapters --test contracts_w2_backends --features rpds-1 and --all-features"
+        },
+        {
+          "case_id": "T-CONTRACTS_W2_BACKENDS-011",
+          "package": "frost-adapters",
+          "target": "tests/contracts_w2_backends.rs",
+          "selector": "test:rpds_contracts::rpds_maps_and_sets_differential_parity",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-adapters/tests/contracts_w2_backends.rs",
+          "oracle_and_bound": "assert_backend_differential_parity! and assert_frost_read! against std::collections::{HashMap, HashSet, BTreeMap, BTreeSet} across BOUNDARY_SIZES",
+          "features": [
+            "std",
+            "hashbrown-0_17",
+            "rapidhash-4",
+            "foldhash-0_2",
+            "rpds-1"
+          ],
+          "cfg": "cfg (feature = \"rpds-1\")",
+          "run_receipt": "verified via cargo test -p frost-adapters --test contracts_w2_backends --features rpds-1 and --all-features"
+        },
+        {
+          "case_id": "T-CONTRACTS_W2_BACKENDS-012",
+          "package": "frost-adapters",
+          "target": "tests/contracts_w2_backends.rs",
+          "selector": "test:rpds_contracts::rpds_vector_and_non_clone_reclaim_contracts",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-adapters/tests/contracts_w2_backends.rs",
+          "oracle_and_bound": "assert_backend_differential_parity! vs Vec, assert_frost_iter! exact/back traversal, and assert_frost_reclaim! with non-Clone DropTracked counts",
+          "features": [
+            "std",
+            "hashbrown-0_17",
+            "rapidhash-4",
+            "foldhash-0_2",
+            "rpds-1"
+          ],
+          "cfg": "cfg (feature = \"rpds-1\")",
+          "run_receipt": "verified via cargo test -p frost-adapters --test contracts_w2_backends --features rpds-1 and --all-features"
+        },
+        {
+          "case_id": "T-CONTRACTS_W2_BACKENDS-013",
+          "package": "frost-adapters",
+          "target": "tests/contracts_w2_backends.rs",
+          "selector": "test:rpds_with_rapidhash_and_foldhash_custom_hasher_composition",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-adapters/tests/contracts_w2_backends.rs",
+          "oracle_and_bound": "Exact Len, LookupRef, Entries, SetContains, SetGet, and Elements agreement with custom BuildHasher parameters",
+          "features": [
+            "std",
+            "hashbrown-0_17",
+            "rapidhash-4",
+            "foldhash-0_2",
+            "rpds-1"
+          ],
+          "cfg": "cfg (all (feature = \"rpds-1\" , feature = \"rapidhash-4\" , feature = \"foldhash-0_2\"))",
+          "run_receipt": "verified via cargo test -p frost-adapters --test contracts_w2_backends --features rpds-1 and --all-features"
+        }
+      ],
+      "gap": null,
       "waiver": null
     }
   ]

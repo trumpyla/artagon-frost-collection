@@ -8,12 +8,12 @@
   "catalog_path": "crates/frost-interval/verification/metadata/catalog.json",
   "baseline_pin": "1a17dfc47de35f30a5050e8c41c6b0251c42bf8c",
   "catalog_summary": {
-    "total_cases": 141,
-    "curated": 141,
+    "total_cases": 149,
+    "curated": 149,
     "unreviewed": 0
   },
   "status_counts": {
-    "covered": 8,
+    "covered": 9,
     "partial": 0,
     "uncovered": 0,
     "waived": 0,
@@ -653,6 +653,92 @@
           "features": [],
           "cfg": "cfg (any (kani , test))",
           "run_receipt": "verified via cargo test --manifest-path crates/frost-interval/verification/kani/Cargo.toml --locked --lib -- --exact checks::native_lpm_bridge_controls (1 passed; 0 failed; 0 ignored)"
+        }
+      ],
+      "gap": null,
+      "waiver": null
+    },
+    {
+      "obligation_id": "OBL-INTERVAL-009",
+      "item_path": "frost_interval::map::{FrozenIntervalMap::align_with, FrozenIntervalMap::try_align_with, Aligned} and MapSource for FrozenIntervalMap/IntervalMap",
+      "implementation_path": "crates/frost-interval/src/map.rs",
+      "promise": "FrozenIntervalMap::align_with and try_align_with align over frost_core::map_view::Aligned without invoking callbacks on gaps, support non-Clone payloads, coalesce adjacent equal outputs retaining left representatives, preserve ProductSet::complement via internal lift_with, and implement MapSource.",
+      "category": "interval-map-alignment",
+      "contract_id": "C-INTERVAL-DISJOINT-ALGEBRA",
+      "contract_source": "crates/frost-interval/src/map.rs; openspec/changes/stored-map-algebra/specs/interval-map-align-with-rename/spec.md",
+      "profile": "default / all-features",
+      "target": "host-tests",
+      "status": "covered",
+      "evidence": [
+        {
+          "case_id": "T-ALIGN_WITH-001",
+          "package": "frost-interval",
+          "target": "tests/align_with.rs",
+          "selector": "test:align_with_matches_point_oracle_and_never_calls_on_gaps",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-interval/tests/align_with.rs",
+          "oracle_and_bound": "Exhaustive 256-point u8 point-table oracle plus exact mapped-segment callback count",
+          "features": [
+            "interval"
+          ],
+          "cfg": "none",
+          "run_receipt": "verified via cargo test -p frost-interval --test align_with --all-features"
+        },
+        {
+          "case_id": "T-ALIGN_WITH-002",
+          "package": "frost-interval",
+          "target": "tests/align_with.rs",
+          "selector": "test:align_with_supports_non_clone_inputs_coalesces_left_rep_and_option_payloads",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-interval/tests/align_with.rs",
+          "oracle_and_bound": "DropTracker non-Clone conservation, TaggedVal left-representative coalescing [IMAP-COALESCE], and Option payload presence vs absence",
+          "features": [
+            "interval"
+          ],
+          "cfg": "none",
+          "run_receipt": "verified via cargo test -p frost-interval --test align_with --all-features"
+        },
+        {
+          "case_id": "T-ALIGN_WITH-003",
+          "package": "frost-interval",
+          "target": "tests/align_with.rs",
+          "selector": "test:map_view_probes_frozen_interval_map_without_entries",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-interval/tests/align_with.rs",
+          "oracle_and_bound": "Expected inner_join, left_join, intersection_by_key, and difference_by_key outputs probing FrozenIntervalMap via ValueRef",
+          "features": [
+            "interval"
+          ],
+          "cfg": "none",
+          "run_receipt": "verified via cargo test -p frost-interval --test align_with --all-features"
+        },
+        {
+          "case_id": "T-ALIGN_WITH-004",
+          "package": "frost-interval",
+          "target": "tests/align_with.rs",
+          "selector": "test:product_set_complement_preserves_gap_synthesis_via_lift_with",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-interval/tests/align_with.rs",
+          "oracle_and_bound": "Pointwise Boolean complement, double-complement involution, De Morgan laws, and is_superset over ProductSet<u8, FiniteSet<bool>>",
+          "features": [
+            "interval"
+          ],
+          "cfg": "none",
+          "run_receipt": "verified via cargo test -p frost-interval --test align_with --all-features"
+        },
+        {
+          "case_id": "T-ALIGN_WITH-005",
+          "package": "frost-interval",
+          "target": "tests/align_with.rs",
+          "selector": "test:try_align_with_short_circuits_and_skips_gaps",
+          "evidence_type": "host-runtime",
+          "assertion_location": "crates/frost-interval/tests/align_with.rs",
+          "oracle_and_bound": "Exact parity with align_with on Ok and exact ascending callback counts on initial-segment and mid-segment Err short-circuit",
+          "features": [
+            "interval"
+          ],
+          "cfg": "none",
+          "run_receipt": "verified via cargo test -p frost-interval --test align_with --all-features"
         }
       ],
       "gap": null,
