@@ -99,12 +99,13 @@ if ((${#obj_files[@]} < 1)); then
   exit 1
 fi
 
+obj_nm_out=$("$LLVM_NM" --defined-only "${obj_files[@]}")
 entry_syms=()
 while IFS= read -r sym; do
   if [[ -n $sym ]]; then
     entry_syms+=("$sym")
   fi
-done < <("$LLVM_NM" --defined-only "${obj_files[@]}" | awk '$2 ~ /^[Tt]$/ && $3 ~ /rust_begin_unwind$/ { print $3 }' | sort -u)
+done < <(awk '$2 ~ /^[Tt]$/ && $3 ~ /rust_begin_unwind$/ { print $3 }' <<<"$obj_nm_out" | sort -u)
 
 if ((${#entry_syms[@]} != 1)); then
   printf 'error: expected 1 unique defined rust_begin_unwind text symbol across %d object(s) in %s, found %d\n' \
@@ -135,7 +136,23 @@ if ((decoy_rc == 0)); then
   printf 'error: missing-entry negative control unexpectedly linked for target=%s feature=%s\n' "$target" "$feature" >&2
   exit 1
 fi
-if [[ $decoy_out != *"cannot find entry symbol"* || $decoy_out != *"$decoy_sym"* ]]; then
+if ! awk -v sym="$decoy_sym" '
+  {
+    idx = index($0, "cannot find entry symbol ")
+    if (idx > 0) {
+      rest = substr($0, idx + length("cannot find entry symbol "))
+      sub(/^[[:space:]]+/, "", rest)
+      if (substr(rest, 1, length(sym)) == sym) {
+        next_ch = substr(rest, length(sym) + 1, 1)
+        if (next_ch == "" || next_ch !~ /[[:alnum:]_]/) {
+          found = 1
+          exit 0
+        }
+      }
+    }
+  }
+  END { exit(found ? 0 : 1) }
+' <<<"$decoy_out"; then
   printf 'error: missing-entry negative control failed for unexpected reason (exit %d):\n%s\n' "$decoy_rc" "$decoy_out" >&2
   exit 1
 fi
@@ -187,14 +204,16 @@ fi
 
 entry_val=$((16#${entry_addr#0x}))
 sym_val=$((16#${sym_hex}))
-if ((entry_val != sym_val && entry_val != sym_val + 1)); then
-  printf 'error: linked ELF %s entry address mismatch: header Entry=%s does not match %s at 0x%s (or Thumb +1)\n' \
-    "$elf_path" "$entry_addr" "$entry_sym" "$sym_hex" >&2
+entry_code=$((entry_val & ~1))
+sym_code=$((sym_val & ~1))
+if ((entry_code != sym_code)); then
+  printf 'error: linked ELF %s entry address mismatch: header Entry=%s (code 0x%x) does not match %s at 0x%s (code 0x%x)\n' \
+    "$elf_path" "$entry_addr" "$entry_code" "$entry_sym" "$sym_hex" "$sym_code" >&2
   exit 1
 fi
 
 # Step 5: verify GC retained the exact fully qualified demangled core and
-# backend probe functions in `.text` (rejecting lookalike names).
+# backend probe functions in `.text` (rejecting lookalike names and nested items).
 defined_demangled=$("$LLVM_NM" --defined-only --demangle "$elf_path")
 
 has_exact_demangled_fn() {
@@ -203,8 +222,6 @@ has_exact_demangled_fn() {
     $2 ~ /^[Tt]$/ {
       sym = $3
       for (i = 4; i <= NF; i++) sym = sym " " $i
-      sub(/::h[0-9a-fA-F]+$/, "", sym)
-      sub(/\[[0-9a-fA-F]+\]$/, "", sym)
       if (sym == fq) {
         found = 1
         exit 0

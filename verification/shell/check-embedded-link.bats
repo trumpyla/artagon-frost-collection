@@ -65,6 +65,11 @@ if [[ $entry_arg == "__frost_nonexistent_entry_decoy" ]]; then
     printf 'error: manifest path does not exist\n' >&2
     exit 101
   fi
+  if [[ ${MOCK_DECOY_SPLIT_ECHO:-0} == "1" ]]; then
+    printf 'link arguments: -e__frost_nonexistent_entry_decoy\n' >&2
+    printf 'rust-lld: error: cannot find entry symbol _start; not setting start address\n' >&2
+    exit 101
+  fi
   if [[ ${MOCK_ALLOW_DECOY:-0} == "1" || $has_fatal_warnings != "1" ]]; then
     printf 'fake-decoy-elf\n' >"$target_dir/$target/debug/embedded_link"
     exit 0
@@ -100,19 +105,28 @@ if [[ $mode == "--undefined-only" ]]; then
   exit 0
 fi
 if [[ ${files[0]} == *.o ]]; then
-  if [[ ${MOCK_MISSING_OBJ_ENTRY:-0} == "1" ]]; then
-    printf '00000000 t _RNvCs1234_foo\n'
-  elif [[ ${MOCK_TWO_OBJ_ENTRIES:-0} == "1" ]]; then
-    printf '00000018 T _RNvCs1111_7___rustc17rust_begin_unwind\n'
-    printf '00000040 T _RNvCs2222_7___rustc17rust_begin_unwind\n'
-  else
-    printf '00000018 T _RNvCs5fGHjzWXRav_7___rustc17rust_begin_unwind\n'
-  fi
+  idx=0
+  for obj in "${files[@]}"; do
+    idx=$((idx + 1))
+    if [[ ${MOCK_OBJ_NM_FAIL_SECOND:-0} == "1" && $idx -ge 2 ]]; then
+      printf 'llvm-nm: error: %s: unreadable object file\n' "$obj" >&2
+      exit 1
+    fi
+    if [[ ${MOCK_MISSING_OBJ_ENTRY:-0} == "1" ]]; then
+      printf '00000000 t _RNvCs1234_foo\n'
+    elif [[ ${MOCK_TWO_OBJ_ENTRIES:-0} == "1" ]]; then
+      printf '00000018 T _RNvCs1111_7___rustc17rust_begin_unwind\n'
+      printf '00000040 T _RNvCs2222_7___rustc17rust_begin_unwind\n'
+    else
+      printf '00000018 T _RNvCs5fGHjzWXRav_7___rustc17rust_begin_unwind\n'
+    fi
+  done
   exit 0
 fi
 probe_name=${MOCK_PROBE_NAME:-probe_rapidhash_no_std}
+entry_sym_hex=${MOCK_ENTRY_SYM_HEX:-00011018}
 if ((demangle == 1)); then
-  printf '00011018 T __rustc::rust_begin_unwind\n'
+  printf '%s T __rustc::rust_begin_unwind\n' "$entry_sym_hex"
   if [[ ${MOCK_DROP_CORE_PROBE:-0} != "1" ]]; then
     if [[ ${MOCK_LOOKALIKE_CORE:-0} == "1" ]]; then
       printf '00011080 T frost_profile_downstream::probe_core_w2_views_helper\n'
@@ -123,12 +137,14 @@ if ((demangle == 1)); then
   if [[ ${MOCK_DROP_PROBE:-0} != "1" ]]; then
     if [[ ${MOCK_LOOKALIKE_PROBE:-0} == "1" ]]; then
       printf '00011120 T frost_profile_downstream::%s_fallback\n' "$probe_name"
+    elif [[ ${MOCK_NESTED_H64_PROBE:-0} == "1" ]]; then
+      printf '00011120 T frost_profile_downstream::%s::h64\n' "$probe_name"
     else
       printf '00011120 T frost_profile_downstream::%s\n' "$probe_name"
     fi
   fi
 else
-  printf '00011018 T _RNvCs5fGHjzWXRav_7___rustc17rust_begin_unwind\n'
+  printf '%s T _RNvCs5fGHjzWXRav_7___rustc17rust_begin_unwind\n' "$entry_sym_hex"
   printf '00011080 T _RNvCsabcd_24frost_profile_downstream19probe_core_w2_views\n'
   printf '00011120 T _RNvCsabcd_24frost_profile_downstream22%s\n' "$probe_name"
 fi
@@ -196,11 +212,22 @@ run_checker() {
   [[ $output == *"missing-entry negative control unexpectedly linked"* ]]
 }
 
-@test "check-embedded-link rejects unrelated Cargo error during decoy negative control" {
+@test "check-embedded-link rejects unrelated Cargo error and split command-echo diagnostic during decoy control" {
   MOCK_DECOY_UNRELATED_FAIL=1 run run_checker
   [ "$status" -ne 0 ]
   [[ $output == *"missing-entry negative control failed for unexpected reason (exit 101)"* ]]
   [[ $output == *"manifest path does not exist"* ]]
+
+  MOCK_DECOY_SPLIT_ECHO=1 run run_checker
+  [ "$status" -ne 0 ]
+  [[ $output == *"missing-entry negative control failed for unexpected reason (exit 101)"* ]]
+  [[ $output == *"cannot find entry symbol _start"* ]]
+}
+
+@test "check-embedded-link fails closed when multi-object llvm-nm scan fails on a second object" {
+  MOCK_OBJ_NM_FAIL_SECOND=1 run run_checker
+  [ "$status" -ne 0 ]
+  [[ $output == *"unreadable object file"* ]]
 }
 
 @test "check-embedded-link fails closed on zero ELF entry address" {
@@ -209,8 +236,12 @@ run_checker() {
   [[ $output == *"invalid or zero entry address"* ]]
 }
 
-@test "check-embedded-link fails closed when ELF entry points to wrong function address" {
+@test "check-embedded-link fails closed when ELF entry points to wrong function or adjacent odd/even code address" {
   MOCK_ELF_ENTRY="0x11081" run run_checker
+  [ "$status" -ne 0 ]
+  [[ $output == *"entry address mismatch"* ]]
+
+  MOCK_ENTRY_SYM_HEX="00011019" MOCK_ELF_ENTRY="0x1101a" run run_checker
   [ "$status" -ne 0 ]
   [[ $output == *"entry address mismatch"* ]]
 }
@@ -225,7 +256,7 @@ run_checker() {
   [[ $output == *"missing exact .text symbol frost_profile_downstream::probe_rapidhash_no_std"* ]]
 }
 
-@test "check-embedded-link rejects lookalike probe function names for core and both backends" {
+@test "check-embedded-link rejects lookalike and nested ::h64 probe function names" {
   MOCK_LOOKALIKE_CORE=1 run run_checker
   [ "$status" -ne 0 ]
   [[ $output == *"missing exact .text symbol frost_profile_downstream::probe_core_w2_views"* ]]
@@ -237,6 +268,10 @@ run_checker() {
   MOCK_LOOKALIKE_PROBE=1 run run_checker thumbv7em-none-eabihf foldhash-0_2 probe_foldhash_no_std
   [ "$status" -ne 0 ]
   [[ $output == *"missing exact .text symbol frost_profile_downstream::probe_foldhash_no_std"* ]]
+
+  MOCK_NESTED_H64_PROBE=1 run run_checker thumbv6m-none-eabi rapidhash-4 probe_rapidhash_no_std
+  [ "$status" -ne 0 ]
+  [[ $output == *"missing exact .text symbol frost_profile_downstream::probe_rapidhash_no_std"* ]]
 }
 
 @test "check-embedded-link fails closed when linked ELF leaves undefined symbols" {
