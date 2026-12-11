@@ -87,5 +87,10 @@ name = "set_views"
 required-features = ["std"]
 harness = false
 
+[[bench]]
+name = "bag_multimaps"
+required-features = ["std"]
+harness = false
+
 [lints]
 workspace = true

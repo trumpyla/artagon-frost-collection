@@ -21,6 +21,7 @@ pub mod iter;
 pub mod mutable;
 pub mod plan;
 pub mod profile;
+pub mod seq_view;
 pub mod set_view;
 
 pub use frost_core::{
