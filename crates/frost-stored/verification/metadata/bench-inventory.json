@@ -14453,6 +14453,948 @@
           "C-STORED-BAG-MULTIMAP-CLOSURE"
         ]
       }
+    ],
+    "benches/computed_sets.rs": [
+      {
+        "name": "normal.computed_sets.n64.overlay.apply_batch",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n64: DeltaOverlay::try_new applying a 16-event delta batch over borrowed FrozenOrderedSet<u64>",
+        "control": "normal.computed_sets.n64.std.apply_batch",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n64.frozen_clone.apply_batch",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n64: Full FrozenOrderedSet<u64> thaw/mutate/freeze rebuild baseline for a 16-event delta batch",
+        "control": "normal.computed_sets.n64.std.apply_batch",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n64.std.apply_batch",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n64: std::collections::BTreeSet<u64> clone and apply 16-event delta batch control",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n64.overlay.lookup.hit_50",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n64: DeltaOverlay<FrozenOrderedSet<u64>, u64> 256-query 50%-hit point membership batch",
+        "control": "normal.computed_sets.n64.std.lookup.hit_50",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n64.frozen_clone.lookup.hit_50",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n64: Rebuilt FrozenOrderedSet<u64> 256-query 50%-hit point membership batch",
+        "control": "normal.computed_sets.n64.std.lookup.hit_50",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n64.std.lookup.hit_50",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n64: std::collections::BTreeSet<u64> 256-query 50%-hit point membership control",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n64.overlay.iter",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n64: DeltaOverlay ascending ordered merge-join full traversal",
+        "control": "normal.computed_sets.n64.std.iter",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n64.frozen_clone.iter",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n64: Rebuilt FrozenOrderedSet<u64> ascending full traversal",
+        "control": "normal.computed_sets.n64.std.iter",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n64.std.iter",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n64: std::collections::BTreeSet<u64> ascending full traversal control",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n64.overlay_stacked.lookup.hit_50",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n64: Two-layer zero-copy stacked DeltaOverlay::try_overlay 256-query 50%-hit lookup batch",
+        "control": "normal.computed_sets.n64.std_stacked.lookup.hit_50",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n64.std_stacked.lookup.hit_50",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n64: std::collections::BTreeSet<u64> 256-query 50%-hit stacked delta control",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n64.overlay.compact",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n64: DeltaOverlay::compact_into_ordered_set linear ascending compaction into FrozenOrderedSet<u64>",
+        "control": "normal.computed_sets.n64.std.compact",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n64.std.compact",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n64: std::collections::BTreeSet<u64> clone and apply compaction control",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n64.known.disjoint_inter_count",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n64: KnownSetView O(1) proven-disjoint intersection try_count short-circuit",
+        "control": "normal.computed_sets.n64.std.disjoint_inter_count",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n64.view.disjoint_inter_count",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n64: Unannotated SetView disjoint intersection try_count scan",
+        "control": "normal.computed_sets.n64.std.disjoint_inter_count",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n64.std.disjoint_inter_count",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n64: std::collections::BTreeSet<u64> disjoint intersection count control",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n64.known.subset_diff_count",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n64: KnownSetView O(1) proven-subset difference try_count short-circuit",
+        "control": "normal.computed_sets.n64.std.subset_diff_count",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n64.view.subset_diff_count",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n64: Unannotated SetView subset difference try_count scan",
+        "control": "normal.computed_sets.n64.std.subset_diff_count",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n64.std.subset_diff_count",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n64: std::collections::BTreeSet<u64> subset difference count control",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n64.plan.rewrite_chain_contains",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n64: ComputedSetPlan REWRITE-* simplified ((A \u2229 D1) \u222a C) \\ D2 -> C 256-query membership batch",
+        "control": "normal.computed_sets.n64.std.rewrite_chain_contains",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n64.unopt.rewrite_chain_contains",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n64: Unoptimized ComputedSetPlan ((A \u2229 D1) \u222a C) \\ D2 256-query membership batch",
+        "control": "normal.computed_sets.n64.std.rewrite_chain_contains",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n64.std.rewrite_chain_contains",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n64: std::collections::BTreeSet<u64> ((A \u2229 D1) \u222a C) \\ D2 256-query membership control",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n4096.overlay.apply_batch",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n4096: DeltaOverlay::try_new applying a 16-event delta batch over borrowed FrozenOrderedSet<u64>",
+        "control": "normal.computed_sets.n4096.std.apply_batch",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n4096.frozen_clone.apply_batch",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n4096: Full FrozenOrderedSet<u64> thaw/mutate/freeze rebuild baseline for a 16-event delta batch",
+        "control": "normal.computed_sets.n4096.std.apply_batch",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n4096.std.apply_batch",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n4096: std::collections::BTreeSet<u64> clone and apply 16-event delta batch control",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n4096.overlay.lookup.hit_50",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n4096: DeltaOverlay<FrozenOrderedSet<u64>, u64> 256-query 50%-hit point membership batch",
+        "control": "normal.computed_sets.n4096.std.lookup.hit_50",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n4096.frozen_clone.lookup.hit_50",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n4096: Rebuilt FrozenOrderedSet<u64> 256-query 50%-hit point membership batch",
+        "control": "normal.computed_sets.n4096.std.lookup.hit_50",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n4096.std.lookup.hit_50",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n4096: std::collections::BTreeSet<u64> 256-query 50%-hit point membership control",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n4096.overlay.iter",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n4096: DeltaOverlay ascending ordered merge-join full traversal",
+        "control": "normal.computed_sets.n4096.std.iter",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n4096.frozen_clone.iter",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n4096: Rebuilt FrozenOrderedSet<u64> ascending full traversal",
+        "control": "normal.computed_sets.n4096.std.iter",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n4096.std.iter",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n4096: std::collections::BTreeSet<u64> ascending full traversal control",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n4096.overlay_stacked.lookup.hit_50",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n4096: Two-layer zero-copy stacked DeltaOverlay::try_overlay 256-query 50%-hit lookup batch",
+        "control": "normal.computed_sets.n4096.std_stacked.lookup.hit_50",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n4096.std_stacked.lookup.hit_50",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n4096: std::collections::BTreeSet<u64> 256-query 50%-hit stacked delta control",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n4096.overlay.compact",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n4096: DeltaOverlay::compact_into_ordered_set linear ascending compaction into FrozenOrderedSet<u64>",
+        "control": "normal.computed_sets.n4096.std.compact",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n4096.std.compact",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n4096: std::collections::BTreeSet<u64> clone and apply compaction control",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n4096.known.disjoint_inter_count",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n4096: KnownSetView O(1) proven-disjoint intersection try_count short-circuit",
+        "control": "normal.computed_sets.n4096.std.disjoint_inter_count",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n4096.view.disjoint_inter_count",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n4096: Unannotated SetView disjoint intersection try_count scan",
+        "control": "normal.computed_sets.n4096.std.disjoint_inter_count",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n4096.std.disjoint_inter_count",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n4096: std::collections::BTreeSet<u64> disjoint intersection count control",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n4096.known.subset_diff_count",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n4096: KnownSetView O(1) proven-subset difference try_count short-circuit",
+        "control": "normal.computed_sets.n4096.std.subset_diff_count",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n4096.view.subset_diff_count",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n4096: Unannotated SetView subset difference try_count scan",
+        "control": "normal.computed_sets.n4096.std.subset_diff_count",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n4096.std.subset_diff_count",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n4096: std::collections::BTreeSet<u64> subset difference count control",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n4096.plan.rewrite_chain_contains",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n4096: ComputedSetPlan REWRITE-* simplified ((A \u2229 D1) \u222a C) \\ D2 -> C 256-query membership batch",
+        "control": "normal.computed_sets.n4096.std.rewrite_chain_contains",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n4096.unopt.rewrite_chain_contains",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n4096: Unoptimized ComputedSetPlan ((A \u2229 D1) \u222a C) \\ D2 256-query membership batch",
+        "control": "normal.computed_sets.n4096.std.rewrite_chain_contains",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      },
+      {
+        "name": "normal.computed_sets.n4096.std.rewrite_chain_contains",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "ordered",
+          "set-algebra",
+          "iterator",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "Normal computed_sets n4096: std::collections::BTreeSet<u64> ((A \u2229 D1) \u222a C) \\ D2 256-query membership control",
+        "control": "none",
+        "area": "family",
+        "provenance": "crates/frost-stored/benches/computed_sets.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-STORED-COMPUTED-SETS"
+        ]
+      }
     ]
   }
 }

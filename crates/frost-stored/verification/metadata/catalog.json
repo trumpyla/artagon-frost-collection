@@ -236,6 +236,28 @@
         "ClosureStop",
         "FrozenOrderedSetMultimap::transitive_closure"
       ]
+    },
+    {
+      "id": "C-STORED-COMPUTED-SETS",
+      "title": "Computed-set substrate enforces strong Kleene [KNOW-BOUNDS] three-valued membership, O(1) SetFacts/PairRelation short-circuits, [CTX-KEY] context-bound results, contiguous [DELTA-REPLAY] overlays with stacking and compaction, and closed audited REWRITE-SET-* simplification preserving [SET-REP]",
+      "source": "docs/design/algebra/execution-and-computed-sets.md; docs/design/algebra/rewrite-contracts.md; docs/design/adr/0026-computed-set-substrate-and-non-authz-boundary.md; src/computed/mod.rs",
+      "obligations": [
+        "Knowledge",
+        "SetFacts",
+        "PairRelation",
+        "KnownSetView",
+        "ContextBound",
+        "Completeness",
+        "DeltaOverlay",
+        "SetEvent",
+        "DeltaError",
+        "REWRITE_CONTRACTS",
+        "RewriteRule",
+        "ObservationProfile",
+        "SimplifiedView",
+        "ComputedPlanBuilder",
+        "ComputedSetPlan"
+      ]
     }
   ],
   "targets": [
@@ -475,6 +497,18 @@
     },
     {
       "path": "tests/contracts_seq_bag_multimap.rs",
+      "kind": "test",
+      "features": []
+    },
+    {
+      "path": "benches/computed_sets.rs",
+      "kind": "bench",
+      "features": [
+        "std"
+      ]
+    },
+    {
+      "path": "tests/contracts_computed_sets.rs",
       "kind": "test",
       "features": []
     }
@@ -8354,6 +8388,264 @@
       "seed": "none",
       "cost": "fast",
       "target": "tests/contracts_seq_bag_multimap.rs",
+      "cfg": "none"
+    },
+    {
+      "id": "B-COMPUTED_SETS-001",
+      "file": "benches/computed_sets.rs",
+      "selector": "bench",
+      "status": "curated",
+      "kind": "benchmark",
+      "tags": [
+        "benchmark",
+        "ordered",
+        "set-algebra",
+        "iterator",
+        "native-control"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "openspec/changes/computed-set-substrate/proposal.md",
+      "contracts": [
+        "C-STORED-COMPUTED-SETS",
+        "C-STORED-SET-VIEWS"
+      ],
+      "oracle": "std::collections::BTreeSet fold replay, point membership, ascending scan, and set-expression cardinality answers validated before timing",
+      "scenario": "Compare DeltaOverlay batch apply, point lookup, ordered scan, stacked overlay lookup, and compaction plus KnownSetView/ComputedSetPlan REWRITE-* short-circuits against full FrozenOrderedSet clones, raw views/plans, and std BTreeSet across N in {64, 4096}",
+      "seed": "fixed",
+      "cost": "timed",
+      "timing": "operation",
+      "control": "std::collections::BTreeSet",
+      "target": "benches/computed_sets.rs",
+      "cfg": "none"
+    },
+    {
+      "id": "T-CONTRACTS_COMPUTED_SETS-001",
+      "file": "tests/contracts_computed_sets.rs",
+      "selector": "test:computed_plan_boundaries_deep_stack_and_errors_contracts",
+      "status": "curated",
+      "kind": "contract",
+      "tags": [
+        "ordered",
+        "set-algebra",
+        "iterator",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "docs/design/adr/0026-computed-set-substrate-and-non-authz-boundary.md",
+      "contracts": [
+        "C-STORED-COMPUTED-SETS",
+        "C-STORED-BATCH-QUERIES",
+        "C-ITERATOR-PROPERTIES"
+      ],
+      "oracle": "BTreeSet truth oracle across boundary sizes {0, 1, 2, 3, 17}, 40-deep iterative evaluation check, PreparedExprError limit/node checks, and borrowed str query domain parity",
+      "scenario": "Verify ComputedPlanBuilder and ComputedSetPlan across boundary sizes, deep >32-frame heap fallback evaluation, PreparedExprLimits and InvalidNode rejections, BatchContains parity, and DeltaOverlay str-query composition",
+      "seed": "none",
+      "cost": "fast",
+      "target": "tests/contracts_computed_sets.rs",
+      "cfg": "none"
+    },
+    {
+      "id": "T-CONTRACTS_COMPUTED_SETS-002",
+      "file": "tests/contracts_computed_sets.rs",
+      "selector": "test:computed_plan_every_rewrite_rule_oracle_contracts",
+      "status": "curated",
+      "kind": "differential",
+      "tags": [
+        "ordered",
+        "set-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "docs/design/algebra/rewrite-contracts.md",
+      "contracts": [
+        "C-STORED-COMPUTED-SETS"
+      ],
+      "oracle": "Exact differential parity between unoptimized ComputedSetPlan, optimized ComputedSetPlan, and BTreeSet oracle before and after every one of the 20 REWRITE-SET-* rules plus multi-step cascading plans",
+      "scenario": "Trigger and verify every single audited REWRITE-SET-* rule in RewriteReceipt (empty, idempotent, self, disjoint, subset, superset, left absorption, difference fusion, and membership-only rules) plus derived structural disjointness and containment",
+      "seed": "none",
+      "cost": "fast",
+      "target": "tests/contracts_computed_sets.rs",
+      "cfg": "none"
+    },
+    {
+      "id": "T-CONTRACTS_COMPUTED_SETS-003",
+      "file": "tests/contracts_computed_sets.rs",
+      "selector": "test:computed_plan_representative_retention_and_counterexamples_contracts",
+      "status": "curated",
+      "kind": "contract",
+      "tags": [
+        "ordered",
+        "set-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "docs/design/algebra/rewrite-contracts.md",
+      "contracts": [
+        "C-STORED-COMPUTED-SETS",
+        "C-FIRST-KEY-LAST-VALUE"
+      ],
+      "oracle": "TaggedKey (key, tag) provenance parity against unoptimized plans and explicit [SET-REP] counterexamples for right-biased absorption, subset-union, superset-intersection, and three-way XOR reassociation",
+      "scenario": "Verify RepresentativePreserving preserves exact stored representatives and refuses representative-changing rewrites ((B∩A)∪A, (B∪A)∩A, A∪B with A⊆B, 3-way XOR reassociation) while MembershipOnly enables explicit membership-only simplifications",
+      "seed": "none",
+      "cost": "fast",
+      "target": "tests/contracts_computed_sets.rs",
+      "cfg": "none"
+    },
+    {
+      "id": "T-CONTRACTS_COMPUTED_SETS-004",
+      "file": "tests/contracts_computed_sets.rs",
+      "selector": "test:context_bound_and_completeness_contracts",
+      "status": "curated",
+      "kind": "contract",
+      "tags": [
+        "set-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "docs/design/algebra/execution-and-computed-sets.md",
+      "contracts": [
+        "C-STORED-COMPUTED-SETS"
+      ],
+      "oracle": "Exhaustive 3x3 Completeness meet lattice, multi-field CX-CTX-CACHE-KEY context mutation probe, and Cell callback guard verifying empty operands never skip context validation",
+      "scenario": "Verify ContextBound and Completeness enforce [CTX-KEY] exact context equality, never upgrade Incomplete or Conditional status across get/map/try_combine, and reject mismatched contexts before invoking combinator closures",
+      "seed": "none",
+      "cost": "fast",
+      "target": "tests/contracts_computed_sets.rs",
+      "cfg": "none"
+    },
+    {
+      "id": "T-CONTRACTS_COMPUTED_SETS-005",
+      "file": "tests/contracts_computed_sets.rs",
+      "selector": "test:delta_overlay_boundary_oracle_and_replay_contracts",
+      "status": "curated",
+      "kind": "differential",
+      "tags": [
+        "ordered",
+        "set-algebra",
+        "iterator",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "docs/design/algebra/execution-and-computed-sets.md",
+      "contracts": [
+        "C-STORED-COMPUTED-SETS",
+        "C-STORED-BATCH-QUERIES",
+        "C-ITERATOR-PROPERTIES"
+      ],
+      "oracle": "BTreeSet fold oracle across boundary sizes {0, 1, 2, 3, 17}, exhaustive 4-event replay over all 4 two-key bases with compaction at every intermediate cut, and assert_frost_iter! double-ended/fused check",
+      "scenario": "Verify DeltaOverlay insert/delete/re-insert/disjoint/empty/full-delete semantics, exact O(1) cardinality, double-ended ascending merge-join and unordered iterators, borrowed str queries, BatchContains, and [DELTA-REPLAY] compaction cuts",
+      "seed": "none",
+      "cost": "fast",
+      "target": "tests/contracts_computed_sets.rs",
+      "cfg": "none"
+    },
+    {
+      "id": "T-CONTRACTS_COMPUTED_SETS-006",
+      "file": "tests/contracts_computed_sets.rs",
+      "selector": "test:delta_overlay_errors_stacking_compaction_and_representatives_contracts",
+      "status": "curated",
+      "kind": "ownership",
+      "tags": [
+        "ordered",
+        "set-algebra",
+        "ownership",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "docs/design/adr/0026-computed-set-substrate-and-non-authz-boundary.md",
+      "contracts": [
+        "C-STORED-COMPUTED-SETS",
+        "C-FIRST-KEY-LAST-VALUE"
+      ],
+      "oracle": "DeltaError contiguity/overflow checks, transactional rollback state checks, 3-layer try_overlay stacking parity, DropTracker exact drop conservation on non-Clone try_compact_owned, and TaggedKey representative checks",
+      "scenario": "Verify DeltaOverlay rejects OutOfOrder, Gap, and WatermarkOverflow transactionally, composes 3 zero-copy stacked overlays with SetView, compacts owned FrozenOrderedSet without Clone or drop leaks, and preserves [SET-REP] representatives",
+      "seed": "none",
+      "cost": "fast",
+      "target": "tests/contracts_computed_sets.rs",
+      "cfg": "none"
+    },
+    {
+      "id": "T-CONTRACTS_COMPUTED_SETS-007",
+      "file": "tests/contracts_computed_sets.rs",
+      "selector": "test:knowledge_three_valued_logic_and_bounded_views_contracts",
+      "status": "curated",
+      "kind": "differential",
+      "tags": [
+        "ordered",
+        "set-algebra",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "docs/design/algebra/execution-and-computed-sets.md",
+      "contracts": [
+        "C-STORED-COMPUTED-SETS"
+      ],
+      "oracle": "Exhaustive 3x3 strong Kleene truth tables and exhaustive 27x27 [KNOW-BOUNDS] interval realizations on 3 keys plus InvalidKnowledgeBounds rejection and Unbounded difference checks",
+      "scenario": "Verify Knowledge strong Kleene connectives, checked finite KnownSetView construction rejecting L not subset of U, opaque and Unbounded view combinators (collapsing difference against Unbounded to empty lower bound), and EmptySet capabilities",
+      "seed": "none",
+      "cost": "fast",
+      "target": "tests/contracts_computed_sets.rs",
+      "cfg": "none"
+    },
+    {
+      "id": "T-CONTRACTS_COMPUTED_SETS-008",
+      "file": "tests/contracts_computed_sets.rs",
+      "selector": "test:rewrite_contracts_catalog_and_simplified_view_contracts",
+      "status": "curated",
+      "kind": "contract",
+      "tags": [
+        "ordered",
+        "set-algebra",
+        "iterator",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "docs/design/algebra/rewrite-contracts.md",
+      "contracts": [
+        "C-STORED-COMPUTED-SETS",
+        "C-ITERATOR-PROPERTIES"
+      ],
+      "oracle": "Static REWRITE_CONTRACTS 1-to-1 invariant audit over all 20 RewriteRule variants and BTreeSet oracle across every branch of zero-allocation SimplifiedView combinators",
+      "scenario": "Verify static REWRITE_CONTRACTS completeness, unique REWRITE-SET-* IDs, ObservationProfile gating, and every branch of zero-allocation simplify_union, simplify_intersection, simplify_difference, and simplify_symmetric_difference",
+      "seed": "none",
+      "cost": "fast",
+      "target": "tests/contracts_computed_sets.rs",
+      "cfg": "none"
+    },
+    {
+      "id": "T-CONTRACTS_COMPUTED_SETS-009",
+      "file": "tests/contracts_computed_sets.rs",
+      "selector": "test:set_facts_pair_relation_and_known_view_short_circuit_contracts",
+      "status": "curated",
+      "kind": "contract",
+      "tags": [
+        "ordered",
+        "set-algebra",
+        "iterator",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "family",
+      "provenance": "docs/design/adr/0026-computed-set-substrate-and-non-authz-boundary.md",
+      "contracts": [
+        "C-STORED-COMPUTED-SETS",
+        "C-STORED-BATCH-QUERIES",
+        "C-FIRST-KEY-LAST-VALUE"
+      ],
+      "oracle": "Instrumented CountingSet zero-probe assertions, boundary {0, 1, 2, 3, 17} PairRelation proving, SetFacts propagation across all 5 relations, and TaggedKey [SET-REP] checks",
+      "scenario": "Verify SetFacts propagation and narrowing, PairRelation endpoint/ordered/view proving, O(1) zero-probe short-circuiting on KnownSetView<L, ExactUpper>, BatchContains parity, and left-representative retention",
+      "seed": "none",
+      "cost": "fast",
+      "target": "tests/contracts_computed_sets.rs",
       "cfg": "none"
     }
   ],

@@ -16,6 +16,7 @@ extern crate std;
 
 pub mod adapters;
 pub mod adaptive;
+pub mod computed;
 pub mod family;
 pub mod iter;
 pub mod mutable;
