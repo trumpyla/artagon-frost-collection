@@ -1,0 +1,1473 @@
+{
+  "schema": "frost-bench-inventory/1",
+  "targets": {
+    "benches/w2_backends.rs": [
+      {
+        "name": "w2_backends.hash_map.n64.std_random.build",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "adapters",
+          "backends",
+          "hash",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "ADR-0033 hash_map head-to-head (n64, std_random, build)",
+        "control": "none",
+        "area": "backends",
+        "provenance": "benches/w2_backends.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-ADAPTERS-W2-BACKENDS",
+          "C-ADAPTERS-BACKEND-PARITY"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_map.n64.rapidhash.build",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "adapters",
+          "backends",
+          "hash"
+        ],
+        "features": "inherit",
+        "scenario": "ADR-0033 hash_map head-to-head (n64, rapidhash, build)",
+        "control": "w2_backends.hash_map.n64.std_random.build",
+        "area": "backends",
+        "provenance": "benches/w2_backends.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-ADAPTERS-W2-BACKENDS",
+          "C-ADAPTERS-BACKEND-PARITY"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_map.n64.foldhash.build",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "adapters",
+          "backends",
+          "hash"
+        ],
+        "features": "inherit",
+        "scenario": "ADR-0033 hash_map head-to-head (n64, foldhash, build)",
+        "control": "w2_backends.hash_map.n64.std_random.build",
+        "area": "backends",
+        "provenance": "benches/w2_backends.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-ADAPTERS-W2-BACKENDS",
+          "C-ADAPTERS-BACKEND-PARITY"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_map.n64.hashbrown_rapid.build",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "adapters",
+          "backends",
+          "hash"
+        ],
+        "features": "inherit",
+        "scenario": "ADR-0033 hash_map head-to-head (n64, hashbrown_rapid, build)",
+        "control": "w2_backends.hash_map.n64.std_random.build",
+        "area": "backends",
+        "provenance": "benches/w2_backends.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-ADAPTERS-W2-BACKENDS",
+          "C-ADAPTERS-BACKEND-PARITY"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_map.n64.hashbrown_fold.build",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "adapters",
+          "backends",
+          "hash"
+        ],
+        "features": "inherit",
+        "scenario": "ADR-0033 hash_map head-to-head (n64, hashbrown_fold, build)",
+        "control": "w2_backends.hash_map.n64.std_random.build",
+        "area": "backends",
+        "provenance": "benches/w2_backends.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-ADAPTERS-W2-BACKENDS",
+          "C-ADAPTERS-BACKEND-PARITY"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_map.n64.std_random.lookup.hit_50",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "adapters",
+          "backends",
+          "hash",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "ADR-0033 hash_map head-to-head (n64, std_random, lookup.hit_50)",
+        "control": "none",
+        "area": "backends",
+        "provenance": "benches/w2_backends.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-ADAPTERS-W2-BACKENDS",
+          "C-ADAPTERS-BACKEND-PARITY"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_map.n64.rapidhash.lookup.hit_50",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "adapters",
+          "backends",
+          "hash"
+        ],
+        "features": "inherit",
+        "scenario": "ADR-0033 hash_map head-to-head (n64, rapidhash, lookup.hit_50)",
+        "control": "w2_backends.hash_map.n64.std_random.lookup.hit_50",
+        "area": "backends",
+        "provenance": "benches/w2_backends.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-ADAPTERS-W2-BACKENDS",
+          "C-ADAPTERS-BACKEND-PARITY"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_map.n64.foldhash.lookup.hit_50",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "adapters",
+          "backends",
+          "hash"
+        ],
+        "features": "inherit",
+        "scenario": "ADR-0033 hash_map head-to-head (n64, foldhash, lookup.hit_50)",
+        "control": "w2_backends.hash_map.n64.std_random.lookup.hit_50",
+        "area": "backends",
+        "provenance": "benches/w2_backends.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-ADAPTERS-W2-BACKENDS",
+          "C-ADAPTERS-BACKEND-PARITY"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_map.n64.hashbrown_rapid.lookup.hit_50",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "adapters",
+          "backends",
+          "hash"
+        ],
+        "features": "inherit",
+        "scenario": "ADR-0033 hash_map head-to-head (n64, hashbrown_rapid, lookup.hit_50)",
+        "control": "w2_backends.hash_map.n64.std_random.lookup.hit_50",
+        "area": "backends",
+        "provenance": "benches/w2_backends.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-ADAPTERS-W2-BACKENDS",
+          "C-ADAPTERS-BACKEND-PARITY"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_map.n64.hashbrown_fold.lookup.hit_50",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "adapters",
+          "backends",
+          "hash"
+        ],
+        "features": "inherit",
+        "scenario": "ADR-0033 hash_map head-to-head (n64, hashbrown_fold, lookup.hit_50)",
+        "control": "w2_backends.hash_map.n64.std_random.lookup.hit_50",
+        "area": "backends",
+        "provenance": "benches/w2_backends.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-ADAPTERS-W2-BACKENDS",
+          "C-ADAPTERS-BACKEND-PARITY"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_map.n64.std_random.lookup.hit_100",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "adapters",
+          "backends",
+          "hash",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "ADR-0033 hash_map head-to-head (n64, std_random, lookup.hit_100)",
+        "control": "none",
+        "area": "backends",
+        "provenance": "benches/w2_backends.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-ADAPTERS-W2-BACKENDS",
+          "C-ADAPTERS-BACKEND-PARITY"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_map.n64.rapidhash.lookup.hit_100",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "adapters",
+          "backends",
+          "hash"
+        ],
+        "features": "inherit",
+        "scenario": "ADR-0033 hash_map head-to-head (n64, rapidhash, lookup.hit_100)",
+        "control": "w2_backends.hash_map.n64.std_random.lookup.hit_100",
+        "area": "backends",
+        "provenance": "benches/w2_backends.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-ADAPTERS-W2-BACKENDS",
+          "C-ADAPTERS-BACKEND-PARITY"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_map.n64.foldhash.lookup.hit_100",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "adapters",
+          "backends",
+          "hash"
+        ],
+        "features": "inherit",
+        "scenario": "ADR-0033 hash_map head-to-head (n64, foldhash, lookup.hit_100)",
+        "control": "w2_backends.hash_map.n64.std_random.lookup.hit_100",
+        "area": "backends",
+        "provenance": "benches/w2_backends.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-ADAPTERS-W2-BACKENDS",
+          "C-ADAPTERS-BACKEND-PARITY"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_map.n64.hashbrown_rapid.lookup.hit_100",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "adapters",
+          "backends",
+          "hash"
+        ],
+        "features": "inherit",
+        "scenario": "ADR-0033 hash_map head-to-head (n64, hashbrown_rapid, lookup.hit_100)",
+        "control": "w2_backends.hash_map.n64.std_random.lookup.hit_100",
+        "area": "backends",
+        "provenance": "benches/w2_backends.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-ADAPTERS-W2-BACKENDS",
+          "C-ADAPTERS-BACKEND-PARITY"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_map.n64.hashbrown_fold.lookup.hit_100",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "adapters",
+          "backends",
+          "hash"
+        ],
+        "features": "inherit",
+        "scenario": "ADR-0033 hash_map head-to-head (n64, hashbrown_fold, lookup.hit_100)",
+        "control": "w2_backends.hash_map.n64.std_random.lookup.hit_100",
+        "area": "backends",
+        "provenance": "benches/w2_backends.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-ADAPTERS-W2-BACKENDS",
+          "C-ADAPTERS-BACKEND-PARITY"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_set.n64.std_random.lookup.hit_0",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "adapters",
+          "backends",
+          "hash",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "ADR-0033 hash_set head-to-head (n64, std_random, lookup.hit_0)",
+        "control": "none",
+        "area": "backends",
+        "provenance": "benches/w2_backends.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-ADAPTERS-W2-BACKENDS",
+          "C-ADAPTERS-BACKEND-PARITY"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_set.n64.rapidhash.lookup.hit_0",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "adapters",
+          "backends",
+          "hash"
+        ],
+        "features": "inherit",
+        "scenario": "ADR-0033 hash_set head-to-head (n64, rapidhash, lookup.hit_0)",
+        "control": "w2_backends.hash_set.n64.std_random.lookup.hit_0",
+        "area": "backends",
+        "provenance": "benches/w2_backends.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-ADAPTERS-W2-BACKENDS",
+          "C-ADAPTERS-BACKEND-PARITY"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_set.n64.foldhash.lookup.hit_0",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "adapters",
+          "backends",
+          "hash"
+        ],
+        "features": "inherit",
+        "scenario": "ADR-0033 hash_set head-to-head (n64, foldhash, lookup.hit_0)",
+        "control": "w2_backends.hash_set.n64.std_random.lookup.hit_0",
+        "area": "backends",
+        "provenance": "benches/w2_backends.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-ADAPTERS-W2-BACKENDS",
+          "C-ADAPTERS-BACKEND-PARITY"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_set.n64.hashbrown_fold.lookup.hit_0",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "adapters",
+          "backends",
+          "hash"
+        ],
+        "features": "inherit",
+        "scenario": "ADR-0033 hash_set head-to-head (n64, hashbrown_fold, lookup.hit_0)",
+        "control": "w2_backends.hash_set.n64.std_random.lookup.hit_0",
+        "area": "backends",
+        "provenance": "benches/w2_backends.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-ADAPTERS-W2-BACKENDS",
+          "C-ADAPTERS-BACKEND-PARITY"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_set.n64.std_random.lookup.hit_50",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "adapters",
+          "backends",
+          "hash",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "ADR-0033 hash_set head-to-head (n64, std_random, lookup.hit_50)",
+        "control": "none",
+        "area": "backends",
+        "provenance": "benches/w2_backends.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-ADAPTERS-W2-BACKENDS",
+          "C-ADAPTERS-BACKEND-PARITY"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_set.n64.rapidhash.lookup.hit_50",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "adapters",
+          "backends",
+          "hash"
+        ],
+        "features": "inherit",
+        "scenario": "ADR-0033 hash_set head-to-head (n64, rapidhash, lookup.hit_50)",
+        "control": "w2_backends.hash_set.n64.std_random.lookup.hit_50",
+        "area": "backends",
+        "provenance": "benches/w2_backends.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-ADAPTERS-W2-BACKENDS",
+          "C-ADAPTERS-BACKEND-PARITY"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_set.n64.foldhash.lookup.hit_50",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "adapters",
+          "backends",
+          "hash"
+        ],
+        "features": "inherit",
+        "scenario": "ADR-0033 hash_set head-to-head (n64, foldhash, lookup.hit_50)",
+        "control": "w2_backends.hash_set.n64.std_random.lookup.hit_50",
+        "area": "backends",
+        "provenance": "benches/w2_backends.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-ADAPTERS-W2-BACKENDS",
+          "C-ADAPTERS-BACKEND-PARITY"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_set.n64.hashbrown_fold.lookup.hit_50",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "adapters",
+          "backends",
+          "hash"
+        ],
+        "features": "inherit",
+        "scenario": "ADR-0033 hash_set head-to-head (n64, hashbrown_fold, lookup.hit_50)",
+        "control": "w2_backends.hash_set.n64.std_random.lookup.hit_50",
+        "area": "backends",
+        "provenance": "benches/w2_backends.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-ADAPTERS-W2-BACKENDS",
+          "C-ADAPTERS-BACKEND-PARITY"
+        ]
+      },
+      {
+        "name": "w2_backends.persistent_ord_map.n64.rpds_ord.lookup.hit_50",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "adapters",
+          "backends",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "ADR-0033 persistent_ord_map head-to-head (n64, rpds_ord, lookup.hit_50)",
+        "control": "w2_backends.persistent_ord_map.n64.std_btree.lookup.hit_50",
+        "area": "backends",
+        "provenance": "benches/w2_backends.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-ADAPTERS-W2-BACKENDS",
+          "C-ADAPTERS-BACKEND-PARITY"
+        ]
+      },
+      {
+        "name": "w2_backends.persistent_ord_map.n64.imbl_ord.lookup.hit_50",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "adapters",
+          "backends",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "ADR-0033 persistent_ord_map head-to-head (n64, imbl_ord, lookup.hit_50)",
+        "control": "w2_backends.persistent_ord_map.n64.std_btree.lookup.hit_50",
+        "area": "backends",
+        "provenance": "benches/w2_backends.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-ADAPTERS-W2-BACKENDS",
+          "C-ADAPTERS-BACKEND-PARITY"
+        ]
+      },
+      {
+        "name": "w2_backends.persistent_ord_map.n64.std_btree.lookup.hit_50",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "adapters",
+          "backends",
+          "ordered",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "ADR-0033 persistent_ord_map head-to-head (n64, std_btree, lookup.hit_50)",
+        "control": "none",
+        "area": "backends",
+        "provenance": "benches/w2_backends.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-ADAPTERS-W2-BACKENDS",
+          "C-ADAPTERS-BACKEND-PARITY"
+        ]
+      },
+      {
+        "name": "w2_backends.persistent_ord_map.n64.rpds_ord.snapshot_insert",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "adapters",
+          "backends",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "ADR-0033 persistent_ord_map head-to-head (n64, rpds_ord, snapshot_insert)",
+        "control": "w2_backends.persistent_ord_map.n64.std_btree.snapshot_insert",
+        "area": "backends",
+        "provenance": "benches/w2_backends.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-ADAPTERS-W2-BACKENDS",
+          "C-ADAPTERS-BACKEND-PARITY"
+        ]
+      },
+      {
+        "name": "w2_backends.persistent_ord_map.n64.imbl_ord.snapshot_insert",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "adapters",
+          "backends",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "ADR-0033 persistent_ord_map head-to-head (n64, imbl_ord, snapshot_insert)",
+        "control": "w2_backends.persistent_ord_map.n64.std_btree.snapshot_insert",
+        "area": "backends",
+        "provenance": "benches/w2_backends.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-ADAPTERS-W2-BACKENDS",
+          "C-ADAPTERS-BACKEND-PARITY"
+        ]
+      },
+      {
+        "name": "w2_backends.persistent_ord_map.n64.std_btree.snapshot_insert",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "adapters",
+          "backends",
+          "ordered",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "ADR-0033 persistent_ord_map head-to-head (n64, std_btree, snapshot_insert)",
+        "control": "none",
+        "area": "backends",
+        "provenance": "benches/w2_backends.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-ADAPTERS-W2-BACKENDS",
+          "C-ADAPTERS-BACKEND-PARITY"
+        ]
+      },
+      {
+        "name": "w2_backends.persistent_hash_map.n64.rpds_hash_rapid.lookup.hit_50",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "adapters",
+          "backends",
+          "hash"
+        ],
+        "features": "inherit",
+        "scenario": "ADR-0033 persistent_hash_map head-to-head (n64, rpds_hash_rapid, lookup.hit_50)",
+        "control": "w2_backends.persistent_hash_map.n64.imbl_hash.lookup.hit_50",
+        "area": "backends",
+        "provenance": "benches/w2_backends.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-ADAPTERS-W2-BACKENDS",
+          "C-ADAPTERS-BACKEND-PARITY"
+        ]
+      },
+      {
+        "name": "w2_backends.persistent_hash_map.n64.imbl_hash.lookup.hit_50",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "adapters",
+          "backends",
+          "hash"
+        ],
+        "features": "inherit",
+        "scenario": "ADR-0033 persistent_hash_map head-to-head (n64, imbl_hash, lookup.hit_50)",
+        "control": "none",
+        "area": "backends",
+        "provenance": "benches/w2_backends.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-ADAPTERS-W2-BACKENDS",
+          "C-ADAPTERS-BACKEND-PARITY"
+        ]
+      },
+      {
+        "name": "w2_backends.persistent_hash_map.n64.rpds_hash_rapid.snapshot_insert",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "adapters",
+          "backends",
+          "hash"
+        ],
+        "features": "inherit",
+        "scenario": "ADR-0033 persistent_hash_map head-to-head (n64, rpds_hash_rapid, snapshot_insert)",
+        "control": "w2_backends.persistent_hash_map.n64.imbl_hash.snapshot_insert",
+        "area": "backends",
+        "provenance": "benches/w2_backends.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-ADAPTERS-W2-BACKENDS",
+          "C-ADAPTERS-BACKEND-PARITY"
+        ]
+      },
+      {
+        "name": "w2_backends.persistent_hash_map.n64.imbl_hash.snapshot_insert",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "adapters",
+          "backends",
+          "hash"
+        ],
+        "features": "inherit",
+        "scenario": "ADR-0033 persistent_hash_map head-to-head (n64, imbl_hash, snapshot_insert)",
+        "control": "none",
+        "area": "backends",
+        "provenance": "benches/w2_backends.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-ADAPTERS-W2-BACKENDS",
+          "C-ADAPTERS-BACKEND-PARITY"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_map.n4096.std_random.build",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "adapters",
+          "backends",
+          "hash",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "ADR-0033 hash_map head-to-head (n4096, std_random, build)",
+        "control": "none",
+        "area": "backends",
+        "provenance": "benches/w2_backends.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-ADAPTERS-W2-BACKENDS",
+          "C-ADAPTERS-BACKEND-PARITY"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_map.n4096.rapidhash.build",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "adapters",
+          "backends",
+          "hash"
+        ],
+        "features": "inherit",
+        "scenario": "ADR-0033 hash_map head-to-head (n4096, rapidhash, build)",
+        "control": "w2_backends.hash_map.n4096.std_random.build",
+        "area": "backends",
+        "provenance": "benches/w2_backends.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-ADAPTERS-W2-BACKENDS",
+          "C-ADAPTERS-BACKEND-PARITY"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_map.n4096.foldhash.build",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "adapters",
+          "backends",
+          "hash"
+        ],
+        "features": "inherit",
+        "scenario": "ADR-0033 hash_map head-to-head (n4096, foldhash, build)",
+        "control": "w2_backends.hash_map.n4096.std_random.build",
+        "area": "backends",
+        "provenance": "benches/w2_backends.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-ADAPTERS-W2-BACKENDS",
+          "C-ADAPTERS-BACKEND-PARITY"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_map.n4096.hashbrown_rapid.build",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "adapters",
+          "backends",
+          "hash"
+        ],
+        "features": "inherit",
+        "scenario": "ADR-0033 hash_map head-to-head (n4096, hashbrown_rapid, build)",
+        "control": "w2_backends.hash_map.n4096.std_random.build",
+        "area": "backends",
+        "provenance": "benches/w2_backends.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-ADAPTERS-W2-BACKENDS",
+          "C-ADAPTERS-BACKEND-PARITY"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_map.n4096.hashbrown_fold.build",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "adapters",
+          "backends",
+          "hash"
+        ],
+        "features": "inherit",
+        "scenario": "ADR-0033 hash_map head-to-head (n4096, hashbrown_fold, build)",
+        "control": "w2_backends.hash_map.n4096.std_random.build",
+        "area": "backends",
+        "provenance": "benches/w2_backends.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-ADAPTERS-W2-BACKENDS",
+          "C-ADAPTERS-BACKEND-PARITY"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_map.n4096.std_random.lookup.hit_50",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "adapters",
+          "backends",
+          "hash",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "ADR-0033 hash_map head-to-head (n4096, std_random, lookup.hit_50)",
+        "control": "none",
+        "area": "backends",
+        "provenance": "benches/w2_backends.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-ADAPTERS-W2-BACKENDS",
+          "C-ADAPTERS-BACKEND-PARITY"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_map.n4096.rapidhash.lookup.hit_50",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "adapters",
+          "backends",
+          "hash"
+        ],
+        "features": "inherit",
+        "scenario": "ADR-0033 hash_map head-to-head (n4096, rapidhash, lookup.hit_50)",
+        "control": "w2_backends.hash_map.n4096.std_random.lookup.hit_50",
+        "area": "backends",
+        "provenance": "benches/w2_backends.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-ADAPTERS-W2-BACKENDS",
+          "C-ADAPTERS-BACKEND-PARITY"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_map.n4096.foldhash.lookup.hit_50",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "adapters",
+          "backends",
+          "hash"
+        ],
+        "features": "inherit",
+        "scenario": "ADR-0033 hash_map head-to-head (n4096, foldhash, lookup.hit_50)",
+        "control": "w2_backends.hash_map.n4096.std_random.lookup.hit_50",
+        "area": "backends",
+        "provenance": "benches/w2_backends.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-ADAPTERS-W2-BACKENDS",
+          "C-ADAPTERS-BACKEND-PARITY"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_map.n4096.hashbrown_rapid.lookup.hit_50",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "adapters",
+          "backends",
+          "hash"
+        ],
+        "features": "inherit",
+        "scenario": "ADR-0033 hash_map head-to-head (n4096, hashbrown_rapid, lookup.hit_50)",
+        "control": "w2_backends.hash_map.n4096.std_random.lookup.hit_50",
+        "area": "backends",
+        "provenance": "benches/w2_backends.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-ADAPTERS-W2-BACKENDS",
+          "C-ADAPTERS-BACKEND-PARITY"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_map.n4096.hashbrown_fold.lookup.hit_50",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "adapters",
+          "backends",
+          "hash"
+        ],
+        "features": "inherit",
+        "scenario": "ADR-0033 hash_map head-to-head (n4096, hashbrown_fold, lookup.hit_50)",
+        "control": "w2_backends.hash_map.n4096.std_random.lookup.hit_50",
+        "area": "backends",
+        "provenance": "benches/w2_backends.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-ADAPTERS-W2-BACKENDS",
+          "C-ADAPTERS-BACKEND-PARITY"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_map.n4096.std_random.lookup.hit_100",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "adapters",
+          "backends",
+          "hash",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "ADR-0033 hash_map head-to-head (n4096, std_random, lookup.hit_100)",
+        "control": "none",
+        "area": "backends",
+        "provenance": "benches/w2_backends.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-ADAPTERS-W2-BACKENDS",
+          "C-ADAPTERS-BACKEND-PARITY"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_map.n4096.rapidhash.lookup.hit_100",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "adapters",
+          "backends",
+          "hash"
+        ],
+        "features": "inherit",
+        "scenario": "ADR-0033 hash_map head-to-head (n4096, rapidhash, lookup.hit_100)",
+        "control": "w2_backends.hash_map.n4096.std_random.lookup.hit_100",
+        "area": "backends",
+        "provenance": "benches/w2_backends.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-ADAPTERS-W2-BACKENDS",
+          "C-ADAPTERS-BACKEND-PARITY"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_map.n4096.foldhash.lookup.hit_100",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "adapters",
+          "backends",
+          "hash"
+        ],
+        "features": "inherit",
+        "scenario": "ADR-0033 hash_map head-to-head (n4096, foldhash, lookup.hit_100)",
+        "control": "w2_backends.hash_map.n4096.std_random.lookup.hit_100",
+        "area": "backends",
+        "provenance": "benches/w2_backends.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-ADAPTERS-W2-BACKENDS",
+          "C-ADAPTERS-BACKEND-PARITY"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_map.n4096.hashbrown_rapid.lookup.hit_100",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "adapters",
+          "backends",
+          "hash"
+        ],
+        "features": "inherit",
+        "scenario": "ADR-0033 hash_map head-to-head (n4096, hashbrown_rapid, lookup.hit_100)",
+        "control": "w2_backends.hash_map.n4096.std_random.lookup.hit_100",
+        "area": "backends",
+        "provenance": "benches/w2_backends.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-ADAPTERS-W2-BACKENDS",
+          "C-ADAPTERS-BACKEND-PARITY"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_map.n4096.hashbrown_fold.lookup.hit_100",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "adapters",
+          "backends",
+          "hash"
+        ],
+        "features": "inherit",
+        "scenario": "ADR-0033 hash_map head-to-head (n4096, hashbrown_fold, lookup.hit_100)",
+        "control": "w2_backends.hash_map.n4096.std_random.lookup.hit_100",
+        "area": "backends",
+        "provenance": "benches/w2_backends.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-ADAPTERS-W2-BACKENDS",
+          "C-ADAPTERS-BACKEND-PARITY"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_set.n4096.std_random.lookup.hit_0",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "adapters",
+          "backends",
+          "hash",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "ADR-0033 hash_set head-to-head (n4096, std_random, lookup.hit_0)",
+        "control": "none",
+        "area": "backends",
+        "provenance": "benches/w2_backends.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-ADAPTERS-W2-BACKENDS",
+          "C-ADAPTERS-BACKEND-PARITY"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_set.n4096.rapidhash.lookup.hit_0",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "adapters",
+          "backends",
+          "hash"
+        ],
+        "features": "inherit",
+        "scenario": "ADR-0033 hash_set head-to-head (n4096, rapidhash, lookup.hit_0)",
+        "control": "w2_backends.hash_set.n4096.std_random.lookup.hit_0",
+        "area": "backends",
+        "provenance": "benches/w2_backends.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-ADAPTERS-W2-BACKENDS",
+          "C-ADAPTERS-BACKEND-PARITY"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_set.n4096.foldhash.lookup.hit_0",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "adapters",
+          "backends",
+          "hash"
+        ],
+        "features": "inherit",
+        "scenario": "ADR-0033 hash_set head-to-head (n4096, foldhash, lookup.hit_0)",
+        "control": "w2_backends.hash_set.n4096.std_random.lookup.hit_0",
+        "area": "backends",
+        "provenance": "benches/w2_backends.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-ADAPTERS-W2-BACKENDS",
+          "C-ADAPTERS-BACKEND-PARITY"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_set.n4096.hashbrown_fold.lookup.hit_0",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "adapters",
+          "backends",
+          "hash"
+        ],
+        "features": "inherit",
+        "scenario": "ADR-0033 hash_set head-to-head (n4096, hashbrown_fold, lookup.hit_0)",
+        "control": "w2_backends.hash_set.n4096.std_random.lookup.hit_0",
+        "area": "backends",
+        "provenance": "benches/w2_backends.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-ADAPTERS-W2-BACKENDS",
+          "C-ADAPTERS-BACKEND-PARITY"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_set.n4096.std_random.lookup.hit_50",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "adapters",
+          "backends",
+          "hash",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "ADR-0033 hash_set head-to-head (n4096, std_random, lookup.hit_50)",
+        "control": "none",
+        "area": "backends",
+        "provenance": "benches/w2_backends.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-ADAPTERS-W2-BACKENDS",
+          "C-ADAPTERS-BACKEND-PARITY"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_set.n4096.rapidhash.lookup.hit_50",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "adapters",
+          "backends",
+          "hash"
+        ],
+        "features": "inherit",
+        "scenario": "ADR-0033 hash_set head-to-head (n4096, rapidhash, lookup.hit_50)",
+        "control": "w2_backends.hash_set.n4096.std_random.lookup.hit_50",
+        "area": "backends",
+        "provenance": "benches/w2_backends.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-ADAPTERS-W2-BACKENDS",
+          "C-ADAPTERS-BACKEND-PARITY"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_set.n4096.foldhash.lookup.hit_50",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "adapters",
+          "backends",
+          "hash"
+        ],
+        "features": "inherit",
+        "scenario": "ADR-0033 hash_set head-to-head (n4096, foldhash, lookup.hit_50)",
+        "control": "w2_backends.hash_set.n4096.std_random.lookup.hit_50",
+        "area": "backends",
+        "provenance": "benches/w2_backends.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-ADAPTERS-W2-BACKENDS",
+          "C-ADAPTERS-BACKEND-PARITY"
+        ]
+      },
+      {
+        "name": "w2_backends.hash_set.n4096.hashbrown_fold.lookup.hit_50",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "adapters",
+          "backends",
+          "hash"
+        ],
+        "features": "inherit",
+        "scenario": "ADR-0033 hash_set head-to-head (n4096, hashbrown_fold, lookup.hit_50)",
+        "control": "w2_backends.hash_set.n4096.std_random.lookup.hit_50",
+        "area": "backends",
+        "provenance": "benches/w2_backends.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-ADAPTERS-W2-BACKENDS",
+          "C-ADAPTERS-BACKEND-PARITY"
+        ]
+      },
+      {
+        "name": "w2_backends.persistent_ord_map.n4096.rpds_ord.lookup.hit_50",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "adapters",
+          "backends",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "ADR-0033 persistent_ord_map head-to-head (n4096, rpds_ord, lookup.hit_50)",
+        "control": "w2_backends.persistent_ord_map.n4096.std_btree.lookup.hit_50",
+        "area": "backends",
+        "provenance": "benches/w2_backends.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-ADAPTERS-W2-BACKENDS",
+          "C-ADAPTERS-BACKEND-PARITY"
+        ]
+      },
+      {
+        "name": "w2_backends.persistent_ord_map.n4096.imbl_ord.lookup.hit_50",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "adapters",
+          "backends",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "ADR-0033 persistent_ord_map head-to-head (n4096, imbl_ord, lookup.hit_50)",
+        "control": "w2_backends.persistent_ord_map.n4096.std_btree.lookup.hit_50",
+        "area": "backends",
+        "provenance": "benches/w2_backends.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-ADAPTERS-W2-BACKENDS",
+          "C-ADAPTERS-BACKEND-PARITY"
+        ]
+      },
+      {
+        "name": "w2_backends.persistent_ord_map.n4096.std_btree.lookup.hit_50",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "adapters",
+          "backends",
+          "ordered",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "ADR-0033 persistent_ord_map head-to-head (n4096, std_btree, lookup.hit_50)",
+        "control": "none",
+        "area": "backends",
+        "provenance": "benches/w2_backends.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-ADAPTERS-W2-BACKENDS",
+          "C-ADAPTERS-BACKEND-PARITY"
+        ]
+      },
+      {
+        "name": "w2_backends.persistent_ord_map.n4096.rpds_ord.snapshot_insert",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "adapters",
+          "backends",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "ADR-0033 persistent_ord_map head-to-head (n4096, rpds_ord, snapshot_insert)",
+        "control": "w2_backends.persistent_ord_map.n4096.std_btree.snapshot_insert",
+        "area": "backends",
+        "provenance": "benches/w2_backends.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-ADAPTERS-W2-BACKENDS",
+          "C-ADAPTERS-BACKEND-PARITY"
+        ]
+      },
+      {
+        "name": "w2_backends.persistent_ord_map.n4096.imbl_ord.snapshot_insert",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "adapters",
+          "backends",
+          "ordered"
+        ],
+        "features": "inherit",
+        "scenario": "ADR-0033 persistent_ord_map head-to-head (n4096, imbl_ord, snapshot_insert)",
+        "control": "w2_backends.persistent_ord_map.n4096.std_btree.snapshot_insert",
+        "area": "backends",
+        "provenance": "benches/w2_backends.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-ADAPTERS-W2-BACKENDS",
+          "C-ADAPTERS-BACKEND-PARITY"
+        ]
+      },
+      {
+        "name": "w2_backends.persistent_ord_map.n4096.std_btree.snapshot_insert",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "adapters",
+          "backends",
+          "ordered",
+          "native-control"
+        ],
+        "features": "inherit",
+        "scenario": "ADR-0033 persistent_ord_map head-to-head (n4096, std_btree, snapshot_insert)",
+        "control": "none",
+        "area": "backends",
+        "provenance": "benches/w2_backends.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-ADAPTERS-W2-BACKENDS",
+          "C-ADAPTERS-BACKEND-PARITY"
+        ]
+      },
+      {
+        "name": "w2_backends.persistent_hash_map.n4096.rpds_hash_rapid.lookup.hit_50",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "adapters",
+          "backends",
+          "hash"
+        ],
+        "features": "inherit",
+        "scenario": "ADR-0033 persistent_hash_map head-to-head (n4096, rpds_hash_rapid, lookup.hit_50)",
+        "control": "w2_backends.persistent_hash_map.n4096.imbl_hash.lookup.hit_50",
+        "area": "backends",
+        "provenance": "benches/w2_backends.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-ADAPTERS-W2-BACKENDS",
+          "C-ADAPTERS-BACKEND-PARITY"
+        ]
+      },
+      {
+        "name": "w2_backends.persistent_hash_map.n4096.imbl_hash.lookup.hit_50",
+        "timing": "operation",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "adapters",
+          "backends",
+          "hash"
+        ],
+        "features": "inherit",
+        "scenario": "ADR-0033 persistent_hash_map head-to-head (n4096, imbl_hash, lookup.hit_50)",
+        "control": "none",
+        "area": "backends",
+        "provenance": "benches/w2_backends.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-ADAPTERS-W2-BACKENDS",
+          "C-ADAPTERS-BACKEND-PARITY"
+        ]
+      },
+      {
+        "name": "w2_backends.persistent_hash_map.n4096.rpds_hash_rapid.snapshot_insert",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "adapters",
+          "backends",
+          "hash"
+        ],
+        "features": "inherit",
+        "scenario": "ADR-0033 persistent_hash_map head-to-head (n4096, rpds_hash_rapid, snapshot_insert)",
+        "control": "w2_backends.persistent_hash_map.n4096.imbl_hash.snapshot_insert",
+        "area": "backends",
+        "provenance": "benches/w2_backends.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-ADAPTERS-W2-BACKENDS",
+          "C-ADAPTERS-BACKEND-PARITY"
+        ]
+      },
+      {
+        "name": "w2_backends.persistent_hash_map.n4096.imbl_hash.snapshot_insert",
+        "timing": "destructive-with-setup",
+        "status": "curated",
+        "tags": [
+          "benchmark",
+          "adapters",
+          "backends",
+          "hash"
+        ],
+        "features": "inherit",
+        "scenario": "ADR-0033 persistent_hash_map head-to-head (n4096, imbl_hash, snapshot_insert)",
+        "control": "none",
+        "area": "backends",
+        "provenance": "benches/w2_backends.rs",
+        "seed": "fixed",
+        "cost": "timed",
+        "contracts": [
+          "C-ADAPTERS-W2-BACKENDS",
+          "C-ADAPTERS-BACKEND-PARITY"
+        ]
+      }
+    ]
+  }
+}

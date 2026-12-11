@@ -57,6 +57,26 @@
         "Adapter<T> as rayon::iter::FromParallelIterator",
         "Adapter<T> as arbitrary::Arbitrary"
       ]
+    },
+    {
+      "id": "C-ADAPTERS-W2-BACKENDS",
+      "title": "ADR-0033 opt-in hashers (rapidhash-4, foldhash-0_2) and MIT persistent Sync adapters (rpds-1) preserve deterministic seeding, key/representative retention, snapshot isolation, and differential parity with zero unsafe code",
+      "source": "docs/design/adr/0033-high-performance-external-crate-backends.md; src/hashers.rs; src/rpds.rs",
+      "obligations": [
+        "RapidBuildHasher",
+        "RapidHasher",
+        "RapidQualityBuildHasher",
+        "RapidQualityHasher",
+        "FoldBuildHasher",
+        "FoldHasher",
+        "FoldQualityBuildHasher",
+        "FoldQualityHasher",
+        "RpdsHashMap",
+        "RpdsOrdMap",
+        "RpdsHashSet",
+        "RpdsOrdSet",
+        "RpdsVector"
+      ]
     }
   ],
   "targets": [
@@ -155,6 +175,29 @@
         "schemars-1",
         "rayon-1",
         "arbitrary-1"
+      ]
+    },
+    {
+      "path": "benches/w2_backends.rs",
+      "kind": "bench",
+      "features": [
+        "std",
+        "hashbrown-0_17",
+        "rapidhash-4",
+        "foldhash-0_2",
+        "rpds-1",
+        "imbl-7"
+      ]
+    },
+    {
+      "path": "tests/contracts_w2_backends.rs",
+      "kind": "test",
+      "features": [
+        "std",
+        "hashbrown-0_17",
+        "rapidhash-4",
+        "foldhash-0_2",
+        "rpds-1"
       ]
     }
   ],
@@ -1934,6 +1977,365 @@
       "seed": "none",
       "target": "tests/contracts_adapters.rs",
       "cfg": "cfg (feature = \"smallvec-1\")",
+      "cost": "fast"
+    },
+    {
+      "id": "B-W2_BACKENDS-001",
+      "file": "benches/w2_backends.rs",
+      "selector": "bench",
+      "status": "curated",
+      "tags": [
+        "adapters",
+        "backends",
+        "hash",
+        "benchmark"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "benches/w2_backends.rs",
+      "kind": "benchmark",
+      "contracts": [
+        "C-ADAPTERS-W2-BACKENDS",
+        "C-ADAPTERS-BACKEND-PARITY"
+      ],
+      "oracle": "Exact BTreeMap and BTreeSet query/build/snapshot-insert oracles checked outside timed loops across N in {64, 4096}",
+      "scenario": "Head-to-head benchmark comparing FrozenHashMap/Set (RandomState vs rapidhash-4 vs foldhash-0_2 vs hashbrown-0_17) and rpds-1 vs imbl-7 vs BTreeMap",
+      "seed": "fixed",
+      "target": "benches/w2_backends.rs",
+      "cfg": "none",
+      "cost": "timed",
+      "timing": "operation",
+      "control": "std::collections::hash_map::RandomState and std::collections::BTreeMap"
+    },
+    {
+      "id": "T-CONTRACTS_W2_BACKENDS-001",
+      "file": "tests/contracts_w2_backends.rs",
+      "selector": "test:foldhash_contracts::foldhash_builders_determinism_value_and_write_paths",
+      "status": "curated",
+      "tags": [
+        "adapters",
+        "backends",
+        "hash",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "tests/contracts_w2_backends.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ADAPTERS-W2-BACKENDS"
+      ],
+      "oracle": "Exact u64 layout, assert_frost_value! Eq/Hash/Debug laws, and deterministic repeatability across all primitive and slice Hasher writes",
+      "scenario": "Verify FoldBuildHasher, FoldHasher, FoldQualityBuildHasher, and FoldQualityHasher determinism, seed distinctness, and value contracts",
+      "seed": "fixed",
+      "target": "tests/contracts_w2_backends.rs",
+      "cfg": "cfg (feature = \"foldhash-0_2\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_W2_BACKENDS-002",
+      "file": "tests/contracts_w2_backends.rs",
+      "selector": "test:foldhash_contracts::foldhash_frozen_hash_collections_differential_parity",
+      "status": "curated",
+      "tags": [
+        "adapters",
+        "backends",
+        "hash",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "tests/contracts_w2_backends.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-ADAPTERS-W2-BACKENDS"
+      ],
+      "oracle": "assert_backend_differential_parity! against std::collections::{HashMap, HashSet, BTreeMap, BTreeSet} across BOUNDARY_SIZES and TaggedKey retention",
+      "scenario": "Verify FrozenHashMap and FrozenHashSet parameterized by FoldBuildHasher and FoldQualityBuildHasher match stdlib oracles and keep first keys",
+      "seed": "fixed",
+      "target": "tests/contracts_w2_backends.rs",
+      "cfg": "cfg (feature = \"foldhash-0_2\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_W2_BACKENDS-003",
+      "file": "tests/contracts_w2_backends.rs",
+      "selector": "test:foldhash_contracts::foldhash_std_random_and_default_constructors",
+      "status": "curated",
+      "tags": [
+        "adapters",
+        "backends",
+        "hash",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "tests/contracts_w2_backends.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ADAPTERS-W2-BACKENDS"
+      ],
+      "oracle": "Consistent per-builder hashing and FrozenHashMap/Set Default construction under std",
+      "scenario": "Verify FoldBuildHasher and FoldQualityBuildHasher std new_random and Default constructors",
+      "seed": "none",
+      "target": "tests/contracts_w2_backends.rs",
+      "cfg": "cfg (feature = \"foldhash-0_2\"); cfg (feature = \"std\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_W2_BACKENDS-004",
+      "file": "tests/contracts_w2_backends.rs",
+      "selector": "test:hashbrown_parity_contracts::hashbrown_differential_parity_deterministic",
+      "status": "curated",
+      "tags": [
+        "adapters",
+        "backends",
+        "hash",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "tests/contracts_w2_backends.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-ADAPTERS-BACKEND-PARITY"
+      ],
+      "oracle": "assert_backend_differential_parity! against std::collections::{HashMap, HashSet, BTreeMap, BTreeSet} across BOUNDARY_SIZES",
+      "scenario": "Verify HashbrownMap and HashbrownSet owning, frozen Shrink, and AdapterRef parity with DeterministicBuildHasher",
+      "seed": "fixed",
+      "target": "tests/contracts_w2_backends.rs",
+      "cfg": "cfg (feature = \"hashbrown-0_17\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_W2_BACKENDS-005",
+      "file": "tests/contracts_w2_backends.rs",
+      "selector": "test:hashbrown_parity_contracts::hashbrown_differential_parity_with_foldhash",
+      "status": "curated",
+      "tags": [
+        "adapters",
+        "backends",
+        "hash",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "tests/contracts_w2_backends.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-ADAPTERS-BACKEND-PARITY",
+        "C-ADAPTERS-W2-BACKENDS"
+      ],
+      "oracle": "assert_backend_differential_parity! against std::collections::{HashMap, HashSet, BTreeMap, BTreeSet} across BOUNDARY_SIZES",
+      "scenario": "Verify HashbrownMap and HashbrownSet differential parity when paired with FoldBuildHasher and FoldQualityBuildHasher",
+      "seed": "fixed",
+      "target": "tests/contracts_w2_backends.rs",
+      "cfg": "cfg (feature = \"hashbrown-0_17\"); cfg (feature = \"foldhash-0_2\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_W2_BACKENDS-006",
+      "file": "tests/contracts_w2_backends.rs",
+      "selector": "test:hashbrown_parity_contracts::hashbrown_differential_parity_with_rapidhash",
+      "status": "curated",
+      "tags": [
+        "adapters",
+        "backends",
+        "hash",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "tests/contracts_w2_backends.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-ADAPTERS-BACKEND-PARITY",
+        "C-ADAPTERS-W2-BACKENDS"
+      ],
+      "oracle": "assert_backend_differential_parity! against std::collections::{HashMap, HashSet, BTreeMap, BTreeSet} across BOUNDARY_SIZES",
+      "scenario": "Verify HashbrownMap and HashbrownSet differential parity when paired with RapidBuildHasher and RapidQualityBuildHasher",
+      "seed": "fixed",
+      "target": "tests/contracts_w2_backends.rs",
+      "cfg": "cfg (feature = \"hashbrown-0_17\"); cfg (feature = \"rapidhash-4\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_W2_BACKENDS-007",
+      "file": "tests/contracts_w2_backends.rs",
+      "selector": "test:rapidhash_contracts::rapidhash_builders_determinism_value_and_write_paths",
+      "status": "curated",
+      "tags": [
+        "adapters",
+        "backends",
+        "hash",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "tests/contracts_w2_backends.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ADAPTERS-W2-BACKENDS"
+      ],
+      "oracle": "Exact u64 layout, assert_frost_value! Eq/Hash/Debug laws, and deterministic repeatability across all signed, unsigned, and slice Hasher writes",
+      "scenario": "Verify RapidBuildHasher, RapidHasher, RapidQualityBuildHasher, and RapidQualityHasher determinism, seed distinctness, and value contracts",
+      "seed": "fixed",
+      "target": "tests/contracts_w2_backends.rs",
+      "cfg": "cfg (feature = \"rapidhash-4\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_W2_BACKENDS-008",
+      "file": "tests/contracts_w2_backends.rs",
+      "selector": "test:rapidhash_contracts::rapidhash_frozen_hash_collections_differential_parity",
+      "status": "curated",
+      "tags": [
+        "adapters",
+        "backends",
+        "hash",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "tests/contracts_w2_backends.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-ADAPTERS-W2-BACKENDS"
+      ],
+      "oracle": "assert_backend_differential_parity! against std::collections::{HashMap, HashSet, BTreeMap, BTreeSet} across BOUNDARY_SIZES and TaggedKey retention",
+      "scenario": "Verify FrozenHashMap and FrozenHashSet parameterized by RapidBuildHasher and RapidQualityBuildHasher match stdlib oracles and keep first keys",
+      "seed": "fixed",
+      "target": "tests/contracts_w2_backends.rs",
+      "cfg": "cfg (feature = \"rapidhash-4\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_W2_BACKENDS-009",
+      "file": "tests/contracts_w2_backends.rs",
+      "selector": "test:rapidhash_contracts::rapidhash_std_random_and_default_constructors",
+      "status": "curated",
+      "tags": [
+        "adapters",
+        "backends",
+        "hash",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "tests/contracts_w2_backends.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ADAPTERS-W2-BACKENDS"
+      ],
+      "oracle": "Consistent per-builder hashing and FrozenHashMap/Set Default construction under std",
+      "scenario": "Verify RapidBuildHasher and RapidQualityBuildHasher std new_random and Default constructors",
+      "seed": "none",
+      "target": "tests/contracts_w2_backends.rs",
+      "cfg": "cfg (feature = \"rapidhash-4\"); cfg (feature = \"std\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_W2_BACKENDS-010",
+      "file": "tests/contracts_w2_backends.rs",
+      "selector": "test:rpds_contracts::rpds_layout_snapshot_isolation_and_key_retention_contracts",
+      "status": "curated",
+      "tags": [
+        "adapters",
+        "backends",
+        "snapshot",
+        "freeze-thaw",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "tests/contracts_w2_backends.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ADAPTERS-W2-BACKENDS"
+      ],
+      "oracle": "Transparent size/align checks, Send+Sync+SnapshotValue bounds, clone-mutation isolation of Frozen snapshots, and assert_frost_rep! key retention",
+      "scenario": "Verify RpdsHashMap, RpdsOrdMap, RpdsHashSet, RpdsOrdSet, and RpdsVector transparent layout, snapshot isolation, and representative retention",
+      "seed": "none",
+      "target": "tests/contracts_w2_backends.rs",
+      "cfg": "cfg (feature = \"rpds-1\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_W2_BACKENDS-011",
+      "file": "tests/contracts_w2_backends.rs",
+      "selector": "test:rpds_contracts::rpds_maps_and_sets_differential_parity",
+      "status": "curated",
+      "tags": [
+        "adapters",
+        "backends",
+        "ordered",
+        "hash",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "tests/contracts_w2_backends.rs",
+      "kind": "differential",
+      "contracts": [
+        "C-ADAPTERS-W2-BACKENDS"
+      ],
+      "oracle": "assert_backend_differential_parity! and assert_frost_read! against std::collections::{HashMap, HashSet, BTreeMap, BTreeSet} across BOUNDARY_SIZES",
+      "scenario": "Verify RpdsHashMap, RpdsOrdMap, RpdsHashSet, and RpdsOrdSet owning and AdapterRef differential parity including borrowed &str lookup",
+      "seed": "none",
+      "target": "tests/contracts_w2_backends.rs",
+      "cfg": "cfg (feature = \"rpds-1\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_W2_BACKENDS-012",
+      "file": "tests/contracts_w2_backends.rs",
+      "selector": "test:rpds_contracts::rpds_vector_and_non_clone_reclaim_contracts",
+      "status": "curated",
+      "tags": [
+        "adapters",
+        "backends",
+        "vec",
+        "ownership",
+        "iterator",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "tests/contracts_w2_backends.rs",
+      "kind": "ownership",
+      "contracts": [
+        "C-ADAPTERS-W2-BACKENDS"
+      ],
+      "oracle": "assert_backend_differential_parity! vs Vec, assert_frost_iter! exact/back traversal, and assert_frost_reclaim! with non-Clone DropTracked counts",
+      "scenario": "Verify RpdsVector parity, double-ended exact iteration, and zero-leak non-Clone freeze/reclaim across RpdsVector, RpdsHashSet, and RpdsOrdSet",
+      "seed": "none",
+      "target": "tests/contracts_w2_backends.rs",
+      "cfg": "cfg (feature = \"rpds-1\")",
+      "cost": "fast"
+    },
+    {
+      "id": "T-CONTRACTS_W2_BACKENDS-013",
+      "file": "tests/contracts_w2_backends.rs",
+      "selector": "test:rpds_with_rapidhash_and_foldhash_custom_hasher_composition",
+      "status": "curated",
+      "tags": [
+        "adapters",
+        "backends",
+        "hash",
+        "integration"
+      ],
+      "features": "inherit",
+      "area": "backends",
+      "provenance": "tests/contracts_w2_backends.rs",
+      "kind": "contract",
+      "contracts": [
+        "C-ADAPTERS-W2-BACKENDS"
+      ],
+      "oracle": "Exact Len, LookupRef, Entries, SetContains, SetGet, and Elements agreement with custom BuildHasher parameters",
+      "scenario": "Verify RpdsHashMap<_, _, RapidBuildHasher> and RpdsHashSet<_, FoldBuildHasher> compose cleanly without Default hasher bounds",
+      "seed": "fixed",
+      "target": "tests/contracts_w2_backends.rs",
+      "cfg": "cfg (all (feature = \"rpds-1\" , feature = \"rapidhash-4\" , feature = \"foldhash-0_2\"))",
       "cost": "fast"
     }
   ],

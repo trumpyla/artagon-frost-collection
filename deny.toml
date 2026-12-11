@@ -106,10 +106,12 @@ deny = [
     { crate = "linkme", reason = "Unadopted distributed-slice registry (CR-DEP-3)" },
 ]
 
-# Guard against global feature-unification mutation on `phf` (ADR-0033 §3.1).
+# Guard against global feature-unification mutation and unsafe/std backend bleed (ADR-0033).
 features = [
     { crate = "phf", deny = ["ptrhash"] },
     { crate = "phf_shared", deny = ["ptrhash"] },
+    { crate = "rapidhash", deny = ["unsafe", "std", "rng", "nightly"] },
+    { crate = "foldhash", deny = ["std", "nightly"] },
 ]
 
 [sources]

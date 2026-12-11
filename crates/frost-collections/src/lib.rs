@@ -132,11 +132,14 @@ pub mod adapters {
         feature = "fixedbitset-0_5",
         feature = "slotmap-1",
         feature = "imbl-7",
+        feature = "rpds-1",
         feature = "roaring-0_12",
         feature = "fst-0_4",
     ))]
     pub use frost_adapters::{Adapter, AdapterRef};
 
+    #[cfg(any(feature = "rapidhash-4", feature = "foldhash-0_2"))]
+    pub use frost_adapters::hashers;
     #[cfg(feature = "arrayvec-0_7")]
     pub use frost_adapters::{ArrayStringAdapter, ArrayVecAdapter, ArrayVecFrozenExt};
     #[cfg(feature = "slotmap-1")]
@@ -145,6 +148,10 @@ pub mod adapters {
     };
     #[cfg(feature = "fixedbitset-0_5")]
     pub use frost_adapters::{FixedBitSetAdapter, FixedBitSetOps, FixedBitSetValues};
+    #[cfg(feature = "foldhash-0_2")]
+    pub use frost_adapters::{
+        FoldBuildHasher, FoldHasher, FoldQualityBuildHasher, FoldQualityHasher,
+    };
     #[cfg(feature = "fst-0_4")]
     pub use frost_adapters::{FstFrozenExt, FstMap, FstSet};
     #[cfg(feature = "hashbrown-0_17")]
@@ -155,8 +162,14 @@ pub mod adapters {
     pub use frost_adapters::{IndexMapAdapter, IndexSetAdapter, IndexSetFrozenExt};
     #[cfg(feature = "phf-0_14")]
     pub use frost_adapters::{PhfMap, PhfOrderedMap, PhfOrderedSet, PhfSet};
+    #[cfg(feature = "rapidhash-4")]
+    pub use frost_adapters::{
+        RapidBuildHasher, RapidHasher, RapidQualityBuildHasher, RapidQualityHasher,
+    };
     #[cfg(feature = "roaring-0_12")]
     pub use frost_adapters::{RoaringBitmapAdapter, RoaringSetOps, RoaringTreemapAdapter};
+    #[cfg(feature = "rpds-1")]
+    pub use frost_adapters::{RpdsHashMap, RpdsHashSet, RpdsOrdMap, RpdsOrdSet, RpdsVector};
     #[cfg(feature = "smallvec-1")]
     pub use frost_adapters::{SmallVecAdapter, SmallVecFrozenExt};
 }
@@ -653,6 +666,8 @@ pub mod backend {
     pub use frost_adapters::backend::phf;
     #[cfg(feature = "roaring-0_12")]
     pub use frost_adapters::backend::roaring;
+    #[cfg(feature = "rpds-1")]
+    pub use frost_adapters::backend::rpds;
     #[cfg(feature = "slotmap-1")]
     pub use frost_adapters::backend::slotmap;
     #[cfg(feature = "smallvec-1")]

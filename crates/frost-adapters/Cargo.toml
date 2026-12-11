@@ -3,7 +3,7 @@ name = "frost-adapters"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
-description = "Safe #[repr(transparent)] adapters for ten non-concurrent third-party collection crates for Frost. Internal: depend on frost-collections"
+description = "Safe #[repr(transparent)] adapters for non-concurrent third-party collection crates and fast hashers for Frost. Internal: depend on frost-collections"
 readme = "README.md"
 license.workspace = true
 publish.workspace = true
@@ -17,6 +17,8 @@ std = ["alloc", "frost-core/std", "indexmap?/std", "roaring?/std", "serde?/std",
 # Core-tier adapters (no_std, zero alloc).
 arrayvec-0_7 = ["dep:arrayvec"]
 phf-0_14 = ["dep:phf"]
+rapidhash-4 = ["dep:rapidhash"]
+foldhash-0_2 = ["dep:foldhash"]
 
 # Alloc-tier adapters (no_std + alloc).
 hashbrown-0_17 = ["alloc", "dep:hashbrown"]
@@ -27,6 +29,7 @@ slotmap-1 = ["alloc", "dep:slotmap"]
 
 # Std-tier adapters.
 imbl-7 = ["std", "dep:imbl"]
+rpds-1 = ["std", "dep:rpds", "rpds/std"]
 roaring-0_12 = ["std", "dep:roaring"]
 fst-0_4 = ["std", "dep:fst"]
 
@@ -49,6 +52,9 @@ fixedbitset = { workspace = true, optional = true }
 slotmap = { workspace = true, optional = true }
 phf = { workspace = true, optional = true }
 fst = { workspace = true, optional = true }
+rapidhash = { workspace = true, optional = true }
+foldhash = { workspace = true, optional = true }
+rpds = { workspace = true, optional = true }
 serde = { workspace = true, optional = true }
 rayon = { workspace = true, optional = true }
 arbitrary = { workspace = true, optional = true }
@@ -56,12 +62,18 @@ borsh = { workspace = true, optional = true }
 schemars = { workspace = true, optional = true }
 
 [dev-dependencies]
+frost-stored = { workspace = true, features = ["std"] }
 frost-test-support = { workspace = true }
 proptest = "1.12"
 
 [[test]]
 name = "bitmap_performance"
 required-features = ["fixedbitset-0_5"]
+
+[[bench]]
+name = "w2_backends"
+required-features = ["std", "hashbrown-0_17", "rapidhash-4", "foldhash-0_2", "rpds-1", "imbl-7"]
+harness = false
 
 [lints]
 workspace = true
