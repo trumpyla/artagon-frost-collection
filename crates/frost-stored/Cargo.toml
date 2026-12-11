@@ -92,5 +92,10 @@ name = "bag_multimaps"
 required-features = ["std"]
 harness = false
 
+[[bench]]
+name = "computed_sets"
+required-features = ["std"]
+harness = false
+
 [lints]
 workspace = true
